@@ -1,0 +1,48 @@
+# Lovable vs Bolt vs v0.dev: which one do you choose
+
+Three platforms dominate the vibe-coding landscape, and at first glance they seem interchangeable: type a prompt, get an app. The differences lie beneath the surface — and determine whether your project runs smoothly or grinds to a halt. This lesson gives you a solid basis for your choice.
+
+## The three contenders
+
+**Lovable** — the most complete option for non-programmers. Builds full web apps (React + Supabase) with database, login, and payments as built-in integrations. Chat-driven updates, live preview, one-click publishing, and GitHub sync so the code stays yours. Pricing model based on credits per edit (free to start, ~$25/month for serious use).
+
+**Bolt** (StackBlitz) — the versatile one. Runs a complete development environment in your browser, which lets it handle more types of projects (including backends and other frameworks). Slightly more technical in character: you see more of the machinery, which gives you power but can overwhelm beginners. Similar pricing model.
+
+**v0.dev** (Vercel) — the interface specialist. Generates beautiful React/Next.js components and pages, seamlessly integrated into the Vercel ecosystem. But it's primarily a **UI generator**: for a complete app with database and login, you'll need to assemble more yourself. Ideal as a building-block supplier, less so as an all-in-one solution.
+
+## The decision guide
+
+| Your situation | Choose |
+|---|---|
+| Complete app, no coding experience | **Lovable** |
+| Complete app, technical curiosity | **Bolt** |
+| Mainly beautiful interfaces, handle the rest yourself | **v0.dev** |
+| Not sure | **Lovable** |
+
+For this course, we use **Lovable** as the main platform: its built-in Supabase and Stripe integrations line up exactly with lessons 5-7, and its GitHub sync is the bridge to Claude Code in lesson 4. The principles apply to any platform — feel free to switch if you prefer a different one.
+
+## More important than the platform: the exit strategy
+
+The question nobody asks when choosing and everyone asks when growing: **is the code mine, and can I take it with me?** Check this for every platform (now and in the future):
+
+1. Can I export the code or sync it via GitHub? (Lovable: yes; Bolt: yes; v0: yes)
+2. Does the app run outside the platform? (Standard React/Next.js: yes — platform-specific magic: be careful)
+3. Who owns the database? (Supabase under your own account = yours; platform-internal storage = held hostage)
+
+An app you can't take with you is a rental home you're renovating. All three platforms score reasonably well on this front these days — but set it up right from day one: your own GitHub, your own Supabase, your own Stripe.
+
+## The cost reality
+
+For a serious project, budget: platform subscription (~$25) + Supabase (free tier lasts a long time) + hosting (free tier on Vercel/Lovable) + domain (~€10/year). Total: **less than €30/month to build and run a complete product.** Compare that to a single agency quote sometime — and also realize: burning credits on aimless back-and-forth prompting can cost you double. Lesson 3 teaches you to work efficiently and with purpose.
+
+> **Pro tip:** today, create a free account on all three platforms and give them the exact same prompt: your one-sentence idea from lesson 1. Compare the results after ten minutes. You'll learn three things: how differently the platforms interpret things, which aesthetic appeals to you, and — most valuably — how an AI understands your idea description. That last lesson is one you'll carry into every prompt you write from here on.
+
+## Recap
+
+- Lovable for complete apps without coding knowledge, Bolt for the technically curious, v0.dev for UI building blocks
+- More important than the choice itself: the exit strategy — your own GitHub, your own Supabase, your own Stripe, from day one
+- Total build costs under €30/month; the real cost lies in aimless prompting (lesson 3 solves that)
+
+## Assignment
+
+Run the three-platform test with your idea from lesson 1. Choose your platform and immediately set up the ownership basics: connect a GitHub account, and (getting ahead for lesson 5) create your own Supabase account. Note which of the three first versions came closest to what you intended — and what you'd improve about your description.

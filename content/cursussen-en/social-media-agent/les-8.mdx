@@ -1,0 +1,70 @@
+# Automatically publishing to all three platforms
+
+All the components exist — now for the connecting layer that turns them into one system: the publishing engine that monitors the queue, publishes to the right platforms at the right moments, and neatly reports what happened. After this lesson, your agent's core cycle runs end-to-end.
+
+## The queue as the heart of the system
+
+Everything comes together in `geheugen/wachtrij.json` — every post goes through the same statuses:
+
+```
+scheduled → produced → pending_approval → approved
+→ published (or: rejected / stuck / expired)
+```
+
+The publishing engine acts as the guardian of that queue:
+
+```
+Build publicist.py with Claude Code:
+
+- Runs every 10 minutes (cron):
+  1. Pull all posts with status "approved" whose scheduled
+     time has arrived
+  2. Route to the right client: tiktok_client / instagram_client /
+     facebook_client, using the platform-specific caption from the post
+  3. On success: status → "published", post ID and actual time
+     in post_historie.json
+  4. On failure: retry once after 5 minutes; then status → "stuck"
+     with error details, and a notification to me
+- Constitution checks before every publication: STOP file absent?
+  daily limit per platform not reached? approval not older than 48h?
+- Expired content: approved trend posts older than their
+  shelf life (field in the post) → status "expired", never publish
+```
+
+That last rule prevents the most painful agent failure: a trend-jack post from last week going live anyway because it was still sitting in the queue.
+
+## Order and dependencies between platforms
+
+Sometimes you want control over the order: TikTok first (organic test), the Instagram version a day later only if the TikTok performed well. You can do this declaratively in the queue: a post gets an optional field `waits_for: {post_id, condition: "reach > 1000", timeout_hours: 48}`. The publicist checks the condition via prestaties.json and either publishes, lets it lapse, or publishes anyway on timeout (your choice per post). This lets you build the flywheel strategy from the TikTok Ads course — test organically, then amplify — as automated behavior.
+
+## The daily report: trust through transparency
+
+An autonomous system earns trust by showing what it does:
+
+```
+Daily at 22:00 (part of publicist.py or separate):
+Claude writes the daily report from the logs:
+- Published today: per platform, with link
+- Awaiting my approval: count + oldest
+- Stuck or expired: what and why
+- Planned for tomorrow: the day plan in two sentences
+→ via email or Telegram, maximum 10 lines
+```
+
+Reading ten lines a day is the entire management overhead of a system that fills three platforms. If the report is boring three days in a row, everything is working.
+
+## The first full week
+
+Run the complete system at half capacity for a week (one post per platform per day) before you scale up. What to watch for: do the scheduled times match what actually got published (queue delay?), are there any stuck posts and why (usually: token refresh or media format), and does the approval round feel like control or like a chore? That last point determines your gate setting: if you're approving everything every day without reading it, you're better off switching the gate to spot-checking (for example: always review videos, auto-approve text posts after 4 hours).
+
+> **Pro tip:** give every published post a "fingerprint" in post_historie.json: a hash of the content plus the topic field. Have the publicist check before every publication whether a nearly identical fingerprint has already been published in the past 60 days — across all platforms. This catches the subtlest duplicate-content bug: the day plan that, after three weeks, picks the same topic again with just slightly different wording — something your audience will notice, but the topic check from lesson 5 (which matches on exact titles) won't.
+
+## Recap
+
+- The queue with its statuses is the heart; the publicist monitors it every 10 minutes with constitution checks, retry logic, and shelf-life monitoring
+- Dependencies between posts (organic test → then amplify) are declarative queue fields, not manual work
+- The ten-line daily report is your entire management overhead — and the gate can switch to spot-checking once approval starts feeling like a chore
+
+## Assignment
+
+Build publicist.py with the full status cycle and the daily report, and run the complete system at half capacity for one week. Collect the stuck posts and structurally fix the top cause. After this week, you'll have an agent that autonomously publishes to three platforms every day — the rest of the course makes it smarter.

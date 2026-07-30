@@ -1,0 +1,54 @@
+# Temperatuur en parameters begrijpen
+
+Naast woorden heb je knoppen. De API-parameters bepalen hoe Claude kiest uit mogelijke antwoorden — en de verkeerde stand verklaart menig "waarom doet hij ineens raar". Deze les maakt je de knoppen meester.
+
+## Temperature: de gok-bereidheid
+
+Bij elk token kiest het model uit kandidaten met kansen. **Temperature** (0 tot 1) bepaalt hoe streng die kansverdeling gevolgd wordt:
+
+- **Laag (0 – 0.3):** vrijwel altijd de waarschijnlijkste keuze. Voorspelbaar, consistent, herhaalbaar.
+- **Midden (0.4 – 0.7):** gebalanceerd — de standaard voor de meeste taken.
+- **Hoog (0.8 – 1.0):** meer variatie en verrassing, meer risico op afdwalen.
+
+De praktische tabel voor alles wat je in deze track bouwt:
+
+| Taak | Temperature |
+|------|-------------|
+| Data extraheren, classificeren, JSON produceren | 0 – 0.2 |
+| Keuren en beoordelen (je keurmeester!) | 0 – 0.3 |
+| Samenvatten, herschrijven, vertalen | 0.3 – 0.5 |
+| Artikelen en productteksten schrijven | 0.5 – 0.8 |
+| Brainstormen, varianten genereren | 0.8 – 1.0 |
+
+Let op de eerste twee rijen: **alles wat een pipeline of agent verwerkt, draait laag.** Variatie is daar geen creativiteit maar ruis — dezelfde factuur moet elke keer dezelfde classificatie krijgen.
+
+## max_tokens: de kostenrem, niet de lengteknop
+
+`max_tokens` kapt het antwoord hard af bij de limiet — het is een noodrem, geen stijlinstructie. Twee regels:
+
+1. **Lengte stuur je in de prompt** ("maximaal 200 woorden", "3 bullets") — dan rondt Claude netjes af
+2. **max_tokens zet je ruim boven de verwachte lengte** — hij beschermt je tegen ontsporingen en onverwachte kosten, niet tegen lange antwoorden
+
+Het klassieke symptoom van een te krappe max_tokens: antwoorden die midden in een zin stoppen. Check in de API-respons `stop_reason` — staat daar `max_tokens`, dan was het de rem en mis je tekst.
+
+## De rest van het paneel
+
+- **top_p** — alternatieve manier om dezelfde keuzevrijheid te begrenzen. Vuistregel: stel temperature óf top_p in, nooit beide tegelijk. In de praktijk: gebruik temperature en laat top_p met rust.
+- **stop_sequences** — tekens waarop het antwoord direct stopt. Handig als je alleen het eerste deel wilt: genereer tot `</besluit>` en geen token meer.
+- **system** — technisch ook een parameter; alles uit les 3 gaat hier in.
+
+## Reproduceerbaarheid: de eerlijke verwachting
+
+Ook op temperature 0 is de uitvoer *vrijwel* — niet absoluut — identiek tussen runs. Bouw dus nooit logica die byte-gelijke antwoorden vereist; bouw logica die op de **structuur** vertrouwt (JSON-velden, tags) en laat de formulering vrij. Dat is ook waarom les 4 zo belangrijk was: structuur is je stabiliteit, niet de exacte woorden.
+
+> **Pro tip:** leg per taak in je code de parameters vast in een klein config-object (temperature, max_tokens, model) in plaats van losse getallen door je scripts te strooien. Eén plek om te tunen, en je logs kunnen bij elk resultaat vermelden met wélke instellingen het gemaakt is. Als na een maand de kwaliteit verschuift, is "welke knop stond waarop" de eerste vraag — maak hem beantwoordbaar.
+
+## Samenvatting
+
+- Temperature = gok-bereidheid: laag voor pipelines, keuringen en JSON; hoger alleen voor creatief schrijfwerk
+- max_tokens is een noodrem (ruim instellen, stop_reason checken); lengte stuur je in de prompt
+- Vertrouw op structuur in plaats van exacte formulering, en centraliseer parameters per taak in een config
+
+## Opdracht
+
+Draai dezelfde schrijfopdracht drie keer op temperature 0, 0.6 en 1.0 (vijf runs per stand). Vergelijk: consistentie, kwaliteit, verrassing. Doe daarna hetzelfde met je keurmeester-prompt en zie waarom beoordelen laag móét — op 1.0 krijgt hetzelfde artikel verschillende oordelen, en dat is dodelijk voor een pipeline.

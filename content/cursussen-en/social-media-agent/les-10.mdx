@@ -1,0 +1,59 @@
+# Automatically Replying to Comments with Claude
+
+An account that replies grows faster: the algorithm reads conversation as relevance, and viewers who get a response come back. But manually answering a hundred comments a day doesn't scale. In this lesson you'll build the reply layer — with the care that communicating on behalf of your brand in an automated way requires.
+
+## Principles First, Then the Code
+
+Automated replying is the most sensitive part of the entire agent: here the machine speaks directly with real people, publicly, on your behalf. Three principles from the constitution:
+
+1. **Not every comment deserves a reply.** Ignore spam, report/delete hate, and a simple "🔥" is satisfied with a like. Replying to everything looks robotic — exactly what you want to avoid
+2. **Some comments deserve only a human.** Complaints, personal stories, legally tinged questions, angry customers: those always go to your queue. The damage from one misplaced AI reply at a sensitive moment outweighs the benefit of a thousand automated answers
+3. **Don't be sneaky.** The replies are short, helpful, and in your voice — but don't pretend there's a ten-person team standing by. Authenticity is the goal, not the illusion of presence
+
+## The Reply Router
+
+The classification from lesson 9 (QUESTION / COMPLIMENT / OBJECTION / SPAM / OTHER) now becomes a decision tree:
+
+```
+Build reageerder.py:
+
+Per newly classified comment:
+- SPAM → ignore (never reply, it only feeds more spam)
+- Short COMPLIMENT ("awesome!", emojis) → like via the API, no text reply
+- COMPLIMENT with substance → short, warm reply (Claude, publish directly)
+- QUESTION, factual about content/product → Claude answer WITH
+  knowledge base check (see below) → direct or via sampling gate
+- OBJECTION, business-related → Claude draft reply → ALWAYS your queue
+- Anything with emotion, complaint, personal story → your queue,
+  with a Claude draft ready to adjust
+- Doubt about the classification itself → your queue
+```
+
+## Replies in Your Voice, with Your Knowledge
+
+The reply prompt relies on two documents: your tone of voice (short! comments aren't essays) and a **knowledge base** — `strategie/antwoorden.md` with the facts replies may build on: your prices, your way of working, links you're allowed to share, and the standard referral ("send us a DM for your specific situation"). The hard rule in the prompt: **if the answer isn't in the knowledge base, no factual claim** — then it becomes a referral. An agent that makes up prices in your comments isn't an assistant, it's a liability.
+
+```
+Reply prompt (core):
+"Write a reply to this comment on behalf of [brand]. Tone: [tone of voice,
+comment variant: shorter, warmer]. Knowledge base: [antwoorden.md].
+Rules: max 2 sentences. No facts outside the knowledge base — if
+info is missing: friendly referral to DM. No emoji stacks.
+If the comment suggests a content idea: answer it AND note the idea."
+```
+
+## Timing and Dosage
+
+Reply the way a human would: within the hour on fresh posts (that's where the algorithm impact is greatest), spread out and not at machine-gun pace (the publisher discipline applies here too), and with a daily maximum in the constitution. And the quick reply to the comment under your own fresh post is one to cherish: the first five comments partly determine the first algorithm test — that's where the replier may prioritize.
+
+> **Pro tip:** log every automated reply with its context and check the follow-up reactions weekly: did the AI reply get a like from the asker, a follow-up question, or silence? Those three outcomes are your quality measurement — a lot of silence after replies means they're technically correct but don't land (too generic, too fast, too smooth). The calibration discipline applies here too: for the first two weeks you read all replies afterward, then only the sample. Trust in a talking agent is built up in the same steps as with a new employee.
+
+## Recap
+
+- The router decides per comment type: ignore, like, reply directly, or send to your queue — emotion and complaints always go to a human
+- Replies only build on the knowledge base; outside the knowledge base every answer becomes a friendly referral — never made-up facts
+- Reply like a human: fast on fresh posts, dosed, with a daily maximum — and measure follow-up reactions as a quality signal
+
+## Assignment
+
+Write strategie/antwoorden.md (prices, way of working, links, referrals) and build reageerder.py with the full router. Run it in calibration mode for two weeks: every AI reply passes by you first. Then measure: what percentage could you pass through unchanged? Above 90%, the gate may switch to sampling.

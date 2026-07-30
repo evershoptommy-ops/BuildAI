@@ -1,0 +1,73 @@
+# Building a Reporting System for Management
+
+The final lesson ties everything together: one weekly report that summarizes the entire operation — sales, content, support, returns, ads, pricing — in language that leads to decisions. For your own store, this is your cockpit; as a service provider, it's literally your billable reason for existing.
+
+## Why reporting deserves a system
+
+All the machines from this course produce data: dashboards, logs, metrics. The problem at management level isn't too little information but too many disconnected pieces. What an owner (or your client) needs is one document that answers three questions: **how are things going, why, and what do we do this week?** That's not a dashboard — that's a story with numbers. And writing stories with numbers is exactly the work Claude excels at, provided the input is right.
+
+## The architecture: gather → interpret → tell
+
+```
+Weekly report run (Monday 06:00):
+1. GATHER (scripts, layer 3):
+   - Shopify: revenue, orders, AOV, conversion, top/bottom products
+     — this week, last week, same week last year (seasonality!)
+   - your own machines: support metrics (volume, escalation%),
+     returns (count, top reasons), content (published,
+     first rankings), ads (spend, ROAS per angle), Pinterest
+     (outbound clicks), CRO (running tests)
+2. INTERPRET (Claude, with chain-of-thought):
+   - what deviates from normal, and is that seasonal, a promotion, or a signal?
+   - connections between the silos: return spike on product X +
+     support questions about size X = one problem, not two
+3. TELL (Claude, tight format — see below)
+```
+
+Step 2 is where this system earns its keep: no single standalone dashboard sees the connections between the silos.
+
+## The report format
+
+```
+# Weekly Report [store] — week [x]
+
+## The week in 3 sentences
+[revenue vs. expectation, the key event, the action]
+
+## Numbers (table: this week | last week | last year | trend)
+
+## What stands out (max 3 points, each: observation → explanation →
+   meaning. Not a list of everything — only what deviates)
+
+## The machines (per system, one line status + notable points)
+
+## This week (max 3 actions, each with an owner and expected impact)
+
+## On the radar (what we're watching but doesn't require action yet)
+```
+
+The discipline lies in the maximums: three highlights, three actions. A report that reports everything doesn't get read; a report that chooses, drives decisions. Have Claude explicitly rank by impact and move the rest to "On the radar."
+
+## The reliability requirements
+
+Management reporting has one cardinal sin: a wrong number. One incorrect revenue figure and trust in *all* reports is gone. That's why:
+
+- **Numbers come from scripts, never from Claude.** Claude interprets and phrases; every value in the table is calculated deterministically and supplied as data
+- **The consistency check** (the lesson-8 pattern from the SEO course): a second call verifies that every claim in the text can be traced back to the supplied numbers
+- **When there are data gaps: state them, don't smooth them over.** "Pinterest data is missing this week (API outage)" is professional; a silent gap is a time bomb
+
+## For service providers: this report IS your retainer
+
+If you deliver e-commerce automation as a service, this weekly report is the product the client pays for monthly — they never see the machines underneath, but they do see the report. Two additions for that context: a short "what we did for you this week" section (visibility for your work) and one forward-looking question per month ("would you like us to expand X?") that opens up the conversation — and the upsell. A client who gets a sharp report every Monday never asks "what do you actually do?"
+
+> **Pro tip:** add a monthly "honesty section": what the automation tried this month that *didn't* work (a failed test, a reverted change, a wrong suggestion from the pricing agent). Counterintuitive, but it's the section that builds the most trust — a system that only reports successes stops being believed after three months. In automation, trust is the real product; honest reporting is how you maintain it.
+
+## Recap
+
+- Three layers: scripts gather (all numbers deterministic), Claude interprets (connections between silos!) and tells the story in a tight format with hard maximums
+- Reliability above all: no numbers from the language model, consistency check mandatory, data gaps must be named
+- For service providers, the report is the visible product of the retainer — including a monthly honesty section
+
+## Assignment (final project)
+
+The final assignment of this course: build the **fully automated product page generator** for a Shopify store — from raw product data to a complete page: description (lesson 2), SEO fields (lesson 3), alt text (lesson 5), and the quality chain around it. Run it on one category and submit the proof in the form this lesson taught you: a management report on the operation, with real numbers, three highlights, and three actions. Whoever can produce this report can take on any online store as a client — and that's exactly what the last two courses in this track are about.

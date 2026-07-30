@@ -1,0 +1,49 @@
+# Wat is RAG en wanneer gebruik je het
+
+Elke organisatie heeft dezelfde wens: "kan de AI antwoorden geven op basis van ónze documenten?" Retrieval-Augmented Generation is het antwoord — en in deze cursus bouw je het van de grond af, zodat je het écht begrijpt en verkoopt.
+
+## Het probleem dat RAG oplost
+
+Claude weet ontzettend veel — maar niets over jouw bedrijf. Je interne handleidingen, productspecificaties, contracten en procedures zitten niet in het model. Drie manieren om dat op te lossen:
+
+1. **Alles meesturen in de prompt.** Werkt tot een paar documenten; daarna is de context vol en betaal je bij elke vraag voor het meesturen van je hele archief.
+2. **Het model bijtrainen (fine-tuning).** Duur, traag, en verouderd op de dag dat een document wijzigt. Voor kennisvragen vrijwel nooit het juiste antwoord.
+3. **RAG:** sla documenten slim op, zoek per vraag de relevante stukken erbij, en geef alléén die aan Claude. Vers, schaalbaar, betaalbaar.
+
+## Hoe RAG werkt (het hele systeem in vier stappen)
+
+**Voorbereiding (eenmalig per document):**
+
+1. **Chunken** — documenten in stukken knippen van een paar honderd woorden
+2. **Embedden** — elk stuk omzetten in een embedding: een lijst getallen die de *betekenis* vangt (les 2)
+3. **Opslaan** — de embeddings in een vectordatabase (les 3)
+
+**Per vraag:**
+
+4. **Ophalen + genereren** — de vraag wordt óók geëmbed, de database vindt de stukken met de meest gelijkende betekenis, en Claude schrijft het antwoord op basis van die stukken
+
+Het magische woord is *betekenis*: de vraag "mag ik een kapot product terugsturen?" vindt de passage over "defecte artikelen komen in aanmerking voor retour" — nul woorden gemeenschappelijk, zelfde betekenis.
+
+## Wanneer RAG de juiste keuze is
+
+**Wel RAG:** vragen beantwoorden uit veel of veranderende documenten — klantenservice-kennisbanken, interne helpdesks, juridische en technische documentatie, "chat met je archief".
+
+**Geen RAG:** de kennis past in één prompt (gewoon meesturen — simpeler is beter), de taak is schrijven/transformeren in plaats van opzoeken, of het antwoord vereist rekenen over gestructureerde data (dan wil je een database-query of een tool, geen tekstfragmenten).
+
+Deze afweging eerlijk maken is deel van je vak: de helft van de "we willen een RAG-chatbot"-aanvragen is beter af met iets simpelers — en dat mogen zeggen maakt je geloofwaardiger dan meebuigen.
+
+## Wat je in deze cursus bouwt
+
+Van les 2 tot 9 bouw je één doorlopend systeem: een chatbot die vragen beantwoordt over jouw eigen PDF's, met Supabase als vectordatabase, Claude als generator, geheugen voor vervolgvragen, en een widget die op elke website past. Les 10 gaat over de markt: wie dit koopt en voor hoeveel.
+
+> **Pro tip:** verzamel deze week de documentenset waarmee je gaat bouwen: 10-20 PDF's of tekstbestanden over één onderwerp dat je kent (je eigen bedrijf, een hobby, een klant-casus). Zelf de antwoorden kunnen controleren is bij RAG onbetaalbaar — je herkent meteen wanneer de retrieval de verkeerde stukken pakt, iets wat je bij onbekend materiaal pas merkt als een gebruiker klaagt.
+
+## Samenvatting
+
+- RAG = documenten chunken, embedden en opslaan; per vraag de relevante stukken ophalen en Claude alleen dáármee laten antwoorden
+- Zoeken gebeurt op betekenis, niet op trefwoorden — daarom werkt het waar zoekfuncties falen
+- Kies RAG bij veel/veranderende documenten; kies simpeler (alles meesturen) of anders (queries, tools) waar dat past
+
+## Opdracht
+
+Stel je documentenset van 10-20 stukken samen en schrijf tien testvragen op twee stapels: vijf waarvan het antwoord letterlijk in de documenten staat, vijf waar het er alleen qua betekenis in staat. Deze tien vragen zijn je meetlat voor de hele cursus.

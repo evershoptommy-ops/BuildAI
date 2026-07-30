@@ -1,0 +1,53 @@
+# n8n zelfhosten op Railway: stap voor stap
+
+Vandaag zet je je eigen n8n-server live. We gebruiken Railway: geen Linux-kennis nodig, een paar euro per maand, en binnen twintig minuten online.
+
+## Waarom Railway (en de alternatieven)
+
+- **Railway** — deployen met een paar klikken vanuit een template, automatische updates, ~$5/maand. Onze keuze voor de cursus.
+- **n8n Cloud** — de betaalde dienst van n8n zelf (vanaf ~€24/maand). Nul onderhoud, maar duurder en minder "van jou".
+- **Eigen VPS met Docker** — de goedkoopste bij meerdere klanten (één Hetzner-server draait makkelijk vijf n8n-instanties), maar vraagt Linux-comfort. Prima latere stap.
+
+## Stap voor stap op Railway
+
+**1. Account.** Ga naar railway.app en registreer (GitHub-login werkt het prettigst). Kies het Hobby-plan ($5/maand aan tegoed).
+
+**2. Template.** Klik **New Project → Deploy a template** en zoek **n8n**. Kies de template "n8n (w/ postgres)" — de variant met een echte database. Belangrijk: de standaard SQLite-variant kan bij een herstart van de container je workflows kwijtraken; Postgres niet.
+
+**3. Deploy.** Klik Deploy en wacht twee minuten. Railway bouwt twee services: n8n zelf en de Postgres-database.
+
+**4. URL instellen.** Open de n8n-service → **Settings → Networking → Generate Domain**. Je krijgt een adres als `n8n-productie.up.railway.app`. Zet dat adres ook in de environment variables als `WEBHOOK_URL` (met https:// ervoor) — anders werken webhook-triggers (les 7) straks niet.
+
+**5. Eerste login.** Open je URL en maak het eigenaar-account aan. Gebruik een sterk wachtwoord: dit paneel kan straks bij je mail en klantdata.
+
+## De variabelen die je even goed zet
+
+In Railway (n8n-service → Variables):
+
+```
+GENERIC_TIMEZONE=Europe/Amsterdam
+N8N_DEFAULT_LOCALE=en
+WEBHOOK_URL=https://jouw-adres.up.railway.app
+```
+
+De tijdzone lijkt een detail — tot je eerste geplande workflow om 06:00 UTC draait in plaats van 08:00 Nederlandse tijd.
+
+## Controleer je fundament
+
+Drie checks voordat je verder gaat:
+
+1. Log uit en weer in — werkt het account?
+2. Maak een lege testworkflow aan, sla op, ververs de pagina — staat hij er nog?
+3. Herstart de n8n-service in Railway (Settings → Restart) — staat de workflow er ná de herstart ook nog? (Dit test of Postgres echt gekoppeld is)
+
+> **Pro tip:** zet in Railway meteen een uitgaven-limiet (Account → Usage → limits) van bijvoorbeeld $10/maand. n8n hoort een paar dollar te kosten; als een kapotte workflow met een oneindige loop de CPU laat gloeien, wil je een plafond in plaats van een verrassing op je creditcard. Zelfde principe als bij elke API in deze track: limieten éérst, dan pas bouwen.
+
+## Samenvatting
+
+- Railway + de n8n-Postgres-template = eigen n8n-server in twintig minuten voor ~$5/maand
+- WEBHOOK_URL en GENERIC_TIMEZONE meteen goed zetten voorkomt de twee klassieke instapproblemen
+- Test na de setup expliciet dat workflows een herstart overleven, en zet een uitgavenlimiet
+
+## Opdracht
+
+Zet je n8n-server live volgens de vijf stappen, inclusief de drie fundament-checks. Bookmark je n8n-URL en noteer je login veilig (wachtwoordmanager). Vanaf les 3 is dit je dagelijkse werkplek.

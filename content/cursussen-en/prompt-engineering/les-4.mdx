@@ -1,0 +1,72 @@
+# Using XML Tags for Structured Output
+
+If there's one technique that sets Claude prompts apart from generic prompts, it's this: XML tags. Claude is specifically trained on them — and they solve two problems at once: messy input and unusable output.
+
+## Problem 1: where does the instruction end and the material begin?
+
+Without clear boundaries, instructions and material blend together — with lesson 3's injection problem being the most toxic variant. The solution:
+
+```
+Summarize the customer email in 2 sentences.
+
+<email>
+Hi, I called last week about my invoice and...
+</email>
+```
+
+The tags make it crystal clear: everything inside `<email>` is material, never instruction. Use descriptive tag names (`<email>`, `<contract>`, `<example>`, `<context>`) and your prompts become more readable — for the model and for you.
+
+## Problem 2: answers your code can't process
+
+If you're building tools, Claude's answer becomes input for your program. Free-form text ("Sure! Here's the summary...") is worthless for code. Ask for structured output instead:
+
+```
+Answer in exactly this format:
+
+<review>
+  <score>1-10</score>
+  <strengths>max 3 bullets</strengths>
+  <improvements>max 3 bullets</improvements>
+  <advice>PUBLISH or REWRITE</advice>
+</review>
+```
+
+Your code parses the tags (or you ask for JSON — same principle, see below) and nothing can slip through the cracks.
+
+## XML or JSON for output?
+
+Both work excellently with Claude. The practical choice:
+
+- **JSON** if your program processes the answer (every language parses JSON natively) — this is what you'll use in all your agents
+- **XML tags** if there's long-form text inside the structure (JSON with multi-line strings full of quotation marks becomes error-prone), or if you want to extract just one piece of the answer
+
+The golden combination for tools: ask for the reasoning in `<analysis>` tags and the final result in JSON — then you can log the reasoning and process the result.
+
+## The underrated application: labeling examples
+
+Few-shot examples (lesson 6) only become truly powerful with tags:
+
+```
+<example>
+<input>complaint email about late delivery</input>
+<output>I'm sorry to hear your order hasn't arrived yet...</output>
+</example>
+```
+
+Claude sees exactly which part was input and which part is the desired response — no confusion about where the example ends and the actual task begins.
+
+## Nesting is fine, overdoing it isn't
+
+Tags within tags work perfectly well (see the review example above). But tags are a remedy against ambiguity, not decoration: a prompt where every single sentence has its own tag isn't tighter — it's noisier. Rule of thumb: **tag the things that could cause confusion** — material, examples, output sections — and leave the rest as plain language.
+
+> **Pro tip:** when asking for structured output, always explicitly request "no text outside the tags/JSON." Claude is helpful and likes to introduce its answer ("Here's the review:") — that one sentence breaks your parser. Also build a safety net into your code that, on a parse error, sends the answer back once with "fix: format only" — in practice, this catches nearly every formatting slip-up.
+
+## Recap
+
+- Tags mark off material (injection defense + clarity) and structure output (parsable for code)
+- JSON for machine processing, XML tags for long text within the structure; combine analysis tags with a JSON result
+- Tag what could cause confusion, not everything — and forbid text outside the format
+
+## Assignment
+
+Take an evaluation or scoring task from your own practice and build it twice: once with a free-text answer, once with tagged/JSON output plus the "nothing outside it" rule. Write a small script that tries to parse both. The second one works; the first teaches you why everyone ends up doing it this way.

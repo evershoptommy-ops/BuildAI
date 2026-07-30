@@ -1,0 +1,57 @@
+# Je eerste workflow bouwen
+
+Tijd om het canvas te leren kennen. Je bouwt vandaag een complete workflow — klein maar echt — en leert de vier begrippen waar alles in n8n om draait: triggers, nodes, items en executies.
+
+## De anatomie van een workflow
+
+- **Trigger:** het startschot. Een tijdschema, een binnenkomende webhook, een nieuwe e-mail
+- **Nodes:** de stappen. Elke node ontvangt data, doet er iets mee, geeft data door
+- **Items:** de data zelf. n8n werkt altijd met een líjst van items — ook als het er maar één is. Elke node draait per item
+- **Executie:** één complete run van trigger tot einde, met alle tussenresultaten bewaard
+
+Dat derde punt — alles is een lijst — is hét n8n-inzicht. Haal je vijf mails op, dan stromen er vijf items door je workflow en doet elke volgende node zijn werk vijf keer. Wie dit snapt, snapt n8n.
+
+## Bouwen: het dagelijkse weerbericht
+
+Simpel genoeg om te volgen, echt genoeg om te blijven gebruiken:
+
+**1. De trigger.** Nieuwe workflow → voeg een **Schedule Trigger** toe → elke dag om 07:30.
+
+**2. Data ophalen.** Voeg een **HTTP Request**-node toe:
+
+```
+GET https://api.open-meteo.com/v1/forecast?latitude=52.37&longitude=4.89&daily=temperature_2m_max,precipitation_probability_max&timezone=Europe/Amsterdam
+```
+
+Klik **Execute step** en bekijk de output: daar is je JSON, netjes als item.
+
+**3. Data vormgeven.** Voeg een **Edit Fields (Set)**-node toe en maak twee velden: `max_temp` en `regenkans`. Hier leer je expressions kennen — het mustache-mechaniek waarmee je data uit vorige nodes plukt:
+
+```
+{{ $json.daily.temperature_2m_max[0] }}
+{{ $json.daily.precipitation_probability_max[0] }}
+```
+
+**4. Versturen.** Voeg een **Gmail**-node toe (Send Message). n8n vraagt om credentials — volg de OAuth-flow. Onderwerp: `Weerbericht: {{ $json.max_temp }}°C, {{ $json.regenkans }}% regen`.
+
+**5. Activeren.** Test eerst de hele keten met **Execute workflow**. Werkt het? Zet dan de schakelaar op **Active**. Morgenochtend 07:30: je eerste automatische mail.
+
+## Executies teruglezen: je beste leraar
+
+Klik links op **Executions**. Elke run staat er, en — dit is goud — je kunt op elke voorbije executie klikken en per node zien wat er in- en uitging. Debuggen in n8n is dus geen gissen maar terugkijken. Maak er nu al een gewoonte van: na elke run even de executie openen en de datastroom volgen.
+
+## De denkstap die het verschil maakt
+
+Je hebt nu het universele patroon te pakken: **trigger → ophalen → bewerken → afleveren**. Vrijwel elke workflow die je ooit bouwt — ook die met Claude erin — is dit patroon met andere blokjes. Complexiteit in n8n is nooit een nieuwe theorie; het is meer blokjes in hetzelfde patroon.
+
+> **Pro tip:** geef elke node meteen een beschrijvende naam (dubbelklik op de titel): "Haal weer op", "Maak leesbaar", "Mail naar mezelf". Over drie maanden — of bij overdracht aan een klant — is een canvas vol "HTTP Request1" en "Set3" onleesbaar. Nette namen kosten tien seconden en zijn het eerste wat een professionele workflow onderscheidt van een knutsel.
+
+## Samenvatting
+
+- Vier kernbegrippen: trigger (start), nodes (stappen), items (data als lijst!), executies (bewaarde runs)
+- Expressions ({{ $json.veld }}) plukken data uit vorige nodes — daarmee verbind je alles aan alles
+- Het universele patroon is trigger → ophalen → bewerken → afleveren; executies teruglezen is je debug-methode
+
+## Opdracht
+
+Bouw en activeer het weerbericht. Breid hem daarna zelfstandig uit met een If-node: alleen mailen als de regenkans boven de 40% komt (anders niets). Je gebruikt daarmee je eerste vertakking — en je leert de If-node kennen die in elke serieuze workflow terugkomt.

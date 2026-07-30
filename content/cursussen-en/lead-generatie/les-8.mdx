@@ -1,0 +1,65 @@
+# Tracking Results in Google Sheets
+
+A lead machine without a dashboard is a black box that spends money. Today you'll build the dashboard that tells you every morning how the machine is running — and that will soon, with a client's logo on it, become your monthly report.
+
+## Why Sheets (you already know the answer)
+
+Same trade-off as in the n8n course: for these volumes, Google Sheets is the perfect place — free, no maintenance, and **the client can look along**. That last part becomes a sales argument in lesson 9: a shared sheet where the client watches leads flow in live is more transparent than any quarterly report.
+
+## The structure: three tabs
+
+**Tab 1: Leads (the main record).** Each lead gets one row, the entire journey in columns:
+
+```
+date_found | company | city | score | verdict | best_angle |
+email_status | email_sent | follow_up | reply | reply_type |
+meeting | status | notes
+```
+
+The status column follows the funnel: new → scored → emailed → replied → meeting → client / closed.
+
+**Tab 2: Daily (the engine room).** Each run gets one row: date, found, enriched, scored (HOT/WARM/COLD), emailed, costs (APIs added up — you're already logging these everywhere). Here you can see at a glance whether the machine is running and what it costs.
+
+**Tab 3: Dashboard (the boardroom).** Formulas over tabs 1 and 2 — no manual work:
+
+- **The funnel:** found → emailed → replies → meetings, with percentages per step
+- **Response rate, last 30 days** (the core metric of the entire operation)
+- **Cost per meeting** (total costs ÷ meetings — the number your pricing rests on)
+- **Best sources:** response per search term/region (remember the search term column from lesson 2?)
+
+## The connection
+
+```
+Extend the pipeline with sheets_log.py:
+- after each phase: write/update the lead row (gspread or the
+  Sheets API; match on a lead-id column)
+- after each run: append the daily row
+- reply detection: poll the Instantly API (or webhook) and
+  automatically place replies in the reply columns
+- the human only fills in: reply_type, meeting, and notes
+```
+
+That division is deliberate: everything a system *knows*, the system writes; only the judgment on conversations remains human work (five minutes a day — you were reading the replies anyway).
+
+## Reading what the numbers say
+
+After three weeks of data, the dashboard starts talking. The rules of thumb for diagnosis:
+
+- **Open rate low (<40%):** deliverability issue (lesson 7 infrastructure) or subject lines
+- **Open high, response low (<5%):** the email itself — back to lesson 6, one change per week
+- **Response good, meetings low:** your reply handling or the offer
+- **Everything good but too little volume:** expand the finding phase (more regions/terms), never the volume per address
+
+Deliberately improving one number per week beats trying to fix everything at once — the test-set discipline, now applied to your funnel.
+
+> **Pro tip:** add a column "found_on_signal" that records which buying signal gave the lead its high score (job posting/reviews/no-website/...). After two months, cross-reference that against outcomes and you'll know which *signal* predicts the best clients — for me, "job posting for receptionist" won by a mile. Then you flip the machine around: instead of searching broadly and filtering, you hunt specifically for the winning signal. That's the moment your lead machine evolves from a safety net into a spear.
+
+## Recap
+
+- Three tabs: leads (the journey per lead), daily (the engine room with costs), dashboard (funnel and key metrics via formulas)
+- The system writes everything it knows; the human only fills in conversation verdicts — five minutes a day
+- Diagnose via the funnel: each weak step has its own lesson, improve one number per week
+
+## Assignment
+
+Build the three tabs and connect the pipeline. Let the machine run for a full week and keep up your five-minute ritual. Then present the dashboard to someone else in five minutes: can you explain every step of the funnel with a number attached? Then you're ready to sell this as a service — lesson 9.

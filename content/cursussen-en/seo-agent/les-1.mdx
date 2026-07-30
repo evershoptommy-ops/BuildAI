@@ -1,0 +1,63 @@
+# Creating a DataForSEO account and setting up API keys
+
+In this course you'll build an agent that automates the work of an SEO specialist: keyword research, competitor analysis and report writing. The engine behind it is DataForSEO — in this lesson you'll switch it on.
+
+## Why DataForSEO?
+
+For serious SEO data you need a provider that delivers search results, search volumes and backlinks. The big names (Ahrefs, Semrush) cost €100+ per month with limited API access. DataForSEO works differently:
+
+- **Pay-per-use:** you pay per request, no subscription. A keyword analysis costs cents
+- **Everything through the API:** the platform *is* an API — built to be automated
+- **Deep data:** SERPs, search volumes, competition metrics, backlinks, on-page audits
+
+For you as an agent builder, pay-per-use is gold: you can serve clients without fixed costs, and the data cost per report (typically €0.10–€0.50) simply goes into your price.
+
+## Creating your account
+
+1. Go to **dataforseo.com** and click **Try for free**
+2. Register with your email address — you get **$1 in free credit** to test with (enough for hundreds of calls in this course)
+3. Confirm your email and log in to the dashboard
+
+## Your API credentials
+
+DataForSEO uses basic authentication with your login and an API password:
+
+1. In the dashboard, go to **API Access**
+2. You'll see your **API login** (your email address) and a generated **API password**
+3. Save both — these are your credentials for the entire course
+
+## The first test call
+
+Test right away that everything works. Ask Claude Code:
+
+```
+Write test_dataforseo.py that uses basic auth (login + password from
+environment variables DFS_LOGIN and DFS_PASSWORD) to POST to
+https://api.dataforseo.com/v3/serp/google/organic/live/regular
+with this task: keyword "ai course", location_code 2528 (Netherlands),
+language_code "nl". Print the top 5 results with position, title and URL.
+```
+
+Run it:
+
+```
+DFS_LOGIN=you@email.com DFS_PASSWORD=abc123 python test_dataforseo.py
+```
+
+Do you see Google's top 5 for "ai course" in your terminal? You've just pulled your first raw SEO data — the same thing an SEO agency sees, but programmable.
+
+## Keeping an eye on costs
+
+Under **Finance** in the dashboard you can see exactly what each call costs. An important distinction: **live** endpoints (instant answer, slightly more expensive) versus **task** endpoints (submit now, fetch later, cheaper). In this course we use live endpoints — the simplicity is worth the fraction of extra cost.
+
+> **Pro tip:** set a monthly limit in the DataForSEO dashboard from day one (Finance → limits). An agent with a bug that fires API calls in a loop can otherwise eat your credit in a single night. A $20 limit with an alarm at $10 — set up in one minute, and you sleep easy.
+
+## Recap
+
+- DataForSEO delivers all SEO data (SERPs, volumes, backlinks) via API, pay-per-use with no subscription
+- Authentication is basic auth with an API login and password, always via environment variables
+- Live endpoints answer instantly; set a spending limit right away as a safety net for your agent
+
+## Assignment
+
+Create your account, set the monthly limit and run the test call. Then change the keyword to something from your own industry and look at the raw JSON that comes back — next lesson you'll learn exactly what all those fields mean.

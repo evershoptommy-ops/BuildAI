@@ -1,0 +1,61 @@
+# Multi-turn gesprekken structureren
+
+Eén prompt is een verzoek; een gesprek is een proces. In deze les leer je meerdere beurten bewust inzetten — en via de API zelfs regisseren wat "Claude eerder zei".
+
+## Wanneer je een taak opknipt
+
+De reflex is alles in één monsterprompt te stoppen. Vaak is opknippen beter:
+
+- **Als tussenresultaten controle verdienen.** Eerst de structuur van het rapport, dán het rapport. Jij (of je code) keurt de structuur vóór de dure vervolgstap.
+- **Als de taak verschillende petten vraagt.** Schrijven en keuren in één beurt levert zelfgenoegzame keuringen op — je kent het principe uit de content-pipeline.
+- **Als de invoer gefaseerd binnenkomt.** Interviews, intake-gesprekken, iteratieve verfijning.
+
+Vuistregel: knip op de plekken waar je in een menselijk proces óók een overdrachtsmoment zou hebben.
+
+## De API kent geen gesprek — dat ben jij
+
+Cruciaal inzicht voor bouwers: de API is stateless. "Het gesprek" is niets anders dan de berichtenlijst die jíj elke keer meestuurt:
+
+```json
+[
+  { "role": "user", "content": "Maak een outline voor..." },
+  { "role": "assistant", "content": "1. Inleiding..." },
+  { "role": "user", "content": "Punt 3 vervangen door X. Schrijf nu de tekst." }
+]
+```
+
+Jij beheert die lijst. En dat geeft je drie superkrachten:
+
+**1. Snoeien.** Oude beurten die niet meer relevant zijn, laat je gewoon weg. Een gesprek van veertig beurten waarvan er drie ertoe doen, stuur je in als drie beurten — sneller, goedkoper, scherper.
+
+**2. Samenvatten.** Vervang tien oude beurten door één regel: "Eerder besloten: doelgroep zzp'ers, toon informeel, outline goedgekeurd." Zo bouw je gesprekken die uren kunnen duren zonder vollopende context.
+
+**3. Regisseren.** Niets verplicht je om échte assistant-antwoorden te gebruiken. Je mag een assistant-beurt zelf schrijven ("prefill"):
+
+```json
+{ "role": "assistant", "content": "{" }
+```
+
+Die ene accolade dwingt af dat het antwoord als JSON verdergaat — de eenvoudigste formaat-garantie die er bestaat. Prefill werkt ook voor toon: begin de assistant-beurt zoals het antwoord moet beginnen.
+
+## Structuur voor lange werk-gesprekken
+
+Voor iteratief werken (met een klant-tool, een schrijfassistent, een agent) is dit het bewezen patroon:
+
+1. **Anker in de system prompt** wat nooit verandert (rol, regels, formaat)
+2. **Werk in beurten** met controle-momenten na elke fase
+3. **Consolideer periodiek:** laat Claude na elke fase de besluiten samenvatten in een vaste vorm, en gebruik dié samenvatting als context voor de volgende fase — niet het hele gesprek
+
+Dat derde punt is hetzelfde principe als het geheugen van een agent: samenvattingen in plaats van transcripten.
+
+> **Pro tip:** wees je bewust van het sluipende gif in lange gesprekken: vroege fouten worden context. Als Claude in beurt 2 iets verkeerd aannam en jij corrigeerde het niet, dan bouwt beurt 20 vrolijk voort op die fout. Corrigeer expliciet ("vergeet X, het is Y") of — beter bij API-werk — verwijder de foute beurt gewoon uit de lijst. Geschiedenis opschonen is geen valsspelen; het is contextbeheer.
+
+## Samenvatting
+
+- Knip taken op waar controle-momenten of rolwisselingen horen; elke fase krijgt zijn eigen beurt(en)
+- De API is stateless: jij beheert de berichtenlijst — snoei, vat samen en prefill het begin van antwoorden
+- Consolideer lange gesprekken in besluiten-samenvattingen en verwijder foute beurten in plaats van erop voort te bouwen
+
+## Opdracht
+
+Bouw een tweestaps-flow via de API: beurt één maakt een outline (met prefill "{" voor JSON), jouw code past hem aan, beurt twee schrijft de tekst op basis van de aangepaste outline — zónder het hele eerste antwoord mee te sturen, alleen de outline. Je hebt nu bewust contextbeheer toegepast; dat is de kern van elk multi-turn systeem.

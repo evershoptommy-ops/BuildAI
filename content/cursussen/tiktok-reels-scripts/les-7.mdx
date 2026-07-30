@@ -1,0 +1,60 @@
+# Een trending audio-analyse agent bouwen
+
+Het trend-ritueel uit les 6 werkt — maar het hangt aan jouw discipline. In deze les bouw je een agent die het spotten structureert: hij houdt je waarnemingen bij, herkent patronen, en levert elke week een trendrapport met concrete video-voorstellen in jouw niche.
+
+## Wat kan wél en wat kan niet
+
+Eerlijk vooraf: TikTok biedt geen open API waarmee je trending audio programmatisch kunt ophalen — dat blijft handwerk met je eigen ogen. Wat wél kan: het **verwerken** van je waarnemingen automatiseren. De agent die je bouwt maakt van jouw 10-minuten-ritueel een systeem met geheugen, patroonherkenning en output. Jij bent de sensor, de agent is het brein.
+
+## De opzet: van notitie naar rapport
+
+Je werkflow wordt: tijdens het scrollen zet je ruwe notities in een bestand — de agent doet de rest.
+
+```
+Maak een project trend-agent met Claude Code:
+
+- waarnemingen.md: mijn ruwe notities, één per regel, formaat:
+  [datum] | [audio/format beschrijving] | [aantal video's] | [niche waar gezien]
+- trends-historie.json: eerdere trends met status (opkomend/piek/dood)
+  en of ik erop ingehaakt heb
+- mijn-niche.md: persona + pijlers + spreekprofiel
+
+- agent.py dat wekelijks:
+  1. nieuwe waarnemingen inleest en aan Claude (claude-sonnet-5) geeft
+     samen met de historie
+  2. Claude laat bepalen: welke waarnemingen zijn dezelfde trend?
+     welke trend is opkomend vs. over de piek (o.b.v. aantallen en datums)?
+  3. per opkomende trend 3 video-invullingen genereert voor mijn niche
+  4. een rapport mailt: trends + status + voorstellen + welke ik moet
+     laten lopen (met reden)
+```
+
+## De statuslogica: opkomend, piek, dood
+
+Het waardevolste deel is de trendlevenscyclus. Geef Claude in de agent-prompt deze regels mee:
+
+```
+Statusregels:
+- Zelfde trend 2+ keer waargenomen met stijgende video-aantallen → OPKOMEND (inhaken!)
+- Video-aantal > 500k of eerste waarneming > 10 dagen oud → PIEK VOORBIJ (laten lopen)
+- Trend uit historie, 14+ dagen geen nieuwe waarneming → DOOD (archiveren)
+- Bij twijfel: OPKOMEND, want de kosten van te vroeg zijn lager dan te laat
+```
+
+Deze logica is simpel, maar consistent toegepast verslaat hij je onderbuik — vooral omdat de agent nooit "vergeet" wat hij vorige week zag.
+
+## Voeden en draaien
+
+Praktisch ritme: twee keer per week 10 minuten scrollen en noteren (telefoon-notitie die je in `waarnemingen.md` plakt), agent draait elke vrijdagochtend via je bestaande schema-oplossing (Taakplanner of GitHub Actions, zoals de ideeën-agent uit de strategie-cursus). Vrijdagmiddag heb je je trendrapport — precies op tijd om het weekend-script te maken terwijl de trend nog leeft.
+
+> **Pro tip:** noteer óók trends die je bewust laat lopen, met één woord reden ("te-jong-publiek", "geforceerd", "dansje"). Na een maand vraag je Claude om je afwijzingen te analyseren: "welke soorten trends wijs ik structureel af, en klopt dat met mijn cijfers?" Vaak ontdek je een blinde vlek — een format dat je persoonlijk niks vindt maar dat in jouw niche bewezen werkt. Je smaak is een filter, maar filters moeten af en toe gekalibreerd.
+
+## Samenvatting
+
+- Trending audio programmatisch ophalen kan niet — maar je waarnemingen systematisch verwerken wél: jij bent de sensor, de agent het brein
+- De agent bundelt waarnemingen tot trends, bepaalt status via de levenscycluslogica (opkomend/piek/dood) en levert wekelijks invullingen voor jouw niche
+- Twee keer per week noteren + vrijdag het rapport = inhaken terwijl de trend nog leeft
+
+## Opdracht
+
+Bouw de trend-agent met Claude Code en voed hem met minimaal zes waarnemingen uit drie scroll-sessies. Laat het eerste weekrapport genereren en maak van de sterkste "opkomend"-trend daadwerkelijk een video met de invulling die de agent voorstelde.

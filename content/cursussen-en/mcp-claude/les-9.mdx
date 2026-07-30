@@ -1,0 +1,71 @@
+# Publishing Your MCP Server to npm
+
+So far, you've been installing your server with paths and build steps. After this lesson, every user does it with a single line: `npx your-server`. Publishing to npm is what turns your hobby project into a product.
+
+## Why npm?
+
+npm is the package registry of the JavaScript world — and the go-to distribution method for MCP servers. The advantage lies in `npx`: it downloads and starts a package in one move. Your users' configuration changes from "clone, build, absolute path" to:
+
+```json
+{
+  "mcpServers": {
+    "accounting": {
+      "command": "npx",
+      "args": ["-y", "@yourname/mcp-accounting"],
+      "env": { "API_KEY": "..." }
+    }
+  }
+}
+```
+
+No git, no build, no paths. This is the difference between "cool for developers" and "installable by your customer."
+
+## Preparing Your Package
+
+Have Claude Code set it up:
+
+```
+Prepare my MCP server for npm publication:
+- package.json: name @yourname/mcp-accounting, version 1.0.0,
+  description, keywords (mcp, claude), license MIT
+- a "bin" field pointing to dist/index.js
+- a shebang (#!/usr/bin/env node) at the top of src/index.ts
+- "files": only include dist and README
+- a prepublishOnly script that builds first
+```
+
+The two lines that determine everything: the **bin** field (makes your package launchable via npx) and the **shebang** (tells the system that Node should run it). Forget either one, and npx fails without a clear reason.
+
+## The README Is Your Sales Page
+
+On npmjs.com, a potential user only sees your README. The four required sections:
+
+1. **What it does** — one sentence, right at the top
+2. **Installation** — the config snippet to copy, for both Claude Desktop and Claude Code
+3. **Which tools are included** — name plus one line per tool
+4. **Configuration** — which env variables are needed, and where the user gets those keys
+
+## Publishing
+
+```
+npm login          # one-time, account on npmjs.com
+npm publish --access public
+```
+
+Within a minute, your server is live, and `npx -y @yourname/mcp-accounting` works worldwide. You publish updates with a bumped version number (`npm version patch && npm publish`).
+
+## Sensible Version Management
+
+Follow semver the way users expect it: **patch** (1.0.1) for fixes, **minor** (1.1.0) for new tools, **major** (2.0.0) as soon as existing behavior changes — for example, a renamed tool or changed parameters. MCP users notice breaking changes the hard way: their working workflows suddenly stop.
+
+> **Pro tip:** if you don't want a server to be public (customer-specific, with business logic), publish it privately or deliver a tarball: `npm pack` creates a .tgz that the customer installs locally. Same npx convenience, no public registry. For paid custom work, this is the standard approach.
+
+## Recap
+
+- npm + npx reduces installation to a single config line — essential for non-technical users
+- The bin field and the shebang make your package launchable; the README is your sales page
+- Take semver seriously: breaking changes = major, because users have live workflows running on your server
+
+## Assignment
+
+Publish your server (publicly, or as an npm pack tarball if it contains customer-specific logic). Then test the full user experience on a different machine or in a clean folder: paste the config, restart Claude, use the tool. Every hiccup you feel now is one your user will feel later.

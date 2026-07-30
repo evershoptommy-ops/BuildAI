@@ -1,0 +1,58 @@
+# Connecting the TikTok API: authentication and permissions
+
+The first of the three platform connections — and immediately the most instructive one, since TikTok's OAuth flow teaches you the pattern that the other two also follow. By the end of this lesson, your agent can post on behalf of your account and read metrics, with tokens that refresh themselves.
+
+## The TikTok developer environment
+
+Go to developers.tiktok.com and create a developer account. From there, you register an **app** — the identity your agent uses to identify itself to TikTok. During registration, you choose scopes (permissions); for the agent you'll need:
+
+- `user.info.basic` — read account information
+- `video.publish` / `video.upload` — the Content Posting API (publishing)
+- `video.list` — fetch your own videos and their basic information
+
+New apps start in sandbox/unaudited mode: functional but with limitations (uploads may, for example, come in as private/draft). Just build and test in that mode; request the audit once your flow is stable — with a working demo, that request is a formality.
+
+## Understanding OAuth (get it right once, benefit three times)
+
+All three platforms use OAuth 2.0. The pattern:
+
+1. **Authorization:** you (the account owner) log in once via a TikTok consent screen and grant your app the requested scopes
+2. **Tokens:** the app receives an `access_token` (short-lived, ~24 hours on TikTok) and a `refresh_token` (longer-lived) used to obtain new access tokens
+3. **Refreshing:** your agent automatically refreshes tokens before they expire — this is the part hobby projects skip, and where they run into trouble
+
+## Building the connection
+
+```
+Build tiktok_client.py with Claude Code:
+
+- One-time authorization flow: start a local callback server,
+  open the TikTok authorization URL, capture the code and exchange it
+  for tokens; store tokens in memory/tokens_tiktok.json
+- Token management: check the expiration time before every API call,
+  automatically refresh using the refresh token, log every refresh
+- Functions (thin wrappers, no logic):
+  - upload_video(path, caption, privacy) via the Content Posting API
+    (init → upload chunks → publish)
+  - get_own_videos(limit) — ids, descriptions, creation date
+  - get_video_stats(video_id) — views, likes, comments, shares
+- Error handling: rate limits with backoff, expired refresh token →
+  clear message "reauthorization needed" (never fail silently)
+```
+
+Test the chain: authorize, upload a test video as private, fetch its stats. If that three-step sequence works, the connection is done.
+
+## Security: tokens are keys
+
+The tokens in `memory/tokens_tiktok.json` grant full publishing power over your account. Treat them accordingly: the file is listed in `.gitignore` (never in a repository), file permissions are restricted, and on a server you'd rather use a secrets manager or environment variables. And the constitution rule from lesson 1 applies here concretely: the upload script checks before every publication whether the last-look gate (or the `STOP` kill switch) is active.
+
+> **Pro tip:** also build `check_connections.py` today — a mini-script that makes one harmless call per platform (fetching profile info) and reports: ✓ working / ✗ token expired / ✗ API unreachable. Run it as the first step of every agent day cycle. API connections rarely fail at the moment you're watching, and always at day fourteen, 6 a.m. — this one script makes the difference between "the agent emailed that TikTok needs reauthorization" and discovering three days of unpublished content.
+
+## Recap
+
+- Register an app on developers.tiktok.com with the publish and list scopes; sandbox mode is fine to build in, audit follows later
+- OAuth pattern: authorize once → access + refresh tokens → automatically refresh before expiration — you'll reuse this pattern for Instagram and Facebook
+- Tokens are keys: keep them out of git, and every publish call checks the gate and the kill switch first
+
+## Assignment
+
+Build tiktok_client.py, go through the authorization, and test the three-step sequence: upload a private test video, fetch your video list, read stats for one video. Then build check_connections.py with TikTok as the first participant — Instagram and Facebook join it in lessons 3 and 4.

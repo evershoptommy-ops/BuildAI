@@ -1,0 +1,71 @@
+# Een persoonlijke promptbibliotheek bouwen
+
+De laatste les gaat over vermenigvuldigen: elke goede prompt die je ooit schreef, herbruikbaar maken. Een gepolijste promptbibliotheek is voor een AI-bouwer wat een gereedschapskist is voor een timmerman — en hij wordt elke week waardevoller.
+
+## Waarom een bibliotheek en geen chatgeschiedenis
+
+Je beste prompts zitten nu verspreid over chatsessies, scripts en je geheugen. Het probleem: niet vindbaar, niet versioneerd, niet deelbaar, en elke keer bouw je ze nét anders op. Een bibliotheek lost dat op — en dwingt je bovendien om van elke prompt de *herbruikbare kern* te destilleren.
+
+## De structuur
+
+Eén git-repository, één map per domein, één bestand per prompt:
+
+```
+prompt-bibliotheek/
+├── schrijven/
+│   ├── seo-artikel.md
+│   └── productbeschrijving.md
+├── beoordelen/
+│   ├── keurmeester-content.md
+│   └── offerte-beoordeling.md
+├── extractie/
+│   └── factuur-naar-json.md
+└── system-prompts/
+    └── klantenservice-bot.md
+```
+
+## Het promptbestand-formaat
+
+Elke prompt krijgt dezelfde kop, zodat je over een jaar nog weet wat je in handen hebt:
+
+```
+# SEO-artikel schrijver
+
+**Doel:** volledig artikel uit een vijf-bloks-briefing
+**Parameters:** temperature 0.6, max_tokens ruim
+**Variabelen:** {zoekwoord}, {lezer}, {toonvoorbeeld}, {structuur}
+**Getest:** v3, score 8.4 op testset (2026-07)
+**Valkuilen:** zonder toonvoorbeeld wordt de stijl generiek
+
+---
+
+[de prompt zelf, met {variabelen} op de invulplekken]
+```
+
+De secties Parameters, Getest en Valkuilen maken het verschil tussen een tekstverzameling en een gereedschapskist: je weet per prompt hoe je hem afstelt, hoe goed hij is, en waar hij breekt.
+
+## Variabelen: de kunst van het juiste gat
+
+Een biblioteek-prompt is een sjabloon. De vraag per prompt: wat is vast (de expertise — denkstructuur, regels, formaat) en wat is variabel (de invulling — onderwerp, doelgroep, materiaal)? Vuistregel: **maak variabel wat per gebruik verandert, houd vast wat de kwaliteit draagt.** Te veel variabelen en elke inzet is weer ontwerpen; te weinig en de prompt past nergens.
+
+## De bibliotheek in je werk
+
+- **In scripts en agents:** lees het promptbestand in en vul de variabelen — nooit prompts hardcoden in code. Prompt verbeteren = bestand wijzigen, en al je tools erven de verbetering.
+- **In Claude Code:** wijs ernaar ("gebruik de keurmeester uit mijn bibliotheek op dit stuk").
+- **Bij klantwerk:** de bibliotheek is je startvoorsprong — een nieuwe klant-pipeline is grotendeels bestaande prompts met nieuwe variabelen en een nieuw toonvoorbeeld.
+
+## Onderhoud: de wekelijkse minuut
+
+De bibliotheek groeit vanzelf mee als je twee gewoontes aanhoudt: elke prompt die je twéé keer nodig had, gaat erin (de tweede keer is het bewijs van herbruikbaarheid), en elke verbetering uit de praktijk gaat terug het bestand in — niet alleen in het project waar je hem ontdekte.
+
+> **Pro tip:** schrijf bij elke prompt één regel "wanneer NIET gebruiken". De keurmeester-prompt is te streng voor social posts; de SEO-schrijver te uitgebreid voor nieuwsberichten. Die ene regel voorkomt het sluipende kwaliteitsverlies van prompts die buiten hun ontwerpgebied worden ingezet — de meest onzichtbare fout in dagelijks AI-werk.
+
+## Samenvatting
+
+- Eén git-repo, één bestand per prompt, met vaste kop: doel, parameters, variabelen, testscore en valkuilen
+- Vast = de expertise (structuur, regels), variabel = de invulling; scripts lezen prompts uit bestanden, nooit hardcoded
+- Twee gewoontes houden hem levend: alles wat je twee keer gebruikt gaat erin, elke praktijkverbetering gaat terug het bestand in
+
+## Opdracht (eindproject)
+
+Bouw je promptbibliotheek: minimaal **10 system prompts voor jouw vakgebied**, elk volgens het bestandsformaat, elk minstens één keer getest (les 9-stijl nulmeting volstaat). Denk aan: een schrijver, een keurmeester, een samenvatter, een extractor, een classificeerder, een klantreactie-generator en vier die specifiek zijn voor jouw branche. Zet de repo in git. Dit is je gereedschapskist voor elke volgende cursus én elke klantopdracht — onderhoud hem alsof je omzet ervan afhangt, want dat doet hij.

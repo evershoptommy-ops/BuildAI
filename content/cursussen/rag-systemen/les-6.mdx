@@ -1,0 +1,52 @@
+# Similarity search implementeren
+
+De zoekfunctie uit les 3 werkt — maar "werkt" en "vindt betrouwbaar het juiste" zijn twee verschillende dingen. Deze les tunet de retrieval: de stap die bepaalt wat Claude überhaupt te zien krijgt.
+
+## De knoppen van retrieval
+
+**Hoeveel chunks (top-k)?** De standaard is 4-6. Minder mist context bij vragen die meerdere stukken raken; meer duwt ruis de prompt in — en ruis verleidt het model tot antwoorden uit de verkeerde passage. Begin op 5.
+
+**De drempel.** Je similarity-drempel (les 3: 0,5) is je ruisfilter. Te laag: irrelevante stukken sijpelen door. Te hoog: goede matches vallen weg en je bot zegt te vaak "weet ik niet". De juiste waarde vind je niet in een tutorial maar in je eigen data — daarover zo meer.
+
+**Metadata-filters.** Soms wéét je waar het antwoord moet zitten: een vraag vanaf de facturen-pagina hoeft alleen in de facturatie-documenten te zoeken. Je zoekfunctie een `bron`- of categorie-filter meegeven verkleint de hooiberg vóór het zoeken — de goedkoopste precisie-winst die er bestaat.
+
+## Hybride zoeken: het exacte-termen-gat dichten
+
+Embeddings zijn briljant in betekenis en matig in exacte tekens: productcodes ("SKU-4471B"), artikelnummers, namen. De vraag "wat kost de XR-200?" kan semantisch dichter bij een stuk over de XR-100 liggen dan bij de juiste specificatie. De oplossing die volwassen RAG-systemen gebruiken: **hybride zoeken** — vector-zoeken én klassiek trefwoord-zoeken (PostgreSQL full-text search) tegelijk, resultaten samengevoegd.
+
+```
+Breid de Supabase-opzet uit:
+- voeg een tsvector-kolom + gin-index toe voor full-text search
+- schrijf zoek_hybride(vraag_tekst, vraag_embedding): haal top 10
+  van beide methodes op en combineer met Reciprocal Rank Fusion
+  (score = som van 1/(60+rang) per lijst)
+- geef de gecombineerde top 5 terug
+```
+
+Reciprocal Rank Fusion klinkt academisch maar is drie regels code — en het maakt je systeem ineens goed in béíde soorten vragen.
+
+## Meet het, gok niet: de retrieval-evaluatie
+
+Nu wordt de testset uit les 1 een instrument:
+
+```
+Schrijf evalueer_retrieval.py:
+- voor elke testvraag: draai de zoekfunctie, toon de top 5 + scores
+- jij beoordeelt per vraag: zit het juiste stuk erbij? op welke positie?
+- output: recall@5 (percentage vragen met het juiste stuk in de top 5)
+  en de gemiddelde positie
+```
+
+Draai dit vóór en na elke wijziging (drempel, top-k, hybride aan/uit). Retrieval tunen zonder meting is knoppen draaien in het donker — mét meting is elke wijziging een experiment met een uitkomst. Streefwaarde om te onthouden: **recall@5 boven de 90%** op je eigen testset voordat je verder bouwt. De generatie (les 7) kan niet repareren wat de retrieval niet aanlevert.
+
+> **Pro tip:** als een testvraag faalt, kijk dan éérst naar de chunk en pas daarna naar de zoekfunctie. In de praktijk is de volgorde van schuldigen: (1) het juiste antwoord zit in een slecht geknipte chunk met verwaterde embedding, (2) de vraag gebruikt woorden die in geen enkel document voorkomen (voeg synoniemen toe aan het document of de sectiekop!), en pas op plek (3) de zoekinstellingen. Retrieval-problemen zijn meestal data-problemen in vermomming.
+
+## Samenvatting
+
+- Tune top-k (start: 5), drempel en metadata-filters — en meet elke wijziging met recall@5 op je eigen testvragen
+- Hybride zoeken (vectors + full-text, samengevoegd met rank fusion) dicht het gat bij exacte termen zoals productcodes
+- Boven de 90% recall@5 mag je door naar generatie; faalgevallen zijn meestal chunk-problemen, geen zoek-problemen
+
+## Opdracht
+
+Bouw de evaluatie en meet je nulscore. Voer daarna twee verbeteringen door (bijvoorbeeld hybride zoeken + één drempel-aanpassing) en meet opnieuw. Documenteer de drie metingen — dit mini-rapport is exact hoe je bij klantprojecten kwaliteit aantoonbaar maakt in plaats van "hij doet het volgens mij best goed".

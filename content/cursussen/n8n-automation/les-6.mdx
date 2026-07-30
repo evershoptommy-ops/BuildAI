@@ -1,0 +1,52 @@
+# Google Sheets als database gebruiken
+
+Elke automatisering heeft een plek nodig om dingen te onthouden: logs, klantlijsten, wachtrijen, instellingen. Voor het mkb-werk in deze cursus is die plek verrassend vaak gewoon een Google Sheet — en dat is een feature, geen compromis.
+
+## Waarom een spreadsheet als database?
+
+Voor workflows tot duizenden rijen is Sheets serieus te verdedigen:
+
+- **De klant kan erbij.** Dit is het echte argument: een ondernemer kan zelf de FAQ-lijst bijwerken, de zwarte lijst aanvullen of het log bekijken — zonder jou te bellen. Een Postgres-database kan dat niet zeggen.
+- **Gratis, direct, geen beheer.** Geen server, geen migraties, geen backups regelen.
+- **n8n heeft eersteklas nodes:** lezen, toevoegen, bijwerken en opzoeken (lookup), allemaal visueel.
+
+De grens is ook duidelijk: veel gelijktijdige schrijvers, tienduizenden rijen of relationele data — dan wil je een echte database. Maar de meeste mkb-workflows komen daar nooit.
+
+## De vier operaties
+
+Met de Google Sheets-node (na eenmalige OAuth-koppeling):
+
+- **Append Row** — log elke workflow-actie (het audit-spoor uit les 5)
+- **Get Rows / Lookup** — zoek een rij op waarde: "wat is de status van klant X?"
+- **Update Row** — werk een gevonden rij bij: status van "nieuw" naar "behandeld"
+- **Read All** — lees een hele tab in als items, bijvoorbeeld je FAQ-kennis
+
+## Patroon 1: het logboek
+
+Voeg aan het einde van je mail-workflow een Append toe:
+
+| tijdstip | afzender | categorie | actie | antwoord |
+
+Eén node, en je hebt het audit-spoor dat automatisering verkoopbaar maakt.
+
+## Patroon 2: de kennistabel (dynamische prompts!)
+
+Hier wordt het krachtig. Zet je FAQ-kennis uit les 5 in een Sheet (kolommen: vraag, antwoord). In de workflow: **Read All → Aggregate** (alle rijen samenvoegen tot één tekstblok) **→ injecteer in de Claude-prompt** als kennisblok.
+
+Resultaat: de klant werkt zijn eigen spreadsheet bij, en de mailbot weet het vijf seconden later. Jij hoeft nooit meer een prompt aan te passen voor een gewijzigde openingstijd. Dit patroon — **configuratie in Sheets, logica in n8n** — is hoe je workflows bouwt die klanten zelf kunnen voeden.
+
+## Patroon 3: de wachtrij
+
+Kolommen: taak, status (wachtend/bezig/klaar), resultaat. Een geplande workflow pakt elke ochtend de rijen met "wachtend", verwerkt ze en zet ze op "klaar". Herken je hem? Dit is de wachtrij uit de content-pipeline, maar dan zichtbaar en bewerkbaar voor iedereen die de Sheet kan openen. Een klant die een rij toevoegt, geeft de agent werk.
+
+> **Pro tip:** reserveer in elke werk-Sheet de eerste tab voor mensen en een tweede tab (met een underscore-naam als "_log") voor de machine. Mensen slopen per ongeluk formules en kolommen in tabs waar ze werken; de machine-tab blijft heel omdat niemand er komt. En zet kolomkoppen vast — n8n zoekt kolommen op naam, en één hernoemde kop legt stilletjes je hele workflow om.
+
+## Samenvatting
+
+- Sheets is de mkb-database: gratis, geen beheer, en — cruciaal — de klant kan er zelf bij
+- Vier operaties (append, lookup, update, read all) dekken logboeken, kennistabellen en wachtrijen
+- Het patroon "configuratie in Sheets, logica in n8n" maakt workflows die klanten zelf kunnen bijwerken
+
+## Opdracht
+
+Verplaats het kennisblok van je mail-workflow naar een Google Sheet en bouw de dynamische injectie (Read All → Aggregate → prompt). Voeg daarna het logboek-patroon toe. Test het einde-tot-einde: wijzig een antwoord in de Sheet en zie je mailbot binnen een minuut het nieuwe antwoord geven — dat demo-moment verkoopt deze hele dienst.

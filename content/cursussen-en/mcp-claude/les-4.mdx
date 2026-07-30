@@ -1,0 +1,73 @@
+# Defining tools: schemas and handlers
+
+An MCP server is only as good as its tool definitions. In this lesson, you'll learn to master both halves: the schema (what Claude sees) and the handler (what actually happens).
+
+## The schema is for Claude, not for you
+
+Claude decides whether and how to use your tool based on three things: the **name**, the **description**, and the **parameter descriptions**. This is prompt engineering disguised as API design.
+
+Compare:
+
+```typescript
+// Weak — Claude has to guess when and how
+server.tool("search", "Searches things", { q: z.string() }, ...)
+```
+
+```typescript
+// Strong — Claude knows exactly when and how
+server.tool(
+  "search_invoices",
+  "Searches invoices in the bookkeeping system by customer name or invoice number. " +
+  "Use this when the user asks about an invoice, payment, or outstanding amount.",
+  {
+    query: z.string().describe("Customer name or invoice number, e.g. 'Jansen Bakery' or 'F2026-041'"),
+    status: z.enum(["all", "open", "paid"]).default("all")
+      .describe("Filter by payment status"),
+  },
+  ...
+)
+```
+
+The rules: name in verb_subject form, a description that states **when** the tool is meant to be used, and every parameter with an example baked in.
+
+## Handlers: strict on input, rich on output
+
+The handler is plain TypeScript. Two principles make it good:
+
+**1. Don't trust the input.** Zod validates the type, but not the logic. A date in the future, an empty search term, a limit of 100,000 — catch it and return a clear message.
+
+**2. Give Claude readable results.** The tool output goes straight back into Claude's context. Dumping raw data works, but structured text works better:
+
+```typescript
+async ({ query, status }) => {
+  const invoices = await searchBookkeeping(query, status)
+
+  if (invoices.length === 0) {
+    return { content: [{ type: "text", text: `No invoices found for "${query}".` }] }
+  }
+
+  const lines = invoices.map(i =>
+    `${i.number} | ${i.customer} | €${i.amount} | ${i.status}`
+  ).join("\n")
+
+  return { content: [{ type: "text", text: `${invoices.length} invoices:\n${lines}` }] }
+}
+```
+
+## How many tools, how big?
+
+- **One tool = one user intent.** "Search invoice" and "create invoice" are two tools, not one tool with an `action` parameter.
+- **Five good tools beat twenty mediocre ones.** Every tool you add makes Claude's choice harder. Prune as hard as you build.
+- **Cap the output.** A tool that returns 500 records blows up the context. Return 20 and report: "480 more results — refine your search term."
+
+> **Pro tip:** test your descriptions separately from your code. Give Claude (just in a chat) only your tool names and descriptions, and ask: "which tool would you use for these five user questions?" If it picks wrong, your description is the problem — and you can fix that without touching a single line of handler code.
+
+## Recap
+
+- The schema is prompt engineering: the name, description, and parameter descriptions determine whether Claude uses your tool correctly
+- Handlers validate strictly on input and return compact, readable results
+- One tool per intent, bounded output, and a few strong tools beat many weak ones
+
+## Assignment
+
+Design the tools for your server from lesson 2: for each tool, write the name, the "when" description, and the parameters with examples. Run the description test with Claude using five realistic user questions, and refine until it picks correctly five out of five times.

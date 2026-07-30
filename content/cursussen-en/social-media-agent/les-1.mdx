@@ -1,0 +1,59 @@
+# Social media agent architecture: how the system fits together
+
+This is the final boss of the track: one autonomous agent that comes up with content daily, creates it, schedules it, publishes it, and learns from the results — across TikTok, Instagram, and Facebook at the same time. In this lesson you design the architecture; the eleven lessons that follow build it piece by piece.
+
+## What makes this agent different from the pipeline
+
+If you've completed the AI Video Production course, you already have a factory: topics go in, videos come out. An agent is a step further — it has a **goal** instead of a task list: "keep these three channels filled daily with content that grows." The difference lies in the decision layer: the agent decides for itself what kind of content is needed today (based on the calendar, performance, and platform mix), creates it, chooses the timing, and adjusts its own approach based on what the numbers say. The factory executes; the agent runs the factory.
+
+## The architecture: three layers (you already know them)
+
+The proven 3-layer agent architecture from Track 1, applied to social media:
+
+```
+LAYER 1 — DIRECTIVES (plain text, your strategy)
+  strategy/: personas, tone of voice, pillars, platform rules,
+  forbidden topics, approval rules
+
+LAYER 2 — ORCHESTRATOR (Claude decides)
+  Daily decision round: what does each platform need today?
+  → content assignments, scheduling choices, response decisions,
+  and weekly: strategy adjustments based on the numbers
+
+LAYER 3 — EXECUTION (deterministic scripts)
+  creators: text/image/video generation (your pipeline!)
+  publishers: TikTok / Instagram Graph / Facebook API
+  meters: fetching numbers, collecting comments
+  memory: post history, performance log, queues
+```
+
+Claude never touches a platform API directly; scripts never make a content decision. That separation — deciding versus executing — is what keeps the system both reliable and adjustable.
+
+## The agent's daily cycle
+
+Here's what a full day looks like once everything is up and running:
+
+1. **06:00 — decision round:** the orchestrator reads the calendar, yesterday's numbers, and the queue → determines today's content and timing per platform
+2. **06:15 — production:** the creators run (text posts, images, videos via your pipeline)
+3. **07:30 — your coffee moment:** the final-check flag — approving takes two minutes
+4. **during the day — publishing:** the queue delivers at the chosen times
+5. **every hour — monitoring:** pulling in numbers and comments; queuing up response candidates (lesson 10)
+6. **23:00 — daily report:** what was published, what stood out, what's coming tomorrow
+
+You've been promoted from executor to strategist-with-approval-rights.
+
+## The build order for this course
+
+Lessons 2-4: connecting the three platform APIs (the toughest work, so we tackle it first). Lessons 5-6: the content generator and media production. Lessons 7-8: smart scheduling and the publishing system. Lessons 9-10: monitoring and automatic comment responses. Lesson 11: the self-learning part. Lesson 12: the whole thing as a white-label service. Every lesson delivers a working component that already has standalone value — you don't have to wait until lesson 12 for the system to be useful.
+
+> **Pro tip:** today, write your "constitution" — the directives file `constitution.md` with the rules the agent must never break: topics that are off-limits, claims that can never be made, the maximum posting frequency per platform, and what should always go past a human. Every agent decision in the coming lessons gets checked against this file. Autonomy without a constitution isn't a system — it's a gamble, and it's far easier to write the rules now than after the first incident.
+
+## Recap
+
+- An agent has a goal, not a task list: it decides daily what's needed per platform and adjusts based on the numbers — the 3-layer architecture separates deciding (Claude) from executing (scripts)
+- The daily cycle: decision round → production → your approval moment → scheduled publishing → monitoring → daily report
+- The constitution (directives) bounds the autonomy before it exists
+
+## Assignment
+
+Write your `constitution.md` (forbidden topics, mandatory human checks, frequency limits per platform) and set up the project structure: the folders strategy/, creators/, publishers/, meters/, and memory/. Copy your existing strategy documents from earlier courses into strategy/ — the agent builds on everything you already have.

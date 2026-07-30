@@ -1,0 +1,58 @@
+# Smart scheduling: calculating the best times per platform
+
+"Post at 6 PM, that's when everyone's online" — generic advice that could easily be wrong for your audience. Your agent has something better than rules of thumb: your own data. In this lesson, you'll build the scheduler that calculates the best posting times per platform from your actual performance data, and that recalibrates itself as more data comes in.
+
+## Starting cold: sector starting points
+
+Without your own data, you start with the known patterns as a hypothesis — not as truth: on weekdays, morning commute (7-9), lunch (12-13), and evening (19-21) match consumer audiences; business audiences fall somewhere in between during weekday daytime hours; TikTok's evening peak is late, while Facebook's older audience peaks earlier. Code these starting points as `default_times` per platform in the scheduler — and tag them with a flag: `source: "sector-assumption"`. Anything with that flag gets replaced as soon as your own data speaks.
+
+## Collecting your own data: the metrics layer
+
+The insights functions from lessons 2-4 give you reach and engagement per post — but the gold is in linking that to the publication time (which your production log already records):
+
+```
+Build metrics.py:
+- Daily, retrieve the numbers for all posts from the last 48 hours
+  (posts need time to develop — measure at 24h and 48h)
+- Write to memory/performance.json: post ID, platform, pillar,
+  format, publication time (day + hour), reach, engagement ratio,
+  and the 48h figure as the final result
+```
+
+## The time-slot analysis
+
+With four to six weeks of data, the analysis becomes meaningful (before that, it's noise — warn yourself about this):
+
+```
+Monthly scheduler update in orchestrator.py:
+
+"Here's my performance by publication time slot from the past
+[X] weeks: [performance.json, aggregated per platform × weekday × hour]
+
+1. Calculate the 3 best publication windows (day + hour) per platform,
+   weighted by both reach and engagement ratio
+2. Be strict about data quality: fewer than 5 posts in a window =
+   no conclusion; state this explicitly
+3. Compare with the current schedule: which assumptions are confirmed,
+   which are disproven?
+4. Output as JSON: new default_times per platform, with the source
+   for each window ('data', number of posts) or ('assumption', unchanged)"
+```
+
+Rule 2 is the safeguard against the classic pitfall: one viral post at 10:47 PM does not mean 10:47 PM is your golden hour. The agent may only switch from assumption to data once there are enough observations.
+
+## From time windows to queue scheduling
+
+The scheduler translates windows into concrete slots: the daily plan (lesson 5) gets a scheduled time attached to each post, and the queue publishes when the slot arrives. Two practical rules to add: **spacing** (never two posts within 2 hours on the same platform — they cannibalize each other's initial algorithm test) and **fresh-content priority** (trend-jacking content may be posted immediately, outside the windows; timeliness beats optimization).
+
+> **Pro tip:** have the scheduler deliberately place 10-15% of posts outside the calculated windows — marked as `experiment`. A scheduler that only ever posts during its own best hours can never discover that the landscape has changed (new followers in a different time zone, an updated algorithm, a seasonal effect). This experimentation margin follows the same 70/30 discipline as your ad budget: the bulk harvests where it's proven to work, a fixed portion keeps exploring. Self-learning systems without exploration only ever learn the past.
+
+## Recap
+
+- Start with sector assumptions (labeled as assumption), replace them per window as soon as 5+ of your own posts provide data — never sooner
+- metrics.py links time to performance at 24/48 hours; the monthly analysis calculates the best windows per platform
+- Queue rules: 2+ hour spacing per platform, trend content can jump the queue, and 10-15% deliberately experiments outside the windows
+
+## Assignment
+
+Build metrics.py and the scheduler logic with sector starting points, and have the daily plan include scheduled times from now on. Set up the monthly scheduler update (don't run it yet — your data needs to grow first) and check after a week: are all posts recorded in performance.json with their time and figures?

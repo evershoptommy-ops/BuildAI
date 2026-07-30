@@ -1,0 +1,72 @@
+# Python execution scripts: the basics
+
+Layer 3 does the real work. In this lesson you'll learn the fixed shape you pour every execution script into — so your orchestrator can rely on it blindly.
+
+## The contract of an execution script
+
+Every script in your agent sticks to four agreements:
+
+1. **One task.** `fetch_news.py` fetches news. Not also summarizing, not also emailing.
+2. **Parameters via the command line.** The orchestrator passes arguments: `python fetch_news.py --hours 24`
+3. **Result as JSON on stdout.** Always the same format, so the orchestrator can read it.
+4. **Errors reported cleanly.** Never crash silently — always output JSON with `"status": "error"` and a readable reason.
+
+## The standard shape
+
+Ask Claude Code to pour every script into this mold:
+
+```python
+import json
+import sys
+import argparse
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--hours", type=int, default=24)
+    args = parser.parse_args()
+
+    try:
+        articles = fetch_articles(args.hours)
+        print(json.dumps({
+            "status": "ok",
+            "count": len(articles),
+            "articles": articles,
+        }))
+    except Exception as e:
+        print(json.dumps({
+            "status": "error",
+            "reason": str(e),
+        }))
+        sys.exit(1)
+
+if __name__ == "__main__":
+    main()
+```
+
+The pattern: parameters in, JSON out, exit code 0 on success and 1 on failure. The orchestrator only needs to read `status` to know whether the step succeeded.
+
+## Why this contract is sacred
+
+Imagine every script has its own output style: one prints text, another writes a file, a third crashes with a stack trace. Then your orchestrator has to know the exceptions for each script — and every exception is a place where your agent can break. One contract for everything means: you can add new scripts without touching the orchestrator.
+
+## Test in isolation, always
+
+The big advantage of layer 3: you test every script without the agent wrapped around it.
+
+```
+python scripts/fetch_news.py --hours 24
+```
+
+Does it work standalone? Then it works in the agent too. Doesn't it work standalone? Then you've found the problem without burning tokens. Test every script manually first before handing it to the orchestrator.
+
+> **Pro tip:** have every script validate its own input and fail early. `--hours 2000` or an empty API key should immediately produce a clean error, not derail halfway through a run. The rule: a script trusts no one — not even the orchestrator. Precisely because layer 2 is a language model, layer 3 is where the certainties live.
+
+## Recap
+
+- Every script: one task, parameters via argparse, JSON on stdout, exit code 0 or 1
+- One fixed contract means you can add scripts without changing the orchestrator
+- Test every script standalone via the command line before the agent is allowed to use it
+
+## Assignment
+
+Build the two most important scripts from your blueprint (lesson 2) following the standard shape. Test them standalone with both real and deliberately incorrect parameters. Only once both return clean JSON in every case may they join your orchestrator's script list.

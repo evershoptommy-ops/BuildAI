@@ -1,0 +1,54 @@
+# Afbeeldingen en video's automatisch genereren per post
+
+Tekstposts zijn na les 5 volledig autonoom; media-posts nog niet helemaal. In deze les completeer je de makers-laag: video's via je bestaande pipeline, afbeeldingen via een template-systeem plus AI-generatie — zodat élk dagplan-item zonder handwerk geproduceerd kan worden.
+
+## De media-routering
+
+Het dagplan (les 5) specificeert per post een format. De generator routeert:
+
+- **Video** (Reels/TikTok) → je videoproductie-pipeline: script → HeyGen → captions → b-roll → montage. Volledig bestaand werk
+- **Afbeelding** (carrousel-slides, quote-beelden, infographics) → het template-systeem van deze les
+- **Tekst** (Facebook-verhalen) → geen media, klaar
+
+## Route 1: templates met Pillow (de werkpaard-route)
+
+Negentig procent van je social-beelden volgt een vast stramien: achtergrond in huisstijl, koptekst, eventueel een accent. Dat is geen design-werk maar sjabloonwerk — en sjabloonwerk is code:
+
+```
+Bouw beeldmaker.py met Claude Code:
+
+- templates/ map met 3-4 basisontwerpen als Python-functies (Pillow):
+  1. quote-beeld: grote tekst gecentreerd, mijn merkkleuren, logo klein
+  2. carrousel-slide: kop + 2-3 regels body, slide-nummer
+  3. lijst-beeld: titel + 3-5 bullets
+  4. cover: video-thumbnail met grote hook-tekst
+- Per template: vaste fonts (mijn huisstijl), veilige marges,
+  1080x1350 (feed) en 1080x1920 (story/reel-cover)
+- Functie maak_beeld(template, teksten) → PNG
+- Claude levert per dagplan-item de teksten al aan (kop max 8 woorden,
+  bullets max 6 woorden — dat zit in de generator-prompt)
+```
+
+Eén middag bouwen, en carrousels van acht slides rollen er in seconden uit. Consistentie is hier de feature: elk beeld herkenbaar van jou, zonder dat een AI-generator er een eigen stijl doorheen roert.
+
+## Route 2: AI-beeldgeneratie (het accent, niet de basis)
+
+Voor beelden die geen sjabloon kunnen zijn — sfeerbeelden, illustraties bij een verhaal — koppel je een beeldgeneratie-API (bijvoorbeeld via Replicate, dat vele modellen achter één API aanbiedt). De agent-regels: Claude schrijft de beeldprompt (met een vaste stijl-suffix uit je huisstijl-document: "flat illustration, warm tones, no text in image"), en het resultaat gaat áltijd door de laatste-blik-klep — AI-beelden hebben een hogere misser-kans dan templates (vreemde handen, onbedoelde tekst, off-brand sfeer). Verhouding in de praktijk: 80-90% templates, 10-20% gegenereerd.
+
+Belangrijk in je grondwet: **geen AI-beelden van echte mensen** (deepfake-territorium) en gegenereerde beelden die "echt" kunnen lijken label je conform de platformregels — dezelfde transparantie-discipline als bij je HeyGen-video's.
+
+## De carrousel-flow: het onderschatte format
+
+Instagram-carrousels horen bij de best presterende organische formats (saves!) en zijn met jouw stack volledig automatiseerbaar: Claude schrijft de slide-structuur (hook-slide → 4-6 inhoud-slides → CTA-slide, per slide max 15 woorden), beeldmaker.py rendert ze, en instagram_client.py publiceert de reeks als carrousel-container. Voeg dit als format toe aan de generator — het dagplan kan er dan gewoon om vragen.
+
+> **Pro tip:** genereer bij élke video-post automatisch ook het cover-beeld (template 4) met de hook-tekst erop, en upload hem als thumbnail. Video's krijgen op profielpagina's en in de feed-weergave een stilstaand beeld — de standaard-framekeuze van het platform is vrijwel altijd slechter dan jouw hook-cover. Het is één extra template-call per video en het verhoogt de doorklik vanaf je profiel merkbaar: je profielgrid wordt een nette rij leesbare beloftes in plaats van willekeurige bevroren gezichten.
+
+## Samenvatting
+
+- De makers-laag routeert per format: video via je bestaande pipeline, beelden via Pillow-templates (de 90%-route), AI-generatie alleen als accent mét klep
+- Templates winnen van AI-generatie voor social-beelden: sneller, gratis, en consistent on-brand — carrousels worden er een volautomatisch format door
+- Grondwet-regels voor beeld: geen AI-mensen, labelen wat echt kan lijken, en elk gegenereerd beeld langs de laatste blik
+
+## Opdracht
+
+Bouw beeldmaker.py met de vier templates in jouw huisstijl en koppel hem aan de generator. Laat het dagplan één carrousel produceren (Claude-structuur → templates → wachtrij) en publiceer hem na goedkeuring. Vergelijk de saves met je andere posts van die week.

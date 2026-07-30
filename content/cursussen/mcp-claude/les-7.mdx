@@ -1,0 +1,69 @@
+# Foutafhandeling en validatie in MCP
+
+Een server die alleen werkt als alles meezit, is een demo. In deze les maak je jouw server volwassen: elke denkbare fout krijgt een antwoord waar Claude — en dus de gebruiker — iets mee kan.
+
+## Het gouden principe: fouten zijn ook informatie
+
+In MCP gaat je foutmelding terug de context van Claude in. Claude kán iets met een goede melding: het opnieuw proberen, de gebruiker om verduidelijking vragen, een andere tool kiezen. Een goede fout is dus geen bekentenis maar een wegwijzer:
+
+```typescript
+// Zwak: Claude en gebruiker staan met lege handen
+throw new Error("Request failed")
+
+// Sterk: Claude weet wat de vervolgstap is
+return {
+  content: [{
+    type: "text",
+    text: "De boekhoud-API weigert de datum '2026-13-01' (maand 13 bestaat niet). " +
+          "Vraag de gebruiker om een geldige datum in het formaat JJJJ-MM-DD.",
+  }],
+  isError: true,
+}
+```
+
+Het veld `isError: true` markeert het resultaat als fout binnen het protocol, terwijl de tekst Claude vertelt hoe verder.
+
+## De drie verdedigingslinies
+
+**Linie 1: het schema (zod).** Vang zoveel mogelijk af vóórdat je handler draait:
+
+```typescript
+{
+  datum: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Formaat: JJJJ-MM-DD"),
+  limiet: z.number().int().min(1).max(50).default(10),
+}
+```
+
+**Linie 2: logische validatie in de handler.** Het schema weet niet dat een einddatum na een begindatum moet liggen, of dat klantnummer 999 niet bestaat. Die checks doe jij, met specifieke meldingen.
+
+**Linie 3: de vangrail om alles heen.** Externe systemen falen op manieren die je niet voorziet. Wikkel elke handler in een try/catch die áltijd een net MCP-antwoord teruggeeft:
+
+```typescript
+try {
+  // ... de echte logica
+} catch (e) {
+  console.error("weer_opvragen faalde:", e)  // detail naar stderr, voor jou
+  return {
+    content: [{ type: "text", text: "De weerdienst is tijdelijk niet bereikbaar. Probeer het over een minuut opnieuw." }],
+    isError: true,
+  }
+}
+```
+
+Let op de verdeling: de **technische details** gaan naar stderr (jouw logboek), de **handelbare boodschap** gaat naar Claude. Stacktraces in de context helpen niemand en lekken interne paden.
+
+## Valideer ook wat er terúgkomt
+
+De externe API kan 200 OK zeggen en toch onzin leveren: een leeg object, een verouderd formaat, een foutpagina als JSON. Controleer de vorm van de respons voordat je hem verwerkt — een `data?.daily?.time` die undefined blijkt, wil je afvangen bij de bron, niet drie regels later als cryptische crash.
+
+> **Pro tip:** maak een klein hulpfunctie-bestand fouten.ts met één functie foutAntwoord(boodschap: string) die het isError-object bouwt, en gebruik hem overal. Consistente foutvorm betekent: één plek om te verbeteren, en logs waar je op kunt zoeken. Kopieer dit bestand naar elke server die je bouwt.
+
+## Samenvatting
+
+- Foutmeldingen gaan Claude's context in — maak ze handelbaar (wat ging mis + wat is de vervolgstap), met isError: true
+- Drie linies: zod-schema, logische validatie in de handler, en een try/catch-vangrail die nooit kaal crasht
+- Technische details naar stderr voor jou; nette boodschap naar Claude; en valideer ook de respons van externe API's
+
+## Opdracht
+
+Bewapen jouw integratie-server uit les 6 met de drie linies. Test daarna vijf sabotages: ongeldig formaat, onmogelijke logica (einddatum vóór begindatum), API onbereikbaar (zet je wifi uit), lege respons, en een timeout. Elke sabotage moet eindigen in een melding waarmee Claude de gebruiker zinnig verder helpt.

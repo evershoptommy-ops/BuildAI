@@ -1,0 +1,58 @@
+# Hoe Chrome-extensies werken: manifest.json uitgelegd
+
+Elke Chrome-extensie — van adblockers tot wachtwoordmanagers — bestaat uit dezelfde drie bouwstenen. Als je die eenmaal ziet, is een extensie ineens geen magie meer.
+
+## De drie bouwstenen
+
+1. **manifest.json** — het paspoort van je extensie: naam, versie, en welke rechten hij nodig heeft
+2. **De popup** — het venstertje dat opent als je op het icoon klikt (gewoon HTML en CSS)
+3. **Content scripts** — code die op de webpagina zelf draait, bijvoorbeeld om geselecteerde tekst te lezen
+
+## Het manifest van jouw extensie
+
+Vraag Claude Code:
+
+```
+Maak een manifest.json voor een Chrome-extensie genaamd "Samenvatter"
+met een popup, en het recht om de actieve tab te lezen. Manifest versie 3.
+```
+
+Het resultaat:
+
+```json
+{
+  "manifest_version": 3,
+  "name": "Samenvatter",
+  "version": "1.0",
+  "description": "Vat geselecteerde tekst samen in 3 bullets",
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "permissions": ["activeTab", "scripting", "storage"]
+}
+```
+
+## Wat betekenen die regels?
+
+- `manifest_version: 3` — het huidige extensieformaat van Chrome; versie 2 wordt niet meer geaccepteerd
+- `action.default_popup` — welk HTML-bestand opent bij een klik op het icoon
+- `permissions` — wat je extensie mag. **Vraag alleen wat je echt nodig hebt**: `activeTab` (de huidige pagina lezen na een klik), `scripting` (code op de pagina draaien) en `storage` (instellingen zoals de API-sleutel bewaren)
+
+## Je extensie voor het eerst laden
+
+1. Open Chrome en ga naar `chrome://extensions`
+2. Zet rechtsboven **Ontwikkelaarsmodus** aan
+3. Klik **Uitgepakte extensie laden** en kies je projectmap
+4. Je extensie verschijnt in de lijst — met een foutje over de ontbrekende popup.html, en dat klopt: die bouw je in de volgende les
+
+> **Pro tip:** hoe minder permissions je vraagt, hoe sneller Google je extensie goedkeurt én hoe meer gebruikers hem durven te installeren. Een extensie die "alle websites lezen" vraagt terwijl hij alleen de actieve tab nodig heeft, verliest de helft van zijn installaties.
+
+## Samenvatting
+
+- Elke Chrome-extensie = manifest.json + popup + (optioneel) content scripts
+- Het manifest beschrijft naam, versie en permissions — vraag alleen wat je echt nodig hebt
+- Via chrome://extensions met Ontwikkelaarsmodus laad je je extensie lokaal, zonder Web Store
+
+## Opdracht
+
+Laad je extensie in Chrome via de ontwikkelaarsmodus. Bekijk daarna van je twee favoriete geïnstalleerde extensies welke permissions zij vragen (klik op Details in chrome://extensions). Herken je nu wat ze doen?

@@ -1,0 +1,56 @@
+# Bulk production: 10 videos a day, fully autonomous
+
+All stations are in place: script, video, captions, b-roll, editing, publishing. Now for the crowning achievement — the orchestrator that strings everything together into one system that can produce ten videos in a single morning, or run autonomously day after day.
+
+## The orchestrator: one script that conducts the chain
+
+```
+Build pipeline.py with Claude Code — the conductor of all modules:
+
+Steps per video:
+1. IDEA → SCRIPT: pull the next topic from the queue
+   (topics.json — filled from my content calendar or
+   ideas agent), have Claude write the script (SPOKEN + DIRECTION,
+   my gold-standard scripts as few-shot examples)
+2. SCRIPT → VIDEO: heygen_generator.py
+3. VIDEO → CAPTIONS: captions.py
+4. DIRECTION → B-ROLL: broll.py
+5. EVERYTHING → EDITING: montage.py
+6. EDITING → PUBLISH: publish.py --schedule (queue, with
+   a "final look" gate)
+
+Architecture requirements (the way we always build agents):
+- Every step reads and writes status to the production log — resumable
+  after any crash, no step runs twice
+- Steps run in parallel where possible: while HeyGen renders video 1
+  (minutes of wait time), the script for video 2 can already be generated
+- If a step fails: mark the video as "stuck," continue
+  with the next one — one broken video shouldn't stop the batch
+- End-of-run report: X complete, Y stuck (with step + reason)
+```
+
+Recognize the architecture principles from the agents courses: deterministic scripts do the work, Claude decides and writes, the log makes everything resumable. The only thing new here is the scale.
+
+## The math behind ten a day
+
+Can you really do ten a day? Let's calculate: script generation ±1 minute, HeyGen ±5-10 minutes (but in parallel!), captions/b-roll/editing combined ±3 minutes of machine time per video. The bottleneck is HeyGen's render time and your credit balance — with parallel processing, the pipeline produces ten complete videos in two to three hours of machine time, without you watching. The real question isn't whether it *can* be done, but whether it *should*: ten a day is bulk pace for managing multiple accounts or clients (lesson 12); for a single brand, 1-2 per day is usually the quality sweet spot.
+
+## Running on schedule
+
+The pipeline runs wherever your earlier agents run: a cron job on your VPS or Raspberry Pi, a scheduled GitHub Action, or simply Task Scheduler on your PC. A daily rhythm that works well: produce overnight (cheap hours, nobody's in a rush), review the "final look" messages over coffee in the morning (ten seconds per video), and publish spread throughout the day via the queue.
+
+## Feeding the topic pipeline
+
+An autonomous pipeline is only as good as its queue. Connect the feed to what you already have: your content calendar and ideas agent (AI Content Strategy course) fill `topics.json` weekly; your trend agent (TikTok Scripts course) can insert timely topics with priority. This way the pipeline never produces "just anything" — every video comes from your strategy.
+
+> **Pro tip:** build a daily limit and an emergency stop into pipeline.py from day one: `max_videos_per_day` in the config, and a `STOP` file that pauses the entire pipeline the moment it exists. Autonomous systems that spend money (HeyGen credits) and publish publicly should always be something you can cap and always be able to stop — before you actually need to. It's five lines of code now, and exactly the difference between "just pull the plug" and panic-debugging while video seven is going live.
+
+## Recap
+
+- The orchestrator strings all modules together with the production log as its backbone: resumable, parallel where possible, one broken video doesn't stop the batch
+- Ten videos a day is technically one morning of machine time; the quality sweet spot for a single brand is usually 1-2 per day — bulk is for multiple accounts/clients
+- Feed comes from your strategy (calendar, ideas agent, trend agent), with limits via a daily cap and emergency stop
+
+## Assignment
+
+Build pipeline.py and run one complete autonomous run of three videos — from topics.json to scheduled publication — without manual intervention (except your final-look 👍). Check the end-of-run report and the log: is every step traceable? Then your factory is up and running.

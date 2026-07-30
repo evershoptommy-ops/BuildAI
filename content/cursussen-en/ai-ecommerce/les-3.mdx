@@ -1,0 +1,68 @@
+# SEO-optimized titles and meta descriptions
+
+The description sells to those who are already there; the title and meta description determine who shows up. Today you'll optimize your store's storefront windows: every product and every category gets a title that ranks and a snippet that wins the click.
+
+## The two titles of every product
+
+Don't confuse them — Shopify has two, with different jobs:
+
+- **The product title:** what visitors see in the store ("Wool Throw — Terracotta"). Short, appealing, on-brand
+- **The SEO title** (title tag, in Shopify: the search engine listing field): what Google displays, and what gets ranked. This is where search behavior belongs: "Wool Throw Terracotta | 130x170 cm | [Brand]"
+
+The pattern for the SEO title: **[core keyword] | [distinguishing detail] | [brand]**, within ~60 characters (otherwise Google cuts it off). The meta description (~155 characters) doesn't rank on its own, but determines the click: buying argument + specificity + soft call to action.
+
+## Where the keywords come from
+
+Expert answer: from your own data plus light research. Three sources in order of effort:
+
+1. **Shopify's own search data:** what do visitors type into your store's search bar? (Analytics → top online store searches) — literally the language of your customers
+2. **Google Search Console:** which search terms is your store already found for (and where you rank positions 8-15 — the improvement goldmine)
+3. **If you've completed the SEO Agent course:** your keyword pipeline also works for product terms — volume and competition per term, automated
+
+Without that course, 1+2 are more than sufficient for a store; the key is writing titles in words that are demonstrably searched for, not in internal catalog language.
+
+## The batch pipeline
+
+```
+Build seo_fields.py (on your lesson 2 foundation):
+- fetch per product: title, description, type, tags + (if
+  available) the search terms from your data sources
+- generate per product: SEO title (max 60 characters!) and
+  meta description (max 155)
+- HARD length check in code — too long = automatic rewrite
+- quality gate: core keyword present, no clickbait, matches
+  the product, unique compared to the previous 10
+- write to the search engine listing fields via the API
+- backup + phased rollout per category (you know the rhythm)
+```
+
+The length checks in code (not just in the prompt) are the Expert detail: the model does its best, but counting characters is deterministic work — layer 3, not layer 2.
+
+## Category pages: the forgotten champions
+
+Product pages capture longtail; **category pages** ("collections") capture the big terms ("wool throws") — and in most shops these are bare grid pages without a single line of text. This lesson's quick win:
+
+```
+Generate an intro text for each collection (100-150 words,
+above or below the grid): what this category is for, who
+it's for, what to look for when choosing — with the category
+keyword naturally worked in. Plus SEO title and meta description.
+```
+
+Optimizing ten collection pages well often does more for discoverability than a hundred product pages — the effort-to-value ratio of this entire course at its best.
+
+## Measuring: Search Console as your scoreboard
+
+SEO impact comes slowly (weeks), so set up your scoreboard now: for each optimized category, record the current impressions, clicks, and average position in Search Console. Repeat monthly. The expectation you should have (and give to clients): impressions rise first, then CTR — thanks to the better snippets — and only then positions. Anyone who judges after two weeks judges too early.
+
+> **Pro tip:** never touch the URLs (handles) when optimizing — a renamed handle breaks the old URL, and with it the ranking you've built up and every external link. Changing titles and meta fields is safe and reversible; changing URLs is surgery that requires redirects. If a handle really is bad, that's a deliberate, separate operation with a 301 redirect — never a byproduct of your batch pipeline. If in doubt, add a line to your script that explicitly leaves handles alone.
+
+## Recap
+
+- SEO title (≤60 characters, keyword up front) and meta description (≤155, click argument) are different fields from the store title — with hard length checks in code
+- Keywords come from your own data: the store search bar and Search Console (positions 8-15 are the goldmine)
+- Category pages with intro text are the biggest quick win; measure slowly via Search Console and leave URLs alone
+
+## Assignment
+
+Optimize all collection pages of your practice store (intro + SEO fields) and run the batch for your first product category. Set up your Search Console scoreboard with the baseline measurement. Finally, find three products where your store ranks position 8-15 — manually rewrite those three titles to be extra sharp and track them over the coming month as your personal experiment.

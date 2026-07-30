@@ -1,0 +1,60 @@
+# Analyzing Results with Claude: What Scales
+
+The numbers are rolling in — now for the question that makes advertising profitable: what do they mean, and what do you do about it? In this lesson, you'll build a weekly analysis routine where Claude turns your Ads Manager export into decisions: scale up, keep running, or stop.
+
+## The Numbers That Count (and the Rest)
+
+Ads Manager shows a hundred columns; six tell the story:
+
+1. **CPM** (cost per 1,000 impressions) — what attention costs in your market
+2. **CTR** (click-through rate, link clicks) — does the creative stop the scroll and convince? Below ~0.8%, you've got creative work to do
+3. **CPC** (cost per click) — CPM and CTR combined
+4. **Cost per result** — the only one your boss or client cares about: what does a lead/sale cost
+5. **Frequency** — how often the same person saw your ad; above 3-4, it wears out
+6. **ROAS** (for sales) — revenue per advertising dollar
+
+The pitfall: optimizing for the wrong layer. High CTR with expensive leads = the ad promises something the page doesn't deliver. Low CTR with cheap leads = fine, leave it alone. Always reason from result back to cause, never the other way around.
+
+## The Weekly Claude Analysis
+
+Export your numbers weekly (Ads Manager → reports → export as CSV, at the ad level) and run your standard ritual:
+
+```
+Weekly ad analysis. Context:
+- My structure and goals: [starting snapshot from lesson 10]
+- My "success" standards: [paste]
+- Last week we concluded: [paste previous analysis, from week 2 onward]
+
+Data: [paste CSV]
+
+Analyze per campaign:
+1. Which ads are hitting their target? Rank by cost per result
+2. Diagnosis for each underperformer: is it the creative (CTR low), the
+   audience (CPM high), or the landing page (CTR fine, conversion not)?
+3. Frequency alert: which ads are above 3?
+4. Advice in three categories: SCALE UP / KEEP RUNNING / STOP —
+   with one sentence of reasoning per recommendation and what amount
+```
+
+The diagnosis question (point 2) is where Claude excels: the three causes each call for a different fix, and the pattern in the numbers reveals which one it is.
+
+## Scaling Up Without Breaking It
+
+You found the winner — now proceed carefully. Two rules:
+
+1. **Increase budget by a maximum of 20-30% at a time**, then wait 2-3 days. Big jumps reset the learning phase, and the winner at $10/day isn't automatically a winner at $100/day
+2. **Horizontal beats vertical:** instead of pushing one ad to $50/day, duplicate the winning angle (lesson 8) into new variants and a fresh audience. Four times $15 teaches you more and wears out slower than one time $60
+
+Stopping is easier: if an ad hasn't come close to hitting its target after ~2,000 impressions or one week, turn it off. Sentiment ("but I really liked this one") isn't a column in the export.
+
+> **Pro tip:** alongside your weekly numbers, keep a simple decision log: date, decision, expectation ("budget +25% on ad 3, expect CPL to stay stable under $12"). Paste last week's decisions into every weekly analysis and have Claude check them: did the expectation hold up? After a month, you'll see your own decision patterns — including the systematic mistakes ("I scale up too early") that no course can teach you, because they're yours.
+
+## Recap
+
+- Six numbers tell you everything: CPM, CTR, CPC, cost per result, frequency, ROAS — always reason from result back to cause
+- The weekly Claude analysis ends in three piles: scale up, keep running, stop — with reasoning and amounts
+- Scale in steps of 20-30% and favor horizontal (more variants and audiences) over vertical (more budget on one ad)
+
+## Assignment
+
+After your first full week, run the analysis prompt on your real export. Carry out at least one decision from each category (or note why not) and start your decision log. From now on, this is your standing twenty-minute Monday ritual.

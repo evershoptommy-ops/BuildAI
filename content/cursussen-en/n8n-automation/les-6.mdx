@@ -1,0 +1,52 @@
+# Using Google Sheets as a Database
+
+Every automation needs a place to remember things: logs, customer lists, queues, settings. For the small-business work in this course, that place is surprisingly often just a Google Sheet — and that's a feature, not a compromise.
+
+## Why a spreadsheet as a database?
+
+For workflows up to a few thousand rows, Sheets is genuinely defensible:
+
+- **The client can access it.** This is the real argument: a business owner can update the FAQ list themselves, add to the blocklist, or check the log — without calling you. A Postgres database can't say that.
+- **Free, instant, no maintenance.** No server, no migrations, no backups to arrange.
+- **n8n has first-class nodes:** reading, appending, updating, and looking up, all visual.
+
+The limit is clear too: many simultaneous writers, tens of thousands of rows, or relational data — then you want a real database. But most small-business workflows never get there.
+
+## The four operations
+
+With the Google Sheets node (after a one-time OAuth connection):
+
+- **Append Row** — log every workflow action (the audit trail from lesson 5)
+- **Get Rows / Lookup** — find a row by value: "what's the status of customer X?"
+- **Update Row** — update a found row: status from "new" to "handled"
+- **Read All** — read an entire tab in as items, for example your FAQ knowledge
+
+## Pattern 1: the logbook
+
+At the end of your email workflow, add an Append:
+
+| timestamp | sender | category | action | reply |
+
+One node, and you have the audit trail that makes automation sellable.
+
+## Pattern 2: the knowledge table (dynamic prompts!)
+
+This is where it gets powerful. Put your FAQ knowledge from lesson 5 into a Sheet (columns: question, answer). In the workflow: **Read All → Aggregate** (combine all rows into one text block) **→ inject into the Claude prompt** as a knowledge block.
+
+Result: the client updates their own spreadsheet, and the mail bot knows it five seconds later. You never have to edit a prompt again just because opening hours changed. This pattern — **configuration in Sheets, logic in n8n** — is how you build workflows that clients can feed themselves.
+
+## Pattern 3: the queue
+
+Columns: task, status (waiting/in progress/done), result. A scheduled workflow picks up every row marked "waiting" each morning, processes it, and sets it to "done." Recognize it? This is the queue from the content pipeline, but visible and editable for anyone who can open the Sheet. A client adding a row hands the agent work to do.
+
+> **Pro tip:** in every working Sheet, reserve the first tab for people and a second tab (with an underscore name like "_log") for the machine. People accidentally break formulas and columns in tabs they work in; the machine tab stays intact because no one goes there. And lock column headers — n8n looks up columns by name, and one renamed header silently breaks your entire workflow.
+
+## Recap
+
+- Sheets is the small-business database: free, no maintenance, and — crucially — the client can access it themselves
+- Four operations (append, lookup, update, read all) cover logbooks, knowledge tables, and queues
+- The "configuration in Sheets, logic in n8n" pattern creates workflows that clients can update themselves
+
+## Assignment
+
+Move the knowledge block of your email workflow to a Google Sheet and build the dynamic injection (Read All → Aggregate → prompt). Then add the logbook pattern. Test it end to end: change an answer in the Sheet and watch your mail bot give the new answer within a minute — that demo moment sells this entire service.

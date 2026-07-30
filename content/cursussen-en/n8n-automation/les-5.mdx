@@ -1,0 +1,82 @@
+# Automating Email: Reading, Analyzing, and Replying
+
+Email is where small business time goes to die: two to three hours a day on average. In this lesson, you'll build the system that takes over 80% of that — including the safety valve that makes it responsible to do so.
+
+## The mature email workflow
+
+Lesson 4 classified; now we build the full chain:
+
+```
+Gmail Trigger
+  → Claude: classify + extract (JSON)
+  → Switch on category
+      ├── FAQ → Claude: draft reply → HUMAN CHECK → send
+      ├── complaint → Slack alert + draft reply prepared
+      ├── invoice → forward to admin + label
+      └── other → daily digest
+```
+
+## Step 1: classify and extract at the same time
+
+A single Claude call can do more than slap on a label. Have it pull out usable data right away:
+
+```
+Analyze this email. Respond only with JSON:
+{
+  "category": "question|complaint|invoice|appointment|spam|other",
+  "urgency": "high|normal|low",
+  "summary": "one sentence",
+  "customer_name": "if identifiable",
+  "requested_action": "what the sender concretely wants"
+}
+```
+
+Those extra fields feed everything downstream: the reply, the Slack notification, the admin process.
+
+## Step 2: the draft reply
+
+For the "question" category, have a second Claude node write a reply. The quality key is a knowledge block in the prompt:
+
+```
+You write on behalf of [company]. Answer the question based
+ONLY on the knowledge below. If the answer isn't in there,
+write: "FORWARD" and nothing else.
+
+<knowledge>
+- Opening hours: Mon-Fri 9-17
+- Delivery time: 2-3 business days
+- Returns: 30 days, free
+- [...]
+</knowledge>
+
+<email>{{ $json.text }}</email>
+
+Tone: friendly, short, informal. Sign off with "Team [company]".
+```
+
+The FORWARD escape route is essential: a mailbot that guesses when in doubt becomes a customer service incident. On FORWARD, your Switch simply routes the email to a human.
+
+## Step 3: the human check (start here, seriously)
+
+Don't send anything automatically for the first few weeks. Two solid options in n8n:
+
+- **Drafts:** the Gmail node can create drafts — the reply sits ready in your drafts folder, and you click send
+- **Approval via Telegram/Slack:** n8n sends you the draft with two buttons (send/edit) via the "Send and Wait for Response" feature
+
+After two weeks of reviewing, you'll know the error categories and can decide per category what's allowed to run fully automatically (order status questions: yes; anything involving money or emotion: no).
+
+## The digest: everything that's left over
+
+You collect the "other" category and send it at 5 PM as a single summary email (Schedule Trigger + a Claude summary of the day's items). This way, you never lose anything, but non-urgent mail no longer interrupts your day. For many entrepreneurs, this digest alone is the biggest peace-of-mind win in the entire course.
+
+> **Pro tip:** log every automatic action in a Google Sheet (lesson 6 shows you how): timestamp, sender, category, what the workflow did, and the reply. Not just for debugging — it's your proof. If a customer (or you) asks "what did the bot send Mr. de Boer last week?", you'll have the answer in ten seconds. Automation without an audit trail is a non-starter when it comes to email.
+
+## Recap
+
+- One Claude call classifies and extracts; the Switch node builds a complete email process around it
+- Replies come exclusively from a knowledge block, with FORWARD as the mandatory escape route when in doubt
+- Start with drafts or approval buttons, and only automate per category once two weeks of reviewing has built trust — and log everything
+
+## Assignment
+
+Build the complete chain with at least three categories and the drafts safety valve. Fill the knowledge block with the ten real frequently asked questions from your (or a familiar) business. After a week, measure: how many emails got a usable draft, how often did Claude choose FORWARD, and how many minutes per day did it save?

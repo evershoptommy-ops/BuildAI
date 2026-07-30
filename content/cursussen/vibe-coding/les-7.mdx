@@ -1,0 +1,66 @@
+# Stripe koppelen voor betalingen
+
+Een app met gebruikers is een project; een app met betalende gebruikers is een bedrijf. Vandaag bouw je de kassa: Stripe-abonnementen, netjes gekoppeld, inclusief het stukje dat iedereen vergeet — wat er gebeurt als iemand stópt met betalen.
+
+## Het prijsmodel eerst (vijf minuten denkwerk)
+
+Voor een micro-SaaS is het bewezen startmodel **freemium met één betaald plan**:
+
+- **Gratis:** de kernfunctie, begrensd op volume (bijv. 2 projecten) — genoeg om verliefd te worden, te weinig voor serieus gebruik
+- **Pro (€9–19/maand):** onbeperkt volume plus 1-2 premium-functies
+
+Eén betaald plan, niet drie: elke keuze-optie kost conversie, en je weet nog niet welke functies premium wáárd zijn. Dat leert de praktijk (les 10). Prijs aan de hoge kant van je gevoel — verlagen is makkelijk, verhogen pijnlijk.
+
+## De koppeling
+
+Maak een Stripe-account (stripe.com — activering met KVK en bankrekening kan even duren, start hem nu). Werk eerst volledig in **testmodus** (test-API-sleutels, testcreditcard 4242 4242 4242 4242). Dan:
+
+```
+Voeg Stripe-abonnementen toe:
+- Gratis plan: maximaal 2 projecten
+- Pro-plan (€12/maand): onbeperkt + [premium-functie]
+- Upgrade-knop → Stripe Checkout (de betaalpagina van Stripe zelf)
+- Na betaling: gebruiker wordt Pro, limieten weg, bevestiging in beeld
+- Een "Beheer abonnement"-link naar het Stripe-klantportaal
+  (opzeggen, factuurgegevens, betaalmethode)
+- Bij een mislukte verlenging of opzegging: gebruiker wordt weer
+  gratis MET BEHOUD van data — boven de limiet wordt alleen-lezen
+```
+
+Twee bewuste keuzes hierin: **Stripe Checkout en het klantportaal** zijn Stripe's eigen gehoste pagina's — jij bouwt geen betaalformulieren en geen opzeg-flows, en je gebruikers vertrouwen het (terecht: hun kaartgegevens raken jouw app nooit aan). En de **downgrade-regel**: data van gestopte betalers gooi je nooit weg — alleen-lezen boven de limiet is de nette (en terugwin-vriendelijke) vorm.
+
+## De webhook: waar abonnementen echt leven
+
+Het concept dat je moet snappen (één alinea techniek): een betaling gebeurt bij Stripe, niet in jouw app. Stripe meldt gebeurtenissen — betaling gelukt, verlenging mislukt, opgezegd — via een **webhook** aan je app, en dié updates bepalen wie Pro is. Lovable/Claude Code bouwt hem; jouw taak is de controle:
+
+```
+Toon me alle Stripe-gebeurtenissen die we verwerken en wat er per
+gebeurtenis in de database verandert. Dek minimaal af: checkout
+voltooid, verlenging mislukt, abonnement opgezegd.
+```
+
+Als de status alléén na de betaal-redirect wordt gezet (en niet via de webhook), heb je een app waar opzeggers eeuwig Pro blijven. Dit is de controle die dat voorkomt.
+
+## Het testprotocol: de hele levenscyclus
+
+In testmodus doorloop je élke fase van een abonnee-leven:
+
+1. Upgrade met de testkaart → Pro actief, limiet weg?
+2. Bekijk het klantportaal → kloppen bedrag en volgende factuurdatum?
+3. Zeg op via het portaal → Pro tot einde periode, daarna netjes gratis + alleen-lezen?
+4. Simuleer een mislukte verlenging (Stripe test-clocks of de speciale test-kaartnummers) → juiste afhandeling?
+5. Check na elke stap de database: klopt de status-kolom met wat Stripe zegt?
+
+Pas als alle vijf kloppen, wissel je naar live-sleutels — en doe je één échte betaling van €12 met je eigen kaart. Dat moment hoort gevierd te worden.
+
+> **Pro tip:** stel in Stripe meteen de e-mailberichten in (Settings → Emails): betalingsbevestigingen en — belangrijker — de "je betaling is mislukt, werk je kaart bij"-mail. Mislukte verlengingen door verlopen kaarten zijn de stilste omzet-lekkage van elke SaaS; Stripe's ingebouwde herinnering-en-herprobeer-logica (Smart Retries) vangt het grootste deel gratis af. Twee vinkjes nu, terugkerende omzet gered later.
+
+## Samenvatting
+
+- Start freemium met één Pro-plan; gebruik Stripe Checkout en het klantportaal — bouw nooit eigen betaal- of opzegflows
+- De webhook is de bron van waarheid voor wie Pro is; controleer expliciet de drie kern-gebeurtenissen
+- Test de volledige levenscyclus (upgrade, portaal, opzegging, mislukte verlenging) in testmodus vóór de echte sleutels erin gaan
+
+## Opdracht
+
+Bouw de betaalflow, voer het vijf-stappen-testprotocol volledig uit en zet daarna de live-sleutels erin. Doe één echte betaling met je eigen kaart en zeg daarna netjes op via je eigen klantportaal. Je hebt nu een werkende kassa met nette randen — les 8 zet de winkel aan de openbare weg.

@@ -1,0 +1,72 @@
+# XML-tags gebruiken voor gestructureerde output
+
+Als er één techniek is die Claude-prompts onderscheidt van generieke prompts, is het deze: XML-tags. Claude is er specifiek op getraind — en ze lossen twee problemen tegelijk op: rommelige invoer en onbruikbare uitvoer.
+
+## Probleem 1: waar houdt de instructie op en begint het materiaal?
+
+Zonder afbakening lopen instructie en materiaal in elkaar over — met les 3's injectieprobleem als giftigste variant. De oplossing:
+
+```
+Vat de klantmail samen in 2 zinnen.
+
+<mail>
+Beste, ik heb vorige week gebeld over mijn factuur en... 
+</mail>
+```
+
+De tags maken glashelder: alles binnen `<mail>` is materiaal, nooit instructie. Gebruik beschrijvende tagnamen (`<mail>`, `<contract>`, `<voorbeeld>`, `<context>`) en je prompts worden leesbaarder voor het model én voor jezelf.
+
+## Probleem 2: antwoorden die je code niet kan verwerken
+
+Bouw je tools, dan is het antwoord van Claude invoer voor je programma. Vrije tekst ("Natuurlijk! Hier is de samenvatting...") is voor code waardeloos. Vraag om gestructureerde output:
+
+```
+Antwoord in exact dit formaat:
+
+<beoordeling>
+  <score>1-10</score>
+  <sterke_punten>max 3 bullets</sterke_punten>
+  <verbeterpunten>max 3 bullets</verbeterpunten>
+  <advies>PUBLICEREN of HERSCHRIJVEN</advies>
+</beoordeling>
+```
+
+Je code parset de tags (of je vraagt JSON — zelfde principe, zie hieronder) en er kan niets tussendoor glippen.
+
+## XML of JSON voor output?
+
+Beide werken uitstekend met Claude. De praktische keuze:
+
+- **JSON** als je programma het antwoord verwerkt (elke taal parset JSON native) — dit gebruik je in al je agents
+- **XML-tags** als er lange teksten ín de structuur zitten (JSON met meerregelige strings vol aanhalingstekens wordt foutgevoelig), of als je één stukje uit het antwoord wilt knippen
+
+Gouden combinatie voor tools: vraag om het denkwerk in `<analyse>`-tags en het eindresultaat in JSON — dan kun je het denken loggen en het resultaat verwerken.
+
+## De onderschatte toepassing: voorbeelden labelen
+
+Few-shot voorbeelden (les 6) worden pas echt krachtig met tags:
+
+```
+<voorbeeld>
+<input>klaagmail over late levering</input>
+<output>Wat vervelend dat uw bestelling nog niet binnen is...</output>
+</voorbeeld>
+```
+
+Claude ziet exact welk deel invoer was en welk deel de gewenste reactie — geen verwarring over waar het voorbeeld eindigt en de echte taak begint.
+
+## Nesten mag, overdrijven niet
+
+Tags in tags werken prima (zie de beoordeling hierboven). Maar tags zijn een middel tegen dubbelzinnigheid, geen decoratie: een prompt waarin elke zin zijn eigen tag heeft, is niet strakker maar ruiziger. Vuistregel: **tag de dingen die verward kunnen worden** — materiaal, voorbeelden, outputsecties — en laat de rest gewone taal.
+
+> **Pro tip:** vraag bij gestructureerde output altijd expliciet "geen tekst buiten de tags/JSON". Claude is behulpzaam en wil graag inleiden ("Hier is de beoordeling:") — die ene zin breekt je parser. En bouw in je code een vangnet dat bij parse-fouten het antwoord één keer terugstuurt met "herstel: alleen het formaat" — dat vangt in de praktijk vrijwel alle formaatuitval.
+
+## Samenvatting
+
+- Tags bakenen materiaal af (injectie-verdediging + duidelijkheid) en structureren output (parsebaar voor code)
+- JSON voor machineverwerking, XML-tags bij lange teksten in de structuur; combineer analyse-tags met JSON-resultaat
+- Tag wat verward kan worden, niet alles — en verbied tekst buiten het formaat
+
+## Opdracht
+
+Neem de keurmeester- of beoordelingstaak uit jouw eigen praktijk en bouw hem twee keer: één keer met vrije-tekst-antwoord, één keer met getagde/JSON-output plus het "niets erbuiten"-gebod. Schrijf een miniscriptje dat beide probeert te parsen. De tweede werkt; de eerste leert je waarom iedereen dit uiteindelijk zo doet.

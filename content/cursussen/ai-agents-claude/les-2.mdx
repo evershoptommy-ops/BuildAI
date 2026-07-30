@@ -1,0 +1,70 @@
+# De 3-laags architectuur: theorie en praktijk
+
+Dit is de belangrijkste les van de cursus. De 3-laags architectuur is het verschil tussen een agent die drie dagen werkt en er dan mee ophoudt, en een agent die maanden onbeheerd draait.
+
+## Het probleem dat we oplossen
+
+Laat je Claude alles doen, dan betaal je drie keer: in geld (elke stap kost tokens), in snelheid (elke stap is een API-call) en in betrouwbaarheid (elke stap kan nét anders uitpakken). Laat je Python alles doen, dan breekt je systeem bij de eerste onverwachte situatie.
+
+De oplossing: geef elke laag waar hij goed in is.
+
+## Laag 1 — Directives (de wil)
+
+Platte tekstbestanden waarin jij in gewoon Nederlands beschrijft wat de agent moet doen:
+
+```
+# directive-nieuws.md
+
+Doel: elke ochtend om 07:00 een nieuwsoverzicht in mijn mailbox.
+
+Regels:
+- Haal de artikelen van de afgelopen 24 uur op (script: haal_nieuws.py)
+- Selecteer de 5 meest relevante voor AI en e-commerce
+- Vat elk artikel samen in 2 zinnen
+- Stuur het overzicht via script: verstuur_mail.py
+- Bij minder dan 3 relevante artikelen: stuur "rustige nieuwsdag" en stop
+```
+
+Geen code. Dit kan je klant zelfs zelf aanpassen — dat wordt later een verkoopargument.
+
+## Laag 2 — De orchestrator (het brein)
+
+Claude leest de directive, kijkt naar de situatie en beslist: welk script draai ik, met welke parameters, en wat doe ik met het resultaat? Het cruciale punt: **de orchestrator voert zelf niets uit**. Hij delegeert alleen.
+
+## Laag 3 — Executiescripts (de handen)
+
+Python-scripts die één ding doen en dat perfect: `haal_nieuws.py`, `verstuur_mail.py`. Deterministisch: dezelfde input geeft dezelfde output. Testbaar zonder AI. En gratis in gebruik — een script draaien kost geen tokens.
+
+## Waarom deze verdeling wint
+
+- **Kosten:** Claude wordt alleen aangeroepen voor beslissingen — het dure denkwerk is een fractie van het totaal
+- **Betrouwbaarheid:** het echte werk (mail versturen, data ophalen) gebeurt in geteste scripts die nooit "creatief" worden
+- **Onderhoud:** gedrag aanpassen = directive aanpassen. Geen code-wijziging, geen deployment
+- **Verkoopbaarheid:** je levert een systeem dat de klant zelf kan bijsturen in gewone taal
+
+## Het bestandsstructuur-skelet
+
+Zo ziet elke agent in deze cursus eruit:
+
+```
+mijn-agent/
+├── directives/
+│   └── directive-nieuws.md
+├── scripts/
+│   ├── haal_nieuws.py
+│   └── verstuur_mail.py
+├── logs/
+└── agent.py          ← de orchestrator-loop (les 4)
+```
+
+> **Pro tip:** twijfel je bij een taak in welke laag hij hoort? Stel de vraag: *kan dit fout gaan als het twee keer nét anders gebeurt?* E-mail versturen, bestanden schrijven, betalingen — altijd laag 3. Kiezen, samenvatten, beoordelen — laag 2. De grens bewaken is 90% van goed agent-ontwerp.
+
+## Samenvatting
+
+- Laag 1 (directives) beschrijft het doel in gewone taal, laag 2 (Claude) beslist, laag 3 (Python) voert uit
+- Deterministisch werk hoort nooit bij het taalmodel: scripts zijn goedkoper, sneller en betrouwbaarder
+- Gedrag aanpassen = tekstbestand aanpassen — dat maakt je agent onderhoudbaar én verkoopbaar
+
+## Opdracht
+
+Neem de agent-taak uit les 1 en werk hem uit in de 3 lagen: schrijf de directive (± 10 regels), noem de scripts die je nodig hebt (alleen de namen), en beschrijf in één zin welke beslissingen de orchestrator moet nemen. Dit document is de blauwdruk voor de rest van de cursus.

@@ -1,0 +1,69 @@
+# Setting up and authenticating the WordPress REST API
+
+This course builds an agent that writes *and* publishes content — from keyword to live article without human intervention. The first step: programmatic access to WordPress, the CMS behind over 40% of all websites.
+
+## The REST API is already built in
+
+Good news: every modern WordPress site already *has* an API. Check it on your own site:
+
+```
+https://yoursite.com/wp-json/wp/v2/posts
+```
+
+Do you see JSON with your latest posts? Then the door is open. This API can do everything you can do in the editor: create posts, upload media, manage categories.
+
+## A test environment (really, do this)
+
+Never experiment on a live site. Two quick options:
+
+- **Local:** install LocalWP (free) — a complete WordPress on your own machine in five minutes
+- **Subdomain:** test.yoursite.com with your hosting provider
+
+Everything in this course is built against your test environment first; only in lesson 8 (bulk publishing) do we cover the move to production.
+
+## Authentication: Application Passwords
+
+Since version 5.6, WordPress has a built-in solution for API access:
+
+1. Log in to your (test) site → **Users → Profile**
+2. Scroll to **Application Passwords**
+3. Name: `content-agent` → **Add New Application Password**
+4. Copy the generated password (you can remove the spaces)
+
+This password only works for the API (not for the login page) and can be revoked per application — exactly what you want for an agent.
+
+## The first authenticated call
+
+```
+Write wp_client.py:
+- base URL, username and app password from environment variables
+  (WP_URL, WP_USER, WP_APP_PASSWORD)
+- basic auth via requests
+- function test(): fetch /wp-json/wp/v2/users/me and print the name
+- function get_posts(status): fetch posts
+```
+
+Run the test:
+
+```
+python wp_client.py
+→ Connected as: tommy (role: administrator)
+```
+
+See your username? From now on, your agent can do everything you can do in WordPress.
+
+## Permissions: give the agent its own user
+
+Create a separate user for the agent with the **Author** role (can write and publish its own posts, but can't manage plugins or modify other people's work). If the app password ever leaks, the damage is limited — and in the activity logs you can see exactly what the agent did versus what humans did.
+
+> **Pro tip:** always set a User-Agent header with a recognizable name ("ContentAgent/1.0") in your wp_client.py. Some hosts and security plugins (Wordfence!) aggressively block anonymous API requests. A proper User-Agent plus your server's IP on the allowlist prevents the infamous "it worked yesterday" mystery.
+
+## Recap
+
+- Every WordPress site ships with the REST API on board: /wp-json/wp/v2/ can do everything the editor can
+- Application Passwords are *the* authentication for agents: revocable per app, API access only
+- Never test on production; give the agent its own Author user with limited permissions
+
+## Assignment
+
+Set up a test environment (LocalWP or subdomain), create the agent user with an application password and build wp_client.py. The test function should show the agent user — with that, the foundation for the entire course is in place.

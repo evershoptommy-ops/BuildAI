@@ -1,0 +1,67 @@
+# Automatically Generating Product Descriptions
+
+The lesson online store owners pay good money for: turning 800 manufacturer texts into 800 unique, sales-driving descriptions in the brand voice — overnight.
+
+## The brief for product copy
+
+A product description isn't a mini blog post. Different structure, different goal:
+
+```
+You write product descriptions for [store], an online shop in
+[niche]. Brand voice: [2 example descriptions the owner
+likes].
+
+For each product you get: title, current text, type, tags, price.
+
+Write a description with:
+1. An opening line that hits the main buying argument (no
+   "This [product] is...")
+2. 2-3 short paragraphs: what it is, who it's for, why this one
+3. A bullet list with 4-5 concrete specs/benefits
+4. A closing sentence that removes doubt (shipping, warranty, use)
+
+Rules:
+- 120-180 words, HTML (p, ul, li, strong)
+- Work the product type naturally into the text (SEO), never
+  repeat it in a forced way
+- NEVER invent specifications that aren't in the input. If
+  information is missing, write around it.
+- English spelling, informal tone
+```
+
+That second-to-last rule is sacred. A made-up "washable at 60°C" on a sweater that can't handle it means a return plus an angry customer. **With product copy, not lying matters more than writing beautifully.**
+
+## The batch generator
+
+```
+Write product_texts.py:
+- fetch all products via shopify_client
+- filter: --empty-only (products with no text or only
+  manufacturer text) or --all
+- per product: build the brief, have Claude write it,
+  write it back via update_product
+- keep a processed.json (product ID + date) so a
+  restart never duplicates work
+- --dry-run: generate to files, write nothing to the store
+- respect the rate limit and pause briefly every 25 products
+```
+
+## The dry-run review (mandatory for client work)
+
+First run `--dry-run` on everything and review a sample of twenty texts with the store owner. What you're checking for: does the brand voice land, are the facts right, and — subtle but important — do the opening lines vary enough? With hundreds of products in the same category, Claude will start repeating patterns. The fix: give three example openings per category in the brief, plus an instruction to vary them.
+
+## What it costs, what it earns
+
+Do the math: 800 products × ~600 tokens per generation ≈ a few euros in API costs for the entire store. The market rate for 800 unique product descriptions from a copywriting agency: €8,000–€16,000 (€10–€20 each). Your price somewhere in between — say €2,000–€3,500 including a revision round — is a bargain for the client and a margin that'll make you catch your breath.
+
+> **Pro tip:** before overwriting anything, save the old description in a backup file (product ID → old body_html) with every update. A client saying, three weeks later, "actually, we preferred the old texts for category X" isn't a disaster but a ten-line script — if you have the backup. Without it, it's a painful conversation.
+
+## Recap
+
+- Product copy brief: buying-argument opener, short paragraphs, spec bullets — and never invent specifications
+- Batch process with a processed-log, dry-run mode, and rate-limit pauses; always start with a sample review with the owner
+- Back up every old text before overwriting — you should always be able to roll back
+
+## Assignment
+
+Run the generator on your development store (ten products) and check every text against the sacred rule: does it contain anything that doesn't come from the product data? Refine the brief until ten out of ten are clean. Then do the math for a real online store you know — bring that number with you to lesson 10 of the track.

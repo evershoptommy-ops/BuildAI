@@ -1,0 +1,55 @@
+# Adding Subtitles with Whisper or CapCut
+
+Half of your viewers watch with the sound off — without captions, your video simply doesn't exist for them. In this lesson, you'll learn two routes: the quick manual one (CapCut) and the automatable one (Whisper), so captions become a fixed, invisible station in your pipeline.
+
+## Route 1: CapCut auto-captions (5 minutes, manual work)
+
+CapCut (free) has excellent automatic captioning: import your HeyGen video, choose "Auto captions," select your language, and the captions appear on the timeline. Then you style them properly once — and save that style as a preset:
+
+- **Format:** word-by-word or 2-3 words per line (the TikTok rhythm), not full sentences
+- **Position:** bottom-center, but above the interface zone (the bottom 15% gets covered by buttons and captions)
+- **Style:** bold letters, high-contrast outline, one accent color for key words
+
+Always double-check the recognition of your technical terms — the phonetic tricks from lesson 4 can actually land wrong in the captions (you want to see "Claude" there, not "Clod"; replace them back).
+
+## Route 2: Whisper (automatable, for the pipeline)
+
+Whisper — OpenAI's open-source speech recognition — runs locally and for free, and is surprisingly accurate. The big advantage: it's a script, so it fits right into your batch:
+
+```
+Build captions.py with Claude Code:
+- Input: video file (or entire folder)
+- Extract audio (ffmpeg), run Whisper (model: medium or large,
+  language: en) with word timestamps
+- Correct using a fixed replacement list (phonetic spellings →
+  correct spelling: "Clod" → "Claude", paste my list from lesson 4)
+- Output per video: an .srt file (for upload platforms) and
+  an .ass file with my style (bold letters, outline, 2-3 words
+  per line, position bottom-center)
+- Optional: burn the .ass directly into the video with ffmpeg (--burn flag)
+- Add to the batch: every video in videos/ without an .srt gets one
+```
+
+One subtlety that makes the difference in quality: **word timestamps**. These let your captions appear word-by-word like native TikTok captions, instead of as delayed sentences.
+
+## Which route, when
+
+- **CapCut** as long as you're already editing anyway (lesson 8 uses CapCut templates) and your volume is low
+- **Whisper, burned in** once your pipeline runs autonomously (lesson 10): no more manual work, every video comes out finished with captions
+- **Both:** always keep the .srt files — some publishing platforms accept separate subtitle files, and that's better for accessibility than burned-in text
+
+## Captions as a second hook layer
+
+Captions aren't just accessibility — they're design. The viewer without sound decides on frame one based on what they *read*. Make sure the hook words from your script (the first line of your SPEECH layer) are large and appear early. Your DIRECTION layer (lesson 4) already included "on-screen text" — captions complement that, they don't replace it: on-screen text carries the core message, captions carry the words.
+
+> **Pro tip:** have Claude identify three to five "key words" per video ("mark the words in this script that carry the most weight") and automatically apply the accent color to those in your .ass style. Colored key words guide the eye of the silent viewer through the story — and it's exactly the kind of detail that sets professionally made content apart from bulk content. In the automated route, this is just one extra Claude call in captions.py.
+
+## Recap
+
+- Without captions, you miss half your audience: word-by-word rhythm, above the interface zone, high contrast
+- CapCut for the manual phase, Whisper (with word timestamps and your correction list) for the automated pipeline
+- Captions are a design layer: hook words early and large, key words in an accent color — the silent viewer decides based on what they read
+
+## Assignment
+
+Build captions.py with Whisper and run it on your three generated videos from lesson 5. Compare one result with CapCut's auto-captions on the same video: which recognition is better, and which style wins? Lock in your final caption style (preset in CapCut and .ass style in the script).

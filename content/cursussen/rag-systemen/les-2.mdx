@@ -1,0 +1,51 @@
+# Embeddings uitgelegd: hoe tekst wordt omgezet naar getallen
+
+Embeddings zijn het fundament onder RAG — en onder zo'n beetje elke moderne zoekfunctie. Na deze les snap je niet alleen wát ze zijn, maar heb je er zelf mee gerekend.
+
+## Betekenis als plek in de ruimte
+
+Een embedding-model leest een stuk tekst en produceert een vaste lijst getallen — zeg 1.536 stuks. Die lijst is een **coördinaat in een betekenis-ruimte**: teksten die over hetzelfde gaan, krijgen coördinaten dicht bij elkaar; teksten over totaal verschillende dingen liggen ver uit elkaar.
+
+- "De hond rende door het park" en "Een labrador speelde buiten" → dicht bij elkaar
+- "De hond rende door het park" en "Kwartaalcijfers vielen tegen" → mijlenver uit elkaar
+
+Het model heeft dit geleerd uit gigantische hoeveelheden tekst: woorden en zinnen die in vergelijkbare contexten voorkomen, schuiven naar elkaar toe. Niemand heeft regels geschreven; de structuur van taal zelf vormde de kaart.
+
+## Afstand meten: cosine similarity
+
+Hoe "dichtbij" twee embeddings zijn, meet je met **cosine similarity**: een getal tussen -1 en 1, waar hoger = meer verwant. In de praktijk zie je bij goede matches scores boven de ~0,8 en bij ruis scores onder de ~0,5 — al verschillen de precieze waarden per model. Retrieval is dus letterlijk: *embed de vraag, bereken de similarity met alle chunks, pak de hoogste*.
+
+## Voel het zelf (mini-lab)
+
+Theorie beklijft door aanraken. Vraag Claude Code:
+
+```
+Schrijf embed_lab.py:
+- gebruik de OpenAI embeddings API (model text-embedding-3-small)
+- embed deze zes zinnen: [drie over retourbeleid, twee over
+  levertijden, één over het weer]
+- bereken de cosine similarity tussen alle paren (numpy)
+- print een tabel, gesorteerd van meest naar minst verwant
+```
+
+Je ziet in één tabel de hele belofte van RAG: de retour-zinnen clusteren, de weer-zin bungelt onderaan bij alles. (We gebruiken OpenAI-embeddings omdat Anthropic geen eigen embedding-API aanbiedt — de combinatie OpenAI-embeddings + Claude-generatie is de gangbare stack.)
+
+## De keuzes die je straks maakt
+
+**Welk model?** `text-embedding-3-small` is de werkpaard-keuze: goedkoop (centen per miljoen tokens), snel, meertalig goed genoeg — ook voor Nederlands. De `-large`-variant is iets preciezer voor ~6× de prijs; begin klein, upgrade alleen als je metingen (les 1-vragen!) erom vragen.
+
+**Wat embed je?** Chunks — geen hele documenten (te veel betekenissen door elkaar → vaag coördinaat) en geen losse zinnen (te weinig context). De kunst van het knippen is les 4.
+
+**Eén onwrikbare regel:** vraag en documenten moeten door **hetzelfde model** geëmbed zijn. Coördinaten uit verschillende modellen leven in verschillende ruimtes — vergelijken is betekenisloos. Wissel je ooit van model, dan embed je álles opnieuw.
+
+> **Pro tip:** embeddings zijn ook los van RAG geld waard, en je hebt er nu het gereedschap voor: dubbele klantvragen detecteren (support-tickets clusteren), "gerelateerde artikelen" onder blogposts, producten die op elkaar lijken. Zelfde drie regels code — embed, vergelijk, sorteer. Als je bij een klant tóch al embeddings opzet voor een chatbot, zijn dit je gratis upsells.
+
+## Samenvatting
+
+- Een embedding is een coördinaat in een betekenis-ruimte; verwante teksten liggen dicht bij elkaar
+- Retrieval = vraag embedden, cosine similarity berekenen, hoogste scores pakken
+- Kies één embedding-model (text-embedding-3-small als standaard) en gebruik het consequent voor alles
+
+## Opdracht
+
+Draai het mini-lab met je eigen zinnen: pak zes zinnen uit jóúw documentenset (les 1) plus twee die er niets mee te maken hebben. Voorspel éérst op papier welke paren hoog gaan scoren, draai dan het script. Waar je voorspelling afwijkt van de scores, leer je hoe het model betekenis anders weegt dan jij — precies het inzicht dat je bij het debuggen van retrieval nodig hebt.

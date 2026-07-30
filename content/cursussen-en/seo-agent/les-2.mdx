@@ -1,0 +1,70 @@
+# Exploring the DataForSEO API: endpoints and data
+
+DataForSEO has hundreds of endpoints. For your agent, you need five of them. In this lesson you'll get to know those five — and the task format they all share.
+
+## The universal task format
+
+Every DataForSEO call has the same shape: you send an **array of tasks**, you get back an array of results. A single task is an object with your parameters:
+
+```json
+[{
+  "keyword": "ai course",
+  "location_code": 2528,
+  "language_code": "nl"
+}]
+```
+
+Remember two constants for the whole course: **location_code 2528 = Netherlands**, **language_code "nl"**. And the response is always nested as `tasks[0].result[0].items` — that's where your data lives.
+
+## The five endpoints your agent needs
+
+**1. SERP (organic search results)** — `serp/google/organic/live/regular`
+Who's ranking in the top 10 for a keyword? You already know this one from lesson 1. The foundation of everything.
+
+**2. Search volume** — `keywords_data/google_ads/search_volume/live`
+How often is a keyword searched per month, and what's the competition and CPC? Send up to 1,000 keywords in a single call.
+
+**3. Keyword suggestions** — `dataforseo_labs/google/keyword_suggestions/live`
+Give one keyword, get back hundreds of related keywords with volumes. The raw material for keyword research (lesson 3).
+
+**4. Ranked keywords per domain** — `dataforseo_labs/google/ranked_keywords/live`
+Which keywords does a domain already rank for? Also works for competitors — the engine behind the content-gap analysis (lesson 5).
+
+**5. Backlinks** — `backlinks/summary/live`
+How many referring domains does a site have, and how strong are they? For the authority chapter of your report (lesson 7).
+
+## Exploring happens in the playground
+
+DataForSEO has an API playground in the dashboard where you can try out every endpoint without writing code. The workflow I recommend for *every* new endpoint:
+
+1. Fire it once in the playground
+2. Copy the JSON response
+3. Paste it into Claude and ask: "which fields here are relevant for an SEO report?"
+4. Only then build your script
+
+That way you know what you're fetching before you write any code.
+
+## An exploration script
+
+Ask Claude Code:
+
+```
+Write dfs_client.py: a small helper file with one function
+dfs_call(endpoint, task_dict) that handles auth, the task-array
+format, error checking on tasks[0].status_code, and unwrapping
+tasks[0].result. All later scripts will import this function.
+```
+
+This little file is your foundation: every lesson from here on builds on it, and the repeated boilerplate (auth, nesting, error checking) lives in exactly one place.
+
+> **Pro tip:** check the tasks[0].status_code field on every response — 20000 means OK, anything else is an error with a readable explanation in status_message. DataForSEO also returns HTTP 200 even when your task fails; if you only check the HTTP status, you'll happily process empty results. Build that check into dfs_client.py by default.
+
+## Recap
+
+- Everything is a task array in, results array out; data sits in tasks[0].result[0].items; NL = location_code 2528 + "nl"
+- Five endpoints carry your entire agent: SERP, search volume, suggestions, ranked keywords, and backlinks
+- One shared dfs_client.py with auth and error checking (status_code 20000!) prevents boilerplate and silent failures
+
+## Assignment
+
+Build dfs_client.py and use it to fetch three things: the top 10 for a keyword from your industry, the search volume for that keyword, and the backlink summary for your own website (or a well-known one). Look at the JSON for each — you now know the raw materials your agent works with.

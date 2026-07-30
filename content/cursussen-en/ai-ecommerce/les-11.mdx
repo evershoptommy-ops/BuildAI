@@ -1,0 +1,72 @@
+# Automating a seasonal content calendar
+
+E-commerce lives on a wave of key moments: Valentine's Day, Mother's Day, back-to-school, Black Friday, Christmas. Whoever creates their content *on* the day is already too late; whoever thinks about Christmas in August wins. Today you'll automate the forward-thinking itself.
+
+## The problem: seasonal work is always-too-late work
+
+Every store owner knows the cycle: "we need to do something for Black Friday" — two weeks out, in a panic, half-baked. Not out of laziness, but because seasonal work is **important-but-not-urgent** until it suddenly becomes urgent-and-too-late. Systems beat discipline: you build a calendar that thinks ahead on its own and queues up the work before anyone had to remember to think about it.
+
+## Step 1: the moments calendar as data
+
+```
+moments.json — per moment:
+- name, date(range), relevance for this store (1-5)
+- lead time per channel: Pinterest 60 days, SEO content 90,
+  email 14, social 7, ads 21
+- which categories/products fit
+- what we did last year + what it delivered (grows automatically)
+```
+
+Fill it in once with Claude ("generate the e-commerce moments calendar for a store in [niche], with relevance scores and reasoning") and then curate it by hand — you know that Mother's Day is a 5 for your niche and Halloween is a 1. The lead times per channel are the core of this: they turn a date into a **work schedule**.
+
+## Step 2: the look-ahead agent
+
+A weekly cron job that does the calculation work:
+
+```
+Every Monday:
+- which moments fall within the lead time of which channel?
+  (Christmas - 60 days = late October → Pinterest work NOW)
+- generate work orders per active moment × channel:
+  → Pinterest: seasonal pins for [matching products] (lesson 4 pipeline)
+  → SEO: gift guides and seasonal articles (lesson 3 + content course)
+  → email: campaign concepts for the owner
+  → ads: seasonal angles (lesson 9 generator)
+  → on-site: banner copy and collection intros
+- add everything as items to the existing queues — you already
+  HAVE the pipelines that execute the work
+```
+
+This is the architectural insight of this lesson: the seasonal agent doesn't build new machines — it's the **conductor** that gives your existing machines (content, pins, ads) the right instructions at the right time. Layer-1 thinking: the calendar is a directive that generates work orders.
+
+## Step 3: seasonal content that isn't interchangeable
+
+The danger of automated seasonal content: it sounds like everyone else's ("The holidays are coming! 🎄"). The remedy lies in the brief:
+
+```
+Required in every seasonal work order:
+- make the product ↔ moment connection concrete ("a throw blanket
+  is the gift for people who say 'just get me something small'")
+- at least one piece of your own data ("our bestseller from last
+  December", "the most-asked question around Christmas: delivery time")
+- the practical store info customers are actually searching for:
+  final order dates, gift wrapping, holiday return policies
+```
+
+That last point especially: the "final order date for Christmas" page is one of the best-converting pages for every store, every year — and almost nobody makes it in time.
+
+## Step 4: the playbook grows on its own
+
+After each moment, the agent writes the evaluation back into moments.json: what ran, what it delivered (revenue uplift, top-performing content), what we learned. Next year, the moment doesn't start from zero but from "last year X worked, this year we do X+." After two years, that file is the store's most valuable marketing document — and if you're offering this as a service: irreplaceable for the client relationship.
+
+> **Pro tip:** also schedule the after-sales moments into the calendar: the week after the holidays (returns peak — your lesson 7 pipeline scales up), January (gift card redeemers: content on "what to buy with your gift card"), and the quiet periods (the prime building time for everything in this course). A calendar that only knows peak moments leaves half the year unplanned — the real payoff of the system is that it also puts the slow periods to work.
+
+## Recap
+
+- Seasonal work fails on timing, not skill: a moments calendar with lead times per channel turns dates into work schedules
+- The look-ahead agent is a conductor: it generates work orders for the pipelines you already have (pins, content, ads, email)
+- Your own data and practical info (order dates!) make seasonal content stand out, and every evaluation makes next year stronger
+
+## Assignment
+
+Build moments.json for your practice store (at least 10 moments with relevance scores and lead times) and the weekly look-ahead run. Run it and check: does it generate the right work orders in the right queues for the next relevant moment? Finally, create the final-order-date page for the upcoming holiday moment — the best-converting page almost nobody makes.

@@ -1,0 +1,47 @@
+# Publiceren in de Chrome Web Store
+
+Je tool werkt. Tijd om hem de wereld in te sturen — want een extensie in de officiële Web Store installeert een klant met één klik, zonder ontwikkelaarsmodus-gedoe.
+
+## Stap 1: Ontwikkelaarsaccount aanmaken
+
+1. Ga naar de **Chrome Web Store Developer Console** (chrome.google.com/webstore/devconsole)
+2. Log in met een Google-account
+3. Betaal de eenmalige registratie van **$5** — dit is voor altijd, voor al je toekomstige extensies
+
+## Stap 2: Je extensie inpakken
+
+Chrome wil een ZIP-bestand van je projectmap. Let op: de *inhoud* van de map, niet de map zelf.
+
+Controleer eerst je manifest:
+
+- Versienummer klopt (`1.0`)
+- Beschrijving is duidelijk en in het Nederlands
+- Alleen de permissions die je echt gebruikt
+
+Maak dan de ZIP van manifest.json, popup.html, popup.css, popup.js en je iconen. Nog geen icoon? Vraag Claude om een eenvoudig SVG-ontwerp en exporteer dat als PNG in 16, 48 en 128 pixels.
+
+## Stap 3: De listing invullen
+
+Dit is je verkooppagina — besteed er aandacht aan:
+
+- **Titel:** kort en beschrijvend ("Samenvatter — 3 bullets van elke tekst")
+- **Beschrijving:** begin met wat het oplevert, niet met wat het technisch doet
+- **Screenshots:** minimaal één, 1280×800. Maak hem van je popup mét een resultaat erin
+- **Categorie:** Productiviteit
+- **Privacy:** verklaar welke data je verwerkt. Jouw extensie stuurt geselecteerde tekst naar de Claude API en slaat alleen lokaal een API-sleutel op — schrijf dat eerlijk op
+
+## Stap 4: Insturen en wachten
+
+Klik op **Submit for review**. De beoordeling duurt meestal één tot drie werkdagen. Afgewezen? Geen paniek — Google vertelt precies waarom, en negen van de tien keer is het een permission die je niet gebruikt of een onduidelijke privacyverklaring. Aanpassen, opnieuw insturen, klaar.
+
+> **Pro tip:** zet je extensie bij de eerste publicatie op **Unlisted**. Hij is dan wel geïnstalleerd via de directe link, maar niet vindbaar in de zoekresultaten. Zo kun je hem eerst aan vijf testgebruikers en je eerste klant geven, feedback verwerken, en pas daarna publiek gaan met een betere versie én betere reviews.
+
+## Samenvatting
+
+- Eenmalig $5 voor een ontwikkelaarsaccount, daarna publiceer je onbeperkt
+- De listing is je verkooppagina: resultaatgerichte beschrijving en een goede screenshot doen het werk
+- Start Unlisted, verzamel feedback van echte gebruikers, ga daarna pas publiek
+
+## Opdracht
+
+Pak je extensie in, maak één sterke screenshot en stuur hem in als Unlisted. Deel de installatielink met twee mensen en vraag ze hardop te denken terwijl ze hem gebruiken — hun verwarring is jouw verbeterlijst.

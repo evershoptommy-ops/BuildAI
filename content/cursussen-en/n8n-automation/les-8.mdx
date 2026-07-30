@@ -1,0 +1,64 @@
+# Building an AI Agent That Answers Customer Questions
+
+So far, your workflows have been fixed routes with a smart decision-maker built in. Today you're building something different: an n8n **AI Agent** — a node in which Claude itself chooses and uses tools until the question is answered.
+
+## Workflow versus Agent (now in n8n terms)
+
+- **Workflow:** you determine the route; Claude decides at fixed points. Predictable, cost-effective — your default choice.
+- **Agent node:** Claude gets a goal plus a toolbox and decides for itself which tools to use and in what order. Flexible — for questions whose route isn't fixed in advance.
+
+A customer question like *"is my order already on its way and can the address still be changed?"* has no fixed route: first look up the order, then check the status, then consult the change rules. That's agent territory.
+
+## Setting Up the AI Agent Node
+
+n8n's **AI Agent** node is a complete agent framework in one block. You connect three things to it:
+
+**1. The model:** your Anthropic credential, Sonnet.
+
+**2. The tools.** This is the core. Each tool is a sub-connection to the agent node:
+
+- **Google Sheets tool** — "find_order": looks up an order by order number in the orders sheet
+- **Sheets tool #2** — "knowledge_base": reads the FAQ tab (return policy, shipping rules)
+- **HTTP tool** — "track_trace": requests the status from the carrier API
+- **n8n Workflow tool** — the most powerful one: an entire other workflow as a tool. Your existing workflows become tools for the agent
+
+Give each tool a name and a description-of-when-to-use — this is exactly the MCP insight: **the agent chooses based on your descriptions.**
+
+**3. Memory.** Connect a Memory node (Window Buffer Memory, key = customer email or chat ID) so that a follow-up question ("and my other order?") has context.
+
+## The Agent's System Prompt
+
+```
+You are the customer service assistant for [company]. You answer
+questions EXCLUSIVELY with information from your tools — never from
+your general knowledge.
+
+Approach:
+- First look up the relevant data (order, knowledge base)
+- If you can't back up the answer with tools, say that you're
+  forwarding it to a colleague and stop
+- Never mention data from other customers
+- Tone: warm, brief, informal
+```
+
+The first line is the most important one in this entire lesson. An agent without "only from your tools" will answer questions about your return policy with the internet's average return policy — convincing, and wrong.
+
+## Connecting to the World
+
+The agent node needs an input. Two options from your own toolbox: the email workflow from lesson 5 (category "question" goes to the agent instead of to the knowledge-block prompt) or a webhook from your website (lesson 7). Same agent, two channels.
+
+## Testing: Try to Break It
+
+Don't just test the polite questions. Try: a non-existent order number, a question about someone else's order, a question outside the knowledge base, and two questions in one message. Look at the execution log to see how the agent reasons and which tools it called — that's where you'll see exactly where descriptions or prompt rules fall short.
+
+> **Pro tip:** put hard limits on the agent: a maximum number of iterations (adjustable on the node, set it to 5-8) and a timeout. An agent given an unclear question can otherwise keep searching endlessly — every iteration costs tokens and time. Better a clean "I'm forwarding this to a colleague" after five attempts than a minute of silence followed by a half-answer. Same emergency-brake philosophy as always: boundaries first, then trust.
+
+## Recap
+
+- The AI Agent node lets Claude choose its own tools: Sheets, HTTP calls, and even complete workflows as tools
+- Tool descriptions and the rule "only answer from your tools" together determine reliability
+- Per-customer memory enables follow-up questions; iteration limits and a forwarding escape route keep it manageable
+
+## Assignment
+
+Build the customer service agent with at least three tools (order sheet, knowledge base, and one of your existing workflows as a workflow tool). Run the break-test protocol and, for each test, read back the reasoning in the execution log. Note which tool description you had to sharpen — take that insight with you into every agent you build from now on.

@@ -1,0 +1,50 @@
+# Integrating Stripe Checkout
+
+A landing page without a way to pay is just a brochure. Today you hook up the cash register — in whichever form fits *your* pricing model (lesson 1), and within the promised thirty minutes for the simple case.
+
+## Which Stripe format fits your model?
+
+Stripe has a fitting format for every lesson-1 model — pick the lightest one that works:
+
+- **Payment Links (one-time or subscription, no code!):** in the Stripe dashboard you create a product + price and get a shareable link. You put that link behind the button on your landing page. Done. For a first product, this is genuinely the right choice — no API, no webhook, no maintenance
+- **Checkout via an API route (like in the vibe coding lesson):** needed as soon as the payment has to unlock something in a system (an account becomes Pro, access to a portal). Then you need the webhook machinery you know from that lesson
+- **Invoices (Stripe Invoicing):** for projects and licenses (€1,500+), nobody pays with a card on a webpage — you send a professional invoice instead, and Stripe Invoicing handles that with a payment link, reminders, and VAT properly arranged
+
+The decision rule: **product under €500 = Payment Link on the page; service or project = conversation first, invoice after.** In that second case, the button on your landing page is "Schedule a call," not "Buy now" — and that's not a weakness, it's matching how your customer buys.
+
+## The thirty-minute setup (Payment Link)
+
+1. Stripe account (activation with Chamber of Commerce registration/bank was already running — the lesson 1 tip from the tracks: start that today if you haven't yet)
+2. Dashboard → Products → create a product with your price (one-time or monthly)
+3. Generate a Payment Link; check the options: allow promo codes (handy for your first-customer discount), and calculate VAT automatically via Stripe Tax
+4. Put the link behind your landing page button, and set up the thank-you page (redirect after payment to yoursite.com/thanks)
+
+Test with the test-mode card (4242...), go live, and do the ritual €1 test payment with your own card.
+
+## The underrated half: what happens after payment
+
+A payment without smooth delivery is a chargeback in the making. Sort it out per model:
+
+- **Digital product/tool:** automatic delivery via the thank-you page + email (the Payment Link can redirect with session info; for granting access, you still build the webhook — the vibe coding recipe)
+- **Service/project:** the payment or deposit triggers your onboarding: an email with what you need from the customer (access details, documents, an intake appointment). Automate that email — the first impression *after* the purchase determines the collaboration
+- **Always:** a human thank-you within 24 hours. At your scale, every customer is an event — make that known
+
+## The business edges (Netherlands edition)
+
+Three things every founder gets wrong once, now sorted in one go:
+
+- **VAT:** turn on Stripe Tax — it calculates the correct VAT per country/customer type and saves you bookkeeper hassle. Your prices on the page: state "excl. VAT" for B2B
+- **Terms:** one page of general terms and conditions (have Claude write a first draft and have a lawyer look it over once) linked in your footer and checked off at Checkout
+- **The deposit on projects:** 50% upfront is normal and healthy — it filters out non-serious customers and funds your build time. Stripe Invoicing can handle split invoices
+
+> **Pro tip:** turn your thank-you page into a second sales page. Someone who just paid is at their most enthusiastic moment — ask for exactly one thing: "Know someone who needs this too? Send them this link — you'll both get [small reward]." A referral asked at the payment moment converts many times better than the same question three months later, and it costs you one paragraph on a page that would otherwise just say 'thanks.'
+
+## Recap
+
+- Choose the lightest Stripe format: Payment Link for products under €500, conversation + Invoicing for projects, webhook machinery only when payment needs to unlock access
+- Delivery after payment is half the customer experience: automate the onboarding trigger and send a human thank-you within 24 hours
+- Sort the edges in one go: Stripe Tax, one page of terms, 50% deposit on projects — and turn the thank-you page into a referral machine
+
+## Assignment
+
+Set up the payment flow that fits your model (Payment Link or Invoicing template), including a thank-you page with a referral ask and the onboarding email. Do the test payment and the €1 live payment. You now have a page that sells and a cash register that works — the coming lessons will send customers to it.

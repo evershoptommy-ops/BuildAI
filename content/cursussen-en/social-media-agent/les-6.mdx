@@ -1,0 +1,54 @@
+# Automatically generating images and videos per post
+
+After lesson 5, text posts are fully autonomous; media posts aren't quite there yet. In this lesson, you'll complete the creators layer: videos via your existing pipeline, images via a template system plus AI generation — so that every item in your day plan can be produced without manual work.
+
+## The media routing
+
+The day plan (lesson 5) specifies a format per post. The generator routes:
+
+- **Video** (Reels/TikTok) → your video production pipeline: script → HeyGen → captions → b-roll → editing. Fully existing work
+- **Image** (carousel slides, quote visuals, infographics) → the template system from this lesson
+- **Text** (Facebook posts) → no media, done
+
+## Route 1: templates with Pillow (the workhorse route)
+
+Ninety percent of your social visuals follow a fixed pattern: background in your brand style, headline, maybe an accent. That's not design work — it's template work, and template work is code:
+
+```
+Build image_maker.py with Claude Code:
+
+- templates/ folder with 3-4 base designs as Python functions (Pillow):
+  1. quote image: large centered text, my brand colors, small logo
+  2. carousel slide: headline + 2-3 lines of body text, slide number
+  3. list image: title + 3-5 bullets
+  4. cover: video thumbnail with large hook text
+- Per template: fixed fonts (my brand style), safe margins,
+  1080x1350 (feed) and 1080x1920 (story/reel cover)
+- Function make_image(template, texts) → PNG
+- Claude already supplies the texts per day-plan item (headline max 8 words,
+  bullets max 6 words — that's built into the generator prompt)
+```
+
+One afternoon of building, and eight-slide carousels roll out in seconds. Consistency is the feature here: every image is recognizably yours, without an AI generator mixing in its own style.
+
+## Route 2: AI image generation (the accent, not the base)
+
+For images that can't be templated — mood shots, illustrations for a story — you connect an image generation API (for example via Replicate, which offers many models behind a single API). The agent rules: Claude writes the image prompt (with a fixed style suffix from your brand-style document: "flat illustration, warm tones, no text in image"), and the result always goes through the final-look gate — AI images have a higher miss rate than templates (odd hands, unintended text, off-brand mood). Ratio in practice: 80-90% templates, 10-20% generated.
+
+Important in your constitution: **no AI images of real people** (deepfake territory), and generated images that could look "real" should be labeled per platform rules — the same transparency discipline as with your HeyGen videos.
+
+## The carousel flow: the underrated format
+
+Instagram carousels are among the best-performing organic formats (saves!) and are fully automatable with your stack: Claude writes the slide structure (hook slide → 4-6 content slides → CTA slide, max 15 words per slide), image_maker.py renders them, and instagram_client.py publishes the set as a carousel container. Add this as a format to the generator — the day plan can then simply request it.
+
+> **Pro tip:** for every video post, automatically generate the cover image too (template 4) with the hook text on it, and upload it as the thumbnail. Videos get a still frame on profile pages and in feed views — the platform's default frame choice is almost always worse than your hook cover. It's one extra template call per video, and it noticeably increases click-through from your profile: your profile grid becomes a neat row of readable promises instead of random frozen faces.
+
+## Recap
+
+- The creators layer routes per format: video via your existing pipeline, images via Pillow templates (the 90% route), AI generation only as an accent with a gate
+- Templates beat AI generation for social visuals: faster, free, and consistently on-brand — carousels become a fully automatic format because of this
+- Constitution rules for images: no AI people, label anything that could look real, and every generated image passes through the final look
+
+## Assignment
+
+Build image_maker.py with the four templates in your brand style and connect it to the generator. Have the day plan produce one carousel (Claude structure → templates → queue) and publish it after approval. Compare the saves to your other posts from that week.

@@ -1,0 +1,58 @@
+# Deploying on Vercel
+
+Your app works, the cash register is ringing in test mode — time for a real address on the real internet. Deploying is nowadays the easiest step of the whole journey, as long as you know the five details that make the difference between "live" and "properly live."
+
+## The route: GitHub → Vercel
+
+Thanks to your lesson 4 bridge, the heaviest step is already done — your code is in GitHub. Vercel (the hosting platform from the makers of Next.js, with a free tier that's more than enough for a micro-SaaS for a long time) connects directly to it:
+
+1. Account on **vercel.com** (log in with GitHub)
+2. **Add New Project** → choose your repository → Vercel automatically detects the framework
+3. **Environment variables:** this is the step that needs attention — covered separately below
+4. **Deploy** → two minutes later you have a working URL
+
+From now on: every push to GitHub = an automatic new deployment. Your Lovable changes and your Claude Code commits will automatically go live. (Lovable can also host on its own — fine to start with; Vercel gives you more control and the more professional growth path.)
+
+## Environment variables: the keys move with you
+
+Your app talks to Supabase and Stripe using keys that (rightly) aren't in the code. Your production environment needs those keys separately: Vercel → Project → Settings → Environment Variables. The checklist:
+
+- Supabase URL + anon key
+- Stripe publishable + secret key — **the live keys, not the test ones!**
+- The Stripe webhook secret (see below)
+
+Forgotten keys are the number one cause of "it works locally": the app builds just fine and crashes on the first database interaction.
+
+## The domain and reference roundtrip
+
+A real product deserves a real domain (~€10/year, connect it in Vercel → Domains). But with a new address, three services need to know where you live — the roundtrip everyone half-forgets:
+
+1. **Supabase:** Site URL and redirect URLs pointing to your domain (otherwise the verification and reset emails break — the classic lesson 6 issue)
+2. **Stripe:** create the webhook endpoint at `https://yourdomain.com/api/webhook` (live mode!) and put the new webhook secret in Vercel
+3. **Google OAuth:** add your domain to the allowed redirect URLs in the Cloud Console
+
+## The launch checklist
+
+Before you share the address, one round of production verification — everything you can already do, now on the real address:
+
+- Register with a fresh email address (does the email arrive? correct links?)
+- The core flow on mobile and desktop
+- One real payment + check in the Stripe dashboard (live mode)
+- The RLS two-account test, one last time
+- A 404 (made-up URL) — do you get a clean page?
+
+## A bit of monitoring (small but real)
+
+You want to know it's running without checking on it daily. At minimum: turn on Vercel's built-in analytics (one click) and add a free uptime monitor (UptimeRobot: a check every 5 minutes, email on downtime). Recognize the heartbeat philosophy from the other courses? Same principle, smallest form.
+
+> **Pro tip:** make a habit of using Vercel's preview deployments: every branch/PR automatically gets its own test URL alongside production. Bigger change coming up? Let Claude Code work on a branch, check the result on the preview URL — from your phone on the couch if you like — and only merge once you're happy with it. Production stays sacred, and you get to experiment without any nerves. This is the cheapest professionalism Vercel gives you for free.
+
+## Recap
+
+- GitHub → Vercel = automatic deployments on every push; environment variables (with the live Stripe keys) are the critical step
+- The reference roundtrip after the domain: Supabase Site URL, Stripe webhook + secret, Google OAuth redirects
+- Launch checklist on the real address, plus an uptime monitor, and preview deployments for experimenting without nerves
+
+## Assignment
+
+Deploy to Vercel, connect your domain, and run through the full reference roundtrip plus the launch checklist. Turn on the uptime monitor. Then send the address to exactly one person you trust with the request "create an account and try it out" — their experience is your final dress rehearsal for lesson 9: acquiring real users.

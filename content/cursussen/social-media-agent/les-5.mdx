@@ -1,0 +1,69 @@
+# Content-generator bouwen: dagelijks nieuwe posts
+
+De koppelingen staan; nu het hart van laag 2: de orchestrator-ronde die elke ochtend beslist wat er die dag gepost wordt — en de content-generator die de beslissingen omzet in publiceerbare posts. Dit is de les waar de agent leert dénken.
+
+## De ochtend-beslisronde
+
+De orchestrator is één grote, goed gevoede Claude-aanroep. Zijn input: alles wat de agent weet. Zijn output: een concreet dagplan.
+
+```
+Bouw orchestrator.py met Claude Code:
+
+Verzamel elke ochtend als context voor één Claude-call (claude-sonnet-5):
+- strategie/: persona's, tone of voice, pijlers, platformregels, grondwet
+- geheugen/post_historie.json: laatste 30 dagen (onderwerp, platform,
+  pijler, cijfers waar bekend)
+- geheugen/wachtrij.json: goedgekeurde maar nog niet geplaatste content
+- de weekkalender (uit mijn contentstrategie-systeem) + eventuele
+  trend-signalen (uit mijn trend-agent)
+
+De opdracht aan Claude:
+"Stel het dagplan op voor vandaag ([datum], [weekdag]).
+Per platform (TikTok, Instagram, Facebook): welke content, welke pijler,
+welk format, en waarom — rekening houdend met: de pijler-verhouding
+over de afgelopen 30 dagen (corrigeer scheefgroei), geen onderwerp-
+herhaling binnen 14 dagen, de platformregels, en de grondwet.
+Output als JSON: [{platform, pijler, format, onderwerp, invalshoek,
+hergebruik_van (indien een bestaande post vertaald kan worden)}]"
+```
+
+De JSON-output is essentieel: het dagplan is machine-leesbaar en gaat rechtstreeks de productielijn in. En merk op wat hier gebeurt: de agent corrigeert zichzelf ("te veel verkooppijler deze week → vandaag educatie") zonder dat jij ernaar hoeft te kijken.
+
+## De productielijn: van plan naar post
+
+```
+Bouw generator.py — voert het dagplan uit:
+
+Per dagplan-regel:
+1. TEKST: Claude schrijft de post (script voor video, tekst voor
+   tekstpost) volgens format, tone of voice en platformregels —
+   met de gouden-voorbeelden als few-shot
+2. MEDIA: route naar de juiste maker — videopipeline (heb je!),
+   beeldgeneratie (les 6), of geen media (tekstpost)
+3. CAPTION + HASHTAGS: per platform volgens platformregels.md
+4. KEURING: de script-keurmeester uit je pipeline (feiten, merk,
+   grondwet) — output GOEDGEKEURD / HERSCHRIJVEN / MENS
+5. Alles klaar → in wachtrij.json met status "wacht_op_goedkeuring"
+```
+
+Stap 4 hergebruikt letterlijk je kwaliteitspoort uit de videopipeline-cursus — de agent erft alle discipline die je daar opbouwde.
+
+## Jouw twee minuten: de goedkeuringsronde
+
+De wachtrij met "wacht_op_goedkeuring" komt bij jou als dagelijks overzicht (mail of Telegram, zoals je kleppen altijd werken): per post het platform, de tekst, de media-preview. Goedkeuren, aanpassen ("caption strakker") of afwijzen — en bij afwijzing gaat de reden terug het geheugen in, waar de orchestrator hem morgen meeneemt. Je stuurt de agent door je beslissingen, niet door zijn code aan te passen.
+
+## Klein beginnen: de eerste dagplannen
+
+Zet de eerste week de productie op één post per dag op één platform. Niet omdat het systeem niet meer kan, maar omdat jíj de beslisronde wilt leren lezen: klopt de pijler-keuze, snapt hij de kalender, respecteert hij de grondwet? Elke afwijking die je nu corrigeert (via directives, niet via code) voorkomt tien afwijkingen op volle snelheid.
+
+> **Pro tip:** laat de orchestrator bij elk dagplan één regel "twijfel" meegeven: waar hij het minst zeker over was en waarom ("ik koos educatie boven de trend-inhaker omdat de trend al 9 dagen oud is — discutabel"). Die ene regel maakt de black box transparant: je ziet niet alleen wát de agent besliste maar waar zijn beslisgrens lag. De twijfels van de eerste twee weken zijn precies de plekken waar je directives aanscherping nodig hebben — de agent vertelt je zelf waar zijn instructies te vaag zijn.
+
+## Samenvatting
+
+- De orchestrator maakt elke ochtend een machine-leesbaar dagplan uit strategie + historie + kalender, en corrigeert zelf scheefgroei in pijlers en herhaling
+- De productielijn hergebruikt alles: je videopipeline, je caption-regels, je kwaliteitspoort — nieuw is alleen de aansturing
+- Jouw rol is de goedkeuringsronde van twee minuten; afwijzingsredenen voeden het geheugen en sturen de agent bij zonder code-wijziging
+
+## Opdracht
+
+Bouw orchestrator.py en generator.py, en draai drie dagen lang het ritme met één post per dag: dagplan lezen (inclusief de twijfel-regel), goedkeuren of afwijzen met reden. Noteer na drie dagen welke directive je hebt aangescherpt — dat is het bewijs dat de leerloop werkt.

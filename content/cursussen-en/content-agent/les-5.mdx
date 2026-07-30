@@ -1,0 +1,61 @@
+# Fetching Images via the Unsplash API
+
+An article without an image looks bare and doesn't share well. In this lesson, your pipeline learns to find a suitable image itself, upload it, and set it as the featured image.
+
+## Unsplash: free and royalty-free, with rules
+
+Unsplash offers tens of thousands of professional photos, free to use (even commercially) via a clean API. The ground rules: register an app at **unsplash.com/developers** (free, 50 requests/hour in demo mode), and respect the attribution requirements — you report the download to Unsplash via their trigger endpoint. Playing by the rules costs one extra call.
+
+## Step 1: the right search term for the image
+
+The pitfall: searching using your SEO keyword. "Bookkeeping for freelancers" turns up nothing usable on Unsplash. Let Claude come up with the image search term instead:
+
+```
+For this article, I'm looking for an atmospheric photo on Unsplash.
+Title: "{title}". Core topic: "{excerpt}".
+Give me 3 English search terms of 1-2 words that yield something
+visual (concrete objects or scenes, no abstract concepts).
+E.g. for an accounting article: "desk calculator", "home office", "receipts".
+```
+
+## Step 2: search, choose, download
+
+```
+Write afbeelding.py:
+- input: --search-terms "desk calculator,home office,receipts"
+- search per term via https://api.unsplash.com/search/photos
+  (orientation=landscape, per_page=5)
+- pick the first photo with width >= 1600px
+- report the download via the download_location endpoint (required!)
+- download the regular variant
+- output: file path + photographer name + photo URL
+```
+
+## Step 3: uploading to WordPress
+
+Uploading media is done via `/wp-json/wp/v2/media` — a POST with the file and a filename header:
+
+```
+Extend wp_client.py with upload_media(path, alt_text):
+- POST the file to /media with a Content-Disposition header
+- set the alt_text right away (important for SEO and accessibility!)
+- return the media ID
+```
+
+And link it in the pipeline: `create_post(..., featured_media=media_id)`. Have Claude write the alt text in the same call as the image search term — one sentence describing what's shown.
+
+## In the pipeline
+
+The image step goes in post-processing (between writing and publishing): come up with image search terms → find and download a photo → upload with alt text → link as featured image. If the image step fails (no results, API limit reached)? Then the pipeline simply publishes without an image and notes it in the run report — a missing photo is no reason to hold back an article.
+
+> **Pro tip:** cache downloaded photos by search term in a local folder. Otherwise you'll hit the Unsplash demo limit (50/hour) fast during a bulk run, and with fifty accounting articles, it's perfectly fine for three of them to share the same desk photo — better than three articles with no image at all. For production volumes, request (free) production access: 5,000 requests/hour.
+
+## Recap
+
+- Let Claude come up with visual English search terms — SEO keywords yield nothing on Unsplash
+- Upload via /media with alt text and link the media ID as featured_media on the post
+- The image step is allowed to fail without blocking publication; cache photos to stay under the API limit
+
+## Assignment
+
+Build the image step into your pipeline and re-run your five test articles. Check the result against your site's theme: do the photos match the content? If needed, refine the search-term prompt (for example: "no people in frame" or "light, warm atmosphere") until the style consistently fits your site.

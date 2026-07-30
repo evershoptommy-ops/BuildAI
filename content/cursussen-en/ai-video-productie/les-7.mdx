@@ -1,0 +1,48 @@
+# Automatically Generating B-roll via Pexels or Runway
+
+Thirty seconds of just a talking head is too long for most viewers. B-roll — the footage that plays over your narration — keeps the eye engaged. In this lesson, you'll automate b-roll selection with the free Pexels API, and learn when generative video (Runway) is worth the investment.
+
+## What b-roll does (and how much you need)
+
+B-roll breaks up visual monotony right at the moments when attention starts to drift. The rule of thumb for short videos: **a visual change every 4-7 seconds** — this could be a camera zoom, on-screen text, or b-roll. For a 30-second video, that means 2-4 b-roll clips of 2-4 seconds each. You don't need more than that; the avatar remains the narrator, b-roll is just the illustration.
+
+Your DIRECTION layer from lesson 4 already contains b-roll suggestions per scene — you're now going to fill those in automatically.
+
+## Route 1: stock video via the Pexels API (free, the default)
+
+Pexels offers a free API with thousands of high-quality stock videos. The chain: Claude translates your script scene into search terms → Pexels delivers candidates → you (or later Claude) pick.
+
+```
+Build broll.py with Claude Code:
+- Input: the DIRECTION layer of a script (with b-roll suggestions per scene)
+- Step 1: ask Claude (API) for 3 English search terms per b-roll moment
+  (Pexels searches in English), concrete and visual ("person typing laptop
+  night" not "productivity")
+- Step 2: Pexels API (PEXELS_API_KEY from .env): search per moment,
+  filter for portrait orientation and at least 1080p
+- Step 3: download the best match per moment to broll/[scriptname]/
+  with a manifest.json: which clip belongs to which second
+- Respect the API rate limits, cache previous search queries
+```
+
+The manifest is the bridge to editing (lesson 8): for every timestamp, a clip is ready and waiting.
+
+## Route 2: generative video with Runway (for what doesn't exist)
+
+Stock video covers generic footage (office, laptop, city); sometimes you need something specific that no stock library has ("a robot filling out tax forms"). That's where generative video comes in — Runway is the best-known option, with an API. Realistic advice: it's many times more expensive per clip than stock, generation time is longer, and quality for b-roll purposes is inconsistent. The sensible approach: **95% Pexels, 5% Runway** — reserve Runway for the signature shots that make your brand distinctive, and only once your pipeline is further along. Build your generator so the b-roll source per moment is configurable; that way you can plug in Runway later without rebuilding anything.
+
+## Style guarding
+
+Random stock footage gives itself away through style breaks: a warm kitchen next to a cold office ceiling light, cinematic next to home-video quality. Two rules in your Claude search-term prompt keep things consistent: include a fixed style direction ("natural light, muted colors, handheld feel" — derived from your taste references from lesson 1) and have all clips for a single video drawn from the same style family. One sentence in the prompt, a visible difference in the end result.
+
+> **Pro tip:** alongside the automated route, build your own "b-roll library": a folder of 20-30 self-shot clips of *your* workspace, *your* hands on the keyboard, *your* coffee cup — one afternoon of filming with your phone. Have broll.py search that folder first (based on filename tags), and only fall back to Pexels afterward. Your own b-roll mixed in with the stock footage is what viewers subconsciously register as "real" — and it costs you one afternoon for months of material.
+
+## Recap
+
+- A visual change every 4-7 seconds; 2-4 b-roll clips per short video, the avatar remains the narrator
+- The Pexels route is free and fully automatable: Claude translates scenes into search terms, the manifest links clips to timestamps
+- Runway only for signature shots (the 95/5 rule); maintain style consistency with a fixed style direction in the search-term prompt
+
+## Assignment
+
+Build broll.py with the Pexels API and run it on the DIRECTION layers of your three videos. Also film ten of your own b-roll clips for your library in a single session. Check the manifests: does every clip found actually match its scene, or does your search-term prompt need to be tighter?

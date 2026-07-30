@@ -1,0 +1,78 @@
+# Generating personalized emails
+
+Everyone spots a mass email in a single glance — and deletes it in two. Today your machine learns to write messages that make the recipient feel like someone truly looked into their business. Because that's exactly what happened: your pipeline actually looked.
+
+## Why your emails can be different
+
+The difference between 2% and 15% response rate isn't writing style — it's the **raw material**. Your machine knows, per prospect: the strongest buying signal with its source (best_angle from lesson 5), the reviews, the job postings, the website quirks. For you, personalization isn't a trick ("I noticed you're based in Eindhoven!") but a verified observation that actually matters.
+
+## The anatomy of a cold email that works
+
+Short. Extremely short. The proven skeleton, four sentences:
+
+1. **The observation** — about them, specific, verifiable: *"Three customers mention in recent reviews that you're hard to reach by phone — especially around lunchtime."*
+2. **The bridge** — why that makes sense, without blame: *"Understandable for any busy practice: no one can answer the phone during treatments."*
+3. **The value** — what you do about it, outcome language, one sentence: *"We build digital receptionists that answer 24/7 and book appointments instantly — practices stop missing calls entirely."*
+4. **The micro-question** — low-threshold, no forced calendar-link push: *"Would you be open to a quick demo where you can call it yourself?"*
+
+Subject line: short and concrete, about their situation ("phone accessibility [practice name]"), never clickbait.
+
+## The writing prompt
+
+```
+Write a cold email following the four-sentence skeleton.
+
+<prospect>
+business name, decision maker, best_angle (with source!), 2-3
+additional data points
+</prospect>
+
+<offer>[your service in two sentences + the core outcome]</offer>
+
+<examples>[3 previous emails that worked well — few-shot!]</examples>
+
+Rules:
+- Maximum 90 words, no bullet points, no attachment-style language
+- Sentence 1 must use ONLY the best_angle — if it's vague or
+  unreliable, respond with "SKIP"
+- Forbidden: "I hope this email finds you well", "quick call",
+  any superlative about ourselves, anything that smells like a mass email
+- Tone: collegial and direct, formal address, English
+- Subject line separate, max 6 words
+
+Respond as JSON: {subject, text} or {verdict: "SKIP",
+reason}
+```
+
+The SKIP escape hatch is your quality guarantee: better to skip emailing ten leads than get caught once with fake personalization ("Congratulations on your beautiful website!" to a business without a website).
+
+## The check step: read as the recipient
+
+Before anything gets sent, the quality inspector — you know it by now:
+
+```
+Evaluate this cold email as the busy owner who receives it:
+1. Is the observation in sentence 1 specific and verifiably correct
+   (check against the prospect data)?
+2. Could this email have been written by a human?
+3. Is the question answerable with one word?
+Verdict: SEND / REWRITE / SKIP + reason.
+```
+
+Check 1 especially is non-negotiable: a factually incorrect "observation" is worse than no personalization at all — it proves your system lies.
+
+## The human spot check remains
+
+Even with double AI checking: read the first fifty emails yourself, in full, then a spot check of ten weekly after that. Cold email is your business knocking on strangers' doors; that responsibility should never be fully automated away. (Recognize the calibration philosophy? Two weeks of parallel reading, only then trust.)
+
+> **Pro tip:** write one variant, not five. The A/B-test reflex ("have Claude make 5 versions!") tempts you to choose based on gut feeling and dilutes your data. Better: one proven skeleton, one deliberate change per week (a different micro-question, a different bridge phrasing), and measure response per change — the test-set ritual, but applied to your revenue. After eight weeks you'll have an email formula backed by evidence, not opinion.
+
+## Recap
+
+- Four sentences: verified observation → understanding bridge → outcome value → micro-question; maximum 90 words
+- The best_angle is the only permitted source for sentence 1, with SKIP if the data is too thin
+- Quality-inspector check for factual accuracy before sending, plus an ongoing human spot check and one-change-per-week discipline
+
+## Assignment
+
+Build the writing and checking step and generate emails for your ten highest-scoring leads. Read all ten as the recipient: for how many did you think "I would reply to this"? Rewrite the skeleton or the examples until you hit eight out of ten. Don't send anything yet — lesson 7 sets up the sending infrastructure properly first.

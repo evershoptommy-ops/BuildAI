@@ -1,0 +1,65 @@
+# Building in quality control
+
+The step that makes automatic publishing responsible: a second pair of eyes that reviews every single article before it goes live. That second pair of eyes is also Claude — just wearing a different hat.
+
+## Why the writer shouldn't review their own work
+
+Within a single conversation, Claude is just like a human: he thinks his own text is pretty good. The solution is the same as in a newsroom: **separate the roles**. A fresh call, a different system prompt, and above all — a reviewer who doesn't know he's the writer.
+
+## The reviewer prompt
+
+```
+You are the editor-in-chief. Rate this article strictly on six points,
+each with a score of 1-10 and a one-sentence explanation:
+
+1. FACTS: are there claims that don't come from the brief or that
+   are questionable? (be specific!)
+2. INTENT: does the article fully answer the search query
+   "{keyword}"?
+3. STRUCTURE: do the H1/H2 structure, introduction and conclusion
+   match the brief?
+4. LANGUAGE: spelling mistakes, awkward sentences, AI tics
+   ("In conclusion", "In this article")?
+5. TONE: does it match the site's example style?
+6. SEO: is the keyword naturally incorporated, is the meta
+   description accurate, are internal links relevant?
+
+Final verdict: PUBLISH / REWRITE / REJECT
+For REWRITE: give concrete instructions per problem area.
+Answer as JSON.
+```
+
+## The review loop in the pipeline
+
+```
+Write review.py and hook it into pipeline.py between "written"
+and "reviewed":
+- PUBLISH (all scores >= 7): move on to publication
+- REWRITE: send the instructions back to write_article.py
+  for a revision round — maximum 2 revisions per article
+- after 2 revisions still no PUBLISH, or immediate REJECT:
+  status "rejected" + the review report, for human review
+- log all scores in quality.json
+```
+
+The two-revision limit matters: an article that still doesn't pass review after two rounds usually has a briefing problem — and you don't fix that with a third round, but with a human taking a look.
+
+## quality.json: your dashboard
+
+After a few runs, this file is worth its weight in gold. Average scores per criterion tell you where your briefs are weak: if TONE consistently scores 6, your tone example is too thin. If FACTS never rises above 8 for a certain category, your briefs aren't giving enough raw material there. **You improve the system, not the individual articles** — that's the difference between an agent builder and an editor-in-chief.
+
+## Now you can flip the switch
+
+With review built into the chain, the promise from lesson 8 can finally be kept: articles that get PUBLISH go automatically to scheduled publication, everything else waits for a human. In practice, that means: 80-90% fully automatic, and your attention reserved only for the cases that deserve it.
+
+> **Pro tip:** for the first two weeks, run a parallel human spot check: every day, review two articles yourself that Claude gave PUBLISH, blind (without seeing his scores). If you consistently come out stricter than the reviewer, raise the threshold to a score of 8. Calibration comes from experience, and those two weeks of data are your benchmark — including toward clients ("our review process is calibrated against human editorial standards").
+
+## Recap
+
+- Separate writer and reviewer: fresh call, editor-in-chief prompt, six criteria with scores and a hard final verdict
+- Maximum two revision rounds; whatever still fails after that has a briefing problem and deserves human eyes
+- quality.json reveals patterns: improve briefs (the system), not individual articles — and calibrate the threshold with a human spot check
+
+## Assignment
+
+Build the review loop and rerun your thirty articles from lesson 8. Look at the distribution: how many PUBLISH, REWRITE, REJECT? Read three rewritten articles before and after revision — can you see the instructions reflected in the changes? Then turn on automatic publishing for everything above the threshold. Your assembly line is now complete.

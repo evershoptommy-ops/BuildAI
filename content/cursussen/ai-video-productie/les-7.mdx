@@ -1,0 +1,48 @@
+# B-roll automatisch genereren via Pexels of Runway
+
+Dertig seconden alleen een pratend hoofd is voor de meeste kijkers te lang. B-roll — de beelden die over je verhaal heen komen — houdt het oog wakker. In deze les automatiseer je de b-roll-keuze met de gratis Pexels API, en leer je wanneer generatieve video (Runway) de investering waard is.
+
+## Wat b-roll doet (en hoeveel je nodig hebt)
+
+B-roll onderbreekt de visuele monotonie precies op de momenten dat de aandacht wegzakt. De vuistregel voor korte video's: **elke 4-7 seconden een visuele verandering** — dat kan een camera-zoom zijn, tekst in beeld, of b-roll. Voor een 30-seconden video betekent dat 2-4 b-roll-fragmenten van elk 2-4 seconden. Meer hoeft niet; de avatar blijft de verteller, b-roll is het illustratiemateriaal.
+
+Je REGIE-laag uit les 4 bevat al b-roll-suggesties per scène — die ga je nu automatisch invullen.
+
+## Route 1: stockvideo via de Pexels API (gratis, de standaard)
+
+Pexels biedt een gratis API met duizenden hoogwaardige stockvideo's. De keten: Claude vertaalt je script-scène naar zoektermen → Pexels levert kandidaten → jij (of straks Claude) kiest.
+
+```
+Bouw broll.py met Claude Code:
+- Input: de REGIE-laag van een script (met b-roll-suggesties per scène)
+- Stap 1: vraag Claude (API) per b-roll-moment om 3 Engelse zoektermen
+  (Pexels zoekt Engels), concreet en visueel ("person typing laptop
+  night" niet "productiviteit")
+- Stap 2: Pexels API (PEXELS_API_KEY uit .env): zoek per moment,
+  filter op portrait-orientatie en minimaal 1080p
+- Stap 3: download de beste match per moment naar broll/[scriptnaam]/
+  met een manifest.json: welk fragment hoort bij welke seconde
+- Respecteer de API rate limits, cache eerdere zoekopdrachten
+```
+
+Het manifest is de brug naar de montage (les 8): per tijdstip ligt er een fragment klaar.
+
+## Route 2: generatieve video met Runway (voor wat niet bestaat)
+
+Stockvideo dekt generieke beelden (kantoor, laptop, stad); soms heb je iets specifieks nodig dat geen stockbank heeft ("een robot die belastingformulieren invult"). Daarvoor is generatieve video — Runway is de bekendste, met een API. Realistisch advies: het is per fragment vele malen duurder dan stock, de generatietijd is langer, en de kwaliteit is voor b-roll-doeleinden wisselend. De verstandige inzet: **95% Pexels, 5% Runway** — alleen voor de signature-shots die je merk onderscheidbaar maken, en pas als je pipeline verder af is. Bouw de generator zo dat de b-roll-bron per moment configureerbaar is; dan kun je Runway later inpluggen zonder iets om te bouwen.
+
+## De stijlbewaking
+
+Willekeurige stockbeelden verraden zichzelf door stijlbreuken: warme keuken naast kille kantoortl, cinematisch naast homevideo. Twee regels in je Claude-zoekterm-prompt houden het consistent: geef een vaste stijlrichting mee ("natural light, muted colors, handheld feel" — afgeleid van je smaakreferenties uit les 1) en laat per video alle fragmenten uit dezelfde stijlfamilie kiezen. Eén zin in de prompt, zichtbaar verschil in het eindresultaat.
+
+> **Pro tip:** bouw naast de automatische route een eigen "b-roll-bibliotheek": een map met 20-30 zelfgeschoten fragmenten van jóúw werkplek, jóúw handen op het toetsenbord, jóúw koffiekopje — één middag filmen met je telefoon. Laat broll.py éérst in die map zoeken (op basis van bestandsnaam-tags) en pas daarna bij Pexels. Eigen b-roll tussen de stock door is wat kijkers onbewust registreren als "echt" — en het kost je één middag voor maanden materiaal.
+
+## Samenvatting
+
+- Elke 4-7 seconden een visuele verandering; 2-4 b-roll-fragmenten per korte video, de avatar blijft de verteller
+- De Pexels-route is gratis en volledig automatiseerbaar: Claude vertaalt scènes naar zoektermen, het manifest koppelt fragmenten aan tijdstippen
+- Runway alleen voor signature-shots (95/5-regel); stijlconsistentie bewaak je met een vaste stijlrichting in de zoekterm-prompt
+
+## Opdracht
+
+Bouw broll.py met de Pexels API en draai hem op de REGIE-lagen van je drie video's. Film daarnaast in één sessie tien eigen b-roll-fragmenten voor je bibliotheek. Controleer de manifests: past elk gevonden fragment echt bij zijn scène, of moet je zoekterm-prompt strakker?

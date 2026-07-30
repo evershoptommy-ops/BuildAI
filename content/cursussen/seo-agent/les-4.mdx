@@ -1,0 +1,68 @@
+# SERP-data ophalen en analyseren met Claude
+
+Wie op positie 1 staat, bepaalt wat er nodig is om daar te komen. In deze les leert je agent de zoekresultaten zelf lezen: wat voor content wint er, en waarom?
+
+## Meer dan tien blauwe links
+
+De SERP-respons uit les 1 bevat veel meer dan posities. Per zoekwoord zie je ook:
+
+- **SERP-features:** staat er een featured snippet, een "mensen vragen ook"-blok, local pack, shopping-resultaten?
+- **Per resultaat:** titel, beschrijving, URL-structuur, en of het een homepage of diepe pagina is
+
+Die features zijn strategische informatie. Een local pack betekent: Google ziet lokale intentie — een landelijke pagina gaat dit nooit winnen. Een featured snippet betekent: er is een kans om "positie 0" te kapen met een scherp geformuleerd antwoord.
+
+## Het analyse-script
+
+```
+Schrijf serp_analyse.py met dfs_client:
+- input: --keyword "boekhoudsoftware zzp"
+- haal de volledige SERP op (top 20)
+- extraheer per resultaat: positie, titel, url, domein, type
+  (homepage/categorie/artikel), en aanwezige SERP-features
+- output: compacte JSON, klaar voor analyse
+```
+
+## Claude als SEO-strateeg
+
+Nu het denkwerk. Stuur de compacte SERP-data naar Claude met een prompt die hem als analist inzet:
+
+```
+Je bent een SEO-strateeg. Hier is de top 20 van Google NL voor
+"[keyword]", plus de SERP-features.
+
+Analyseer:
+1. Dominant contenttype: wat voor pagina's winnen hier?
+   (vergelijkers, productpagina's, blogs, tools?)
+2. Zoekintentie volgens Google: wat denkt Google dat de zoeker wil?
+3. Zwakke plekken: posities 5-15 met matige titels of gedateerde
+   content waar een betere pagina tussen kan
+4. Featured snippet kans: ja/nee, en welk formaat (lijst/tabel/definitie)
+5. Advies in 3 zinnen: wat moet een nieuwe pagina zijn en hebben
+   om hier realistisch top 5 te halen?
+```
+
+Dit is het analysewerk waar bureaus uren voor rekenen — en het wordt beter naarmate jouw data-extractie schoner is (les 6-principe: filteren vóór denken).
+
+## Batch: analyseer je hele clusterlijst
+
+De echte kracht komt uit combinatie met les 3: draai de SERP-analyse voor het topzoekwoord van élk cluster:
+
+```
+Schrijf batch_serp.py dat voor elk cluster uit onderzoek_[seed].json
+het hoogste-volume zoekwoord pakt, serp_analyse.py draait, de
+Claude-analyse toevoegt en alles bundelt in strategie_[seed].json
+```
+
+Resultaat: per cluster weet je nu het winnende contenttype, de intentie én de kans. Dat is geen zoekwoordenlijst meer — dat is een contentstrategie.
+
+> **Pro tip:** let bij de analyse extra op de verhouding homepages versus diepe pagina's in de top 10. Winnen er homepages, dan is het een autoriteits-zoekwoord waar je met content alleen moeilijk tussenkomt — winnen er artikelen en vergelijkers, dan is er ruimte voor iedereen met betere content. Laat Claude die verhouding expliciet benoemen; het is de snelste haalbaarheids-indicator die er bestaat.
+
+## Samenvatting
+
+- De SERP bevat strategie: features (snippet, local pack) en de aard van de winnende pagina's verraden de intentie
+- Extraheer eerst compact (script), analyseer dan (Claude als SEO-strateeg met een vaste vijf-punts opdracht)
+- Gecombineerd met de clusters uit les 3 heb je per onderwerp een concrete, onderbouwde contentstrategie
+
+## Opdracht
+
+Draai de batch-analyse over je clusters uit les 3. Kies het cluster met de beste combinatie van volume en zwakke concurrentie — kun je in één alinea uitleggen wélke pagina je zou bouwen en waarom die gaat winnen? Dan heeft je agent zijn werk gedaan.

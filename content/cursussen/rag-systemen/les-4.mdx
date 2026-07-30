@@ -1,0 +1,59 @@
+# Documenten chunken: strategie en best practices
+
+Chunken lijkt het saaiste onderdeel van RAG — knippen, hoe moeilijk kan het zijn? Toch is dít waar de meeste RAG-systemen falen of excelleren. De kwaliteit van je antwoorden wordt begrensd door de kwaliteit van je stukken.
+
+## Waarom chunkgrootte alles bepaalt
+
+Denk terug aan les 2: een embedding is één coördinaat voor het héle stuk. Daaruit volgt de fundamentele spanning:
+
+- **Te grote chunks** (hele pagina's): meerdere onderwerpen in één stuk → het coördinaat wordt een vaag gemiddelde → de vraag over onderwerp A vindt het stuk niet, omdat B en C de betekenis verwateren
+- **Te kleine chunks** (losse zinnen): scherp coördinaat, maar het opgehaalde stuk mist de context om het antwoord te dragen — "Dit geldt niet voor uitverkoopartikelen" opgehaald zonder te weten waar "dit" over gaat
+
+De sweet spot voor de meeste toepassingen: **300–800 tokens per chunk** (pak weg een halve tot hele alinea-groep), met **overlap van 10–15%** zodat zinnen op een knipgrens in beide stukken voorkomen.
+
+## Knip langs betekenis, niet langs tekens
+
+De naïeve methode — elke 1.000 tekens knippen — hakt zinnen en gedachten doormidden. De professionele volgorde probeert grenzen te respecteren, van grof naar fijn:
+
+1. Knip eerst op **koppen/secties** (een handleiding-hoofdstuk is een natuurlijke eenheid)
+2. Secties die te groot zijn: knip op **alinea's**
+3. Alinea's die te groot zijn: knip op **zinnen**
+4. Pas als het echt niet anders kan: op tekens
+
+Dit heet recursief splitsen, en het is precies wat je Claude Code laat bouwen:
+
+```
+Schrijf chunker.py:
+- input: een map met .txt/.md bestanden (PDF-extractie doen we apart)
+- recursief splitsen: secties (markdown-koppen) → alinea's → zinnen
+- doelgrootte 500 tokens, max 800, overlap 80 tokens
+- elke chunk krijgt metadata: bronbestand, sectiekop, chunk-nummer
+- output: chunks.jsonl
+```
+
+## De metadata-truc die alles beter maakt
+
+Zet bij elke chunk de **sectiekop en documenttitel vóór de tekst** voordat je hem embedt:
+
+```
+[Retourbeleid — Uitzonderingen]
+Uitverkoopartikelen kunnen alleen geruild worden, niet geretourneerd...
+```
+
+Twee winsten: het embedding-coördinaat wordt preciezer (de kop geeft context aan vage verwijswoorden), en Claude ziet straks bij het antwoorden meteen waar het stuk vandaan komt. Kost bijna niets, scheelt zichtbaar in retrieval-kwaliteit.
+
+## PDF's: de rauwe werkelijkheid
+
+Je documentenset uit les 1 bevat waarschijnlijk PDF's — en PDF-extractie is berucht: kolommen door elkaar, kop- en voetteksten door de tekst, tabellen tot brij. Gebruik `pymupdf` voor de extractie en bouw één opschoon-stap: kop/voetteksten (herhalende regels) eruit, gebroken zinnen herstellen. Voor lastige gevallen is er de moderne route: laat een vision-model de PDF-pagina "lezen" naar nette markdown. Duurder, maar bij belangrijke documenten de investering waard.
+
+> **Pro tip:** bekijk na het chunken altijd twintig willekeurige chunks met eigen ogen (print ze, lees ze). Elke chunk moet als los stuk leesbaar en begrijpelijk zijn — de "zou een collega dit stuk snappen zonder het document erbij?"-test. Tien minuten lezen vangt de fouten die anders wekenlang als "de bot geeft rare antwoorden" boven de markt hangen. Niemand doet dit; doe het wel.
+
+## Samenvatting
+
+- Chunkgrootte is een afweging: te groot verwatert de embedding, te klein mist context — mik op 300-800 tokens met overlap
+- Knip recursief langs betekenisgrenzen (secties → alinea's → zinnen) en plak sectiekop + titel vóór elke chunk
+- PDF-extractie verdient een eigen opschoon-stap, en twintig chunks handmatig lezen is de beste kwaliteitscontrole die er is
+
+## Opdracht
+
+Bouw de chunker en draai hem op je documentenset. Doe de twintig-chunks-leestest en noteer: hoeveel waren er los leesbaar? Pas de knip-instellingen aan tot je boven de 90% zit. Embed daarna alle chunks en laad ze in je Supabase-tabel — je database is nu gevuld met echte kennis.

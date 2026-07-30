@@ -1,0 +1,72 @@
+# Generating automatic PDF reports
+
+All the analyses from the previous lessons are JSON files — valuable to you, unreadable to a client. In this lesson, you'll build the final link: a polished PDF report you can send straight over.
+
+## The route: data → markdown → HTML → PDF
+
+The most reliable pipeline for beautiful reports:
+
+1. **Claude writes the report in markdown** — text and structure are its strength
+2. **A template pours it into HTML** — with your branding in CSS
+3. **A headless browser prints it to PDF** — pixel-perfect and free
+
+## Step 1: Claude as report writer
+
+```
+Here are the analyses for [client]: keyword clusters, SERP strategy,
+content gaps, competitor profiles, and backlink analysis (JSONs attached).
+
+Write an SEO report in markdown with this structure:
+# Executive summary (max 1 page, no jargon, 3 main conclusions)
+# Current position (client numbers vs competitors, in tables)
+# The 10 biggest opportunities (from the gap analysis, with justification)
+# Competition (the strategic story)
+# Authority & links (top link opportunities)
+# 90-day action plan (concrete: what, who, when)
+
+Rules: every claim backed by a number from the data.
+Write for a business owner, not an SEO specialist.
+```
+
+The executive summary is the most important chapter: 80% of clients only read that page. Have Claude write it last (after everything else) — that's when it's sharpest.
+
+## Steps 2 & 3: layout and PDF
+
+```
+Write make_pdf.py:
+- reads report.md
+- converts it to HTML within template.html (logo, colors,
+  page numbers, header with client name and date)
+- prints to PDF via Playwright (chromium, page.pdf, A4)
+- output: SEO-report-[client]-[month].pdf
+```
+
+Playwright's `page.pdf()` fully respects your CSS — including `page-break-before` for chapters starting on a new page and a clean cover page. Build a solid template.html once (have Claude Code style it in your branding) and every subsequent report inherits the look.
+
+## Charts without the hassle
+
+Tables can carry a lot, but two charts elevate the report: the visibility comparison (client vs competitors) and the top-10 opportunities with volumes. Generate them with matplotlib in your script and insert them as images in the HTML. Rule of thumb: **no more than four charts per report** — beyond that, it's just wallpaper.
+
+## The consistency check
+
+Have Claude check its own report after writing it:
+
+```
+Check this report for: numbers that don't appear in the source data,
+claims without justification, and jargon without explanation.
+Give a list with line number + issue.
+```
+
+Language models sometimes round numbers or extrapolate; this self-check catches almost all of it. For reports going to paying clients, this isn't a luxury — it's mandatory.
+
+> **Pro tip:** put a block titled "How this report was created" on the last page by default: which data sources (DataForSEO/Google), the date of measurement, and the number of keywords and domains analyzed. Transparency about your method sets you apart from "we took a quick look" reports — and it's true, too: your agent processed more data points than many agencies do.
+
+## Recap
+
+- Pipeline: Claude writes markdown → HTML template with your branding → Playwright prints the PDF
+- The executive summary is king: no jargon, three conclusions, every claim backed by a number
+- Mandatory self-check: have Claude verify the report against the source data before it goes to the client
+
+## Assignment
+
+Build the PDF pipeline and generate the full report for your client case. Print it out (really, on paper) and read it as the client would: where do you lose interest, what's missing, what's too technical? Work three improvements into your prompts and template. This report will soon be your most important sales document.

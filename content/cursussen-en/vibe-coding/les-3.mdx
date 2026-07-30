@@ -1,0 +1,68 @@
+# Building Your First App in Lovable
+
+Today your product comes to life. By the end of this lesson, the first version of your course idea is up and running — using the approach that makes the difference between 20 credits and 200 credits for the same result.
+
+## The Opening Prompt: Your Most Important 5 Minutes
+
+The first prompt lays down the architecture of your entire app. Invest time in it — this is the skeleton everything else grows on:
+
+```
+Build [app name]: [your one-sentence idea from lesson 1].
+
+Target audience: [who, with what level of knowledge]
+
+Core function (only this, in version 1):
+- [the one main flow, described in 3-5 concrete steps]
+
+Pages: [homepage/landing page, the main function page, settings]
+
+Style: [sleek/warm/professional], [color preference], English as
+the interface language
+
+NOT in version 1: [your list of five exclusions from lesson 1]
+```
+
+That last section isn't a joke: platforms love to build too much, and every unrequested feature is noise you'll have to clean up later. The exclusion list keeps the skeleton clean.
+
+## The Iteration Discipline: Small, Look, Steer
+
+The real work begins after the first generation. The three rules of efficient vibe-building:
+
+**1. One change per prompt.** "Make the button bigger, add a filter field, and change the menu" = three chances for misunderstanding in one credit-expensive turn. Split it up. Small prompts are cheaper and easier to evaluate — the same testing ritual you know from every course.
+
+**2. Describe behavior, not implementation.** You're the product owner, not the engineer. "If a user has an empty list, show a friendly explanation with a start button" works better than guessing at technical terms. The platform chooses the implementation; you guard the experience.
+
+**3. Test the main flow after every change.** Thirty seconds of clicking through your core function. Regressions (something that worked and is now broken) are normal with AI generation — caught early, they're one prompt; caught late, they're an archaeological dig.
+
+## When It Goes Wrong (and It Will)
+
+The platform sometimes builds something completely different from what you meant, or gets stuck in a fix loop where every repair breaks something new. The escalation recipe:
+
+1. **Rephrase with an example:** "As it is now: [what you see]. As it should be: [concrete example, a sketch or screenshot if needed — Lovable can read images]"
+2. **Ask for a diagnosis before a fix:** "Don't fix anything yet. First explain why [problem] is happening" — the answer shapes your next prompt
+3. **The emergency brake: roll back.** Lovable saves versions; going back to the last good version and approaching it differently is often faster (and cheaper) than a sixth fix attempt. Accepting a loss is a skill
+
+## The Structure Trick: A Knowledge File
+
+Lovable supports project knowledge (instructions that get sent along with every prompt — recognize the system prompt?). Fill it in right away:
+
+```
+- All interface text in English
+- Style: [your choices], consistent on every page
+- Every page works on mobile
+- Error messages are friendly and specific, never technical
+```
+
+Four lines that would otherwise have taken ten separate prompts to repeat.
+
+> **Pro tip:** build the entire app first with fake data ("show five example projects") and only connect the real database in lesson 5. This way you separate two kinds of problems: interface problems (cheap, fast to iterate on) and data problems (which require care). Platforms tempt you to do everything at once — the phased approach has proven faster for every serious app. First the stage, then the truth.
+
+## Recap
+
+- The opening prompt sets the skeleton: core flow made concrete, style made explicit, and a hard exclusion list
+- Discipline wins: one change per prompt, describe behavior instead of technique, test the main flow after every step
+- When problems arise: give an example → ask for a diagnosis → dare to roll back; and fill in project knowledge to avoid repeat prompts
+
+## Assignment
+
+Build version 1 of your app: an opening prompt, project knowledge, and a maximum of fifteen iteration prompts. Work with fake data. Then walk through your core flow as the target-audience persona from lesson 1 — note the three biggest snags, but don't fix them yet. We'll resolve two of them in lesson 4 with more precise tools.

@@ -1,0 +1,69 @@
+# Publishing your first article via the API
+
+Today's the moment when the idea behind this course becomes tangible: a script publishes an article on your site, without you ever opening WordPress.
+
+## The posts endpoint
+
+Creating an article is one POST to `/wp-json/wp/v2/posts`:
+
+```json
+{
+  "title": "My first automated article",
+  "content": "<p>This article was published by an agent.</p>",
+  "status": "draft",
+  "categories": [3],
+  "excerpt": "A short summary for overview pages."
+}
+```
+
+The fields you need to know:
+
+- `status`: **"draft"**, "publish" (goes live immediately), or "future" with a `date` (scheduled). While you're building, you work exclusively with draft.
+- `content`: HTML. WordPress accepts clean HTML directly — headings as `<h2>`, paragraphs as `<p>`.
+- `categories` / `tags`: arrays of IDs, not names. You retrieve those IDs via their respective endpoints.
+
+## Build the publish function
+
+```
+Extend wp_client.py with:
+- create_post(title, html, status="draft", category_ids=[], excerpt="")
+  → POST to /posts, return the new post ID and the link
+- get_categories() → list of {id, name}, plus a helper that translates
+  a category name into its ID (creating it if it doesn't exist yet)
+```
+
+That name-to-ID helper is typically one of those small things your agent later makes robust: the agent thinks in terms of "category: Accounting Tips," WordPress thinks in terms of ID 7 — the translation belongs in your client, not in your head.
+
+## Test: from terminal to site
+
+```python
+post = create_post(
+    title="Test article from the agent",
+    html="<h2>It works</h2><p>Written at " + datetime.now().isoformat() + "</p>",
+    status="draft",
+)
+print(post["link"])
+```
+
+Now open your WordPress admin → Posts. There's your draft, complete with title and formatting. Publishing via the API feels like a magic trick the first time — after that, it's just how you work.
+
+## Updating and deleting
+
+To round out your client:
+
+- **Updating:** POST to `/posts/{id}` with only the fields that change
+- **Deleting:** DELETE to `/posts/{id}` (moves to trash; add `?force=true` for permanent deletion)
+
+Updating becomes important in lesson 9 (quality control): the agent publishes a draft, a review step improves it, and only then does the status change to publish.
+
+> **Pro tip:** save the post ID of every published article to its own log file (publicaties.json — you know the pattern from the agents course). That ID is your grip on everything that follows: updating, checking status, or, in emergencies, pulling back everything from a single run. An agent that doesn't know *what* it published is an agent you won't dare let run unsupervised.
+
+## Recap
+
+- One POST to /wp-json/wp/v2/posts creates an article; status "draft" is your working mode while building
+- Categories and tags work via IDs — build a name-to-ID helper that creates missing categories
+- Log every published post ID; it's your handle for updating, checking, and rolling back
+
+## Assignment
+
+Publish three test drafts via your script: one bare-bones, one with a category and excerpt, and one scheduled in the future (status "future"). Check all three in the admin, then update one via the API and delete another. You now control the full lifecycle of an article — without ever touching the editor.

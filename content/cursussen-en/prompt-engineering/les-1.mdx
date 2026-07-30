@@ -1,0 +1,45 @@
+# How Claude thinks: tokenization and context explained
+
+If you understand how a language model processes text, you write better prompts — not through tricks, but by understanding *why* some instructions work and others don't. This lesson lays the foundation in plain language.
+
+## Tokens: the building blocks
+
+Claude doesn't read letters or words, but **tokens**: chunks of text averaging about four characters. "Accounting software" is multiple tokens, "the" is one. Why you should care:
+
+- **Costs and limits** are counted in tokens — you'll naturally learn to think in "how much am I sending along"
+- **Numbers and unusual characters** sometimes get split up oddly — which is why Claude is better at reasoning about text than at digit-perfect arithmetic
+
+## The context: everything Claude sees right now
+
+The context is the working memory of a single call: your system prompt, the conversation so far, any documents you include. Claude "sees" everything inside it at once; everything outside it doesn't exist. Three consequences you'll notice every day:
+
+1. **Claude remembers nothing between calls.** Every API call starts blank. "Memory" is always something *you* send along.
+2. **The context is finite.** Roomy, but finite. Whatever you include has to earn its place.
+3. **Position matters.** Instructions at the start (system prompt) carry structurally more weight than a remark buried somewhere in the middle of a long wall of text.
+
+## Predicting, not looking up
+
+Claude generates answers by repeatedly predicting the most fitting next token, trained on enormous amounts of text. That explains two things every user runs into:
+
+- **Why examples work so well:** you steer the prediction process with patterns ("this is what good looks like") instead of abstract rules
+- **Why the model can hallucinate:** it produces what *sounds plausible*. Without source material in the context, "plausible" is not the same as "true" — which is why you always give Claude the facts when the work depends on them
+
+## Turning this into practice
+
+From these mechanics follow three rules that carry your entire prompting practice:
+
+1. **Be explicit.** Claude can't guess what you mean, only predict what's likely given what you wrote
+2. **Provide raw material.** Facts that are in the context end up in the answer; facts you assume "it probably knows" are a gamble
+3. **Structure helps the model.** Clear sections and labels in your prompt make predicting the right answer easier — that's lesson 4 (XML tags) in a nutshell
+
+> **Pro tip:** to feel how tokenization works, paste a long text into the API and ask "how many words is this?" — then count for yourself. The answer is often off — not because Claude is "dumb", but because it sees tokens, not words. Mini-experiments like this teach you where the limits are faster than any explanation.
+
+## Recap
+
+- Claude processes tokens (± 4 characters) within a finite context — everything it needs to know, *you* have to send along
+- Answers are predictions: examples steer better than abstract rules, and without source material, plausible is not the same as true
+- Three core rules: be explicit, provide raw material, use structure
+
+## Assignment
+
+Run three mini-experiments with the same question from your own field: (1) ask it bare, (2) ask it with two sentences of background about your situation, (3) ask it with background *and* an example of the answer format you want. Keep the three answers side by side — the difference is this entire course at a glance.

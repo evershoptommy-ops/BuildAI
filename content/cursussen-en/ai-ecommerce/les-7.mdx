@@ -1,0 +1,74 @@
+# Automatically processing return messages
+
+Returns are the least-loved email stream of any webshop: administrative, emotionally charged, and there's money tied up in it. That's exactly why it's the perfect candidate for the structured approach — automate the process, keep the human at the decision points that actually matter.
+
+## Breaking down the return flow
+
+A return message ("I want to send this back") always goes through the same steps:
+
+```
+message comes in → understand (what, why, which order) →
+check against policy → decision (accept/reject/uncertain) →
+handle (label, instructions, admin) → follow up
+```
+
+Manually, this takes 5-15 minutes per return. Your pipeline: seconds for the clear-cut cases, and a prepared file for the uncertain ones.
+
+## Step 1: understand and verify
+
+The extraction task you already know, with the e-commerce fields:
+
+```
+Analyze this customer message. JSON:
+{
+  "type": "return|exchange|complaint|other",
+  "orderNumber": "if mentioned",
+  "product": "what they want to send back",
+  "reason": "too_small|too_large|different_than_expected|defective|
+            change_of_mind|wrong_item_shipped|unknown",
+  "emotion": "neutral|disappointed|angry",
+  "quotes": ["the relevant sentences, verbatim"]
+}
+```
+
+Then deterministic (layer 3!): look up the order via the Shopify API, and check what a script *can* check — does the order exist, is the product in it, does it fall within the return window? Comparing dates is not AI work.
+
+## Step 2: the decision — with the human in the right place
+
+The decision tree, explicitly designed:
+
+- **Automatically accept:** within the return window + standard reason (size, change of mind) + no damage claim → send the return label and instructions immediately. This is 70-80% of all returns, and there's nothing to decide: the policy *is* the decision
+- **To the human, with a file:** defect claims (the bot already requests a photo), outside the return window, angry customers, and anything above a value threshold (e.g. >€150). The human receives: the message, the order data, the policy check, and a draft reply — deciding then takes one minute instead of fifteen
+- **Never automatically reject.** A rejected return is an angry customer and a potential chargeback; that trade-off (goodwill or rule?) is by definition human work. The bot prepares, the human rejects
+
+That last rule is the most important design choice in this lesson. Automate granting, never automate denying.
+
+## Step 3: handle and follow up
+
+For the accepted path: generate a return label (via your carrier API or Shopify's return flow), a follow-up email in your brand voice (Claude, with the reason field as context: a "too small" return gets an exchange suggestion for the next size up — the silent revenue saver), and update the admin (create a Shopify return, update the status in your dashboard sheet).
+
+## The goldmine: return reasons as data
+
+Every month, run an analysis over the collected reason data:
+
+```
+Here are this month's returns (product, reason, quotes).
+1. Which products have an unusually high return rate?
+2. Clusters in the reasons per product? ("runs small" 12× for
+   product X = a size chart problem, not a customer problem)
+3. Top 3 concrete actions to reduce returns
+```
+
+At the €250k store, this is where the best ROI of the entire return pipeline came from: one size chart correction and two adjusted product photos eliminated more returns than all the process optimization combined. **Processing returns saves costs; preventing returns builds margin.**
+
+> **Pro tip:** for every "too small/too large" return, offer the exchange option before the refund option — including a check on whether the other size is in stock ("Size L is ready to go; shall I reserve it while your return is on its way?"). An exchange retains both the revenue and the customer; a refund loses both. At the practice store, 30% of size-related returns converted to an exchange once the bot started actively offering it — that's a difference of thousands of euros per month, from one line of prompt.
+
+## Recap
+
+- Break down the flow: AI understands and extracts, scripts check return windows and orders, and the decision follows the decision tree
+- Automate accepting (70-80% of cases), prepare uncertain cases as a file, and never automatically reject
+- The reason data is the real win: monthly analysis prevents returns at the source, and exchange-before-refund saves revenue
+
+## Assignment
+
+Build the return pipeline for your practice store: extraction, order check, decision tree, and the accepted flow with an exchange suggestion. Test with eight self-written return messages covering all branches (standard, defect claim, outside return window, angry, high value). Check: does every message end up in the right place, and does every human file contain everything needed to decide in one minute?

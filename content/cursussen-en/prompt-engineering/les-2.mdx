@@ -1,0 +1,73 @@
+# The anatomy of a good prompt
+
+Good prompts aren't art — they're construction. In this lesson, you'll get the six-part skeleton behind virtually every professional prompt — and the one you'll now use by default.
+
+## The six components
+
+**1. Role** — who is Claude in this task?
+
+```
+You are an experienced tax advisor for freelancers.
+```
+
+A role activates the right register: expertise, tone, what's taken for granted. "Explain it as you would to a colleague" produces a different answer than "explain it as you would to a client."
+
+**2. Task** — what needs to happen, in one clear sentence?
+
+```
+Assess whether the expenses below are tax-deductible for a freelancer.
+```
+
+**3. Context** — what does Claude need to know to do this well?
+
+```
+The business owner is a photographer, works from home, first year as a freelancer.
+```
+
+**4. Input** — the material, clearly delineated (lesson 4 turns this into XML):
+
+```
+Expenses: [the list]
+```
+
+**5. Format** — what should the answer look like?
+
+```
+Per expense: deductible yes/no/partially, one sentence of explanation, and
+if in doubt, the question an advisor would ask. Close with a summary table.
+```
+
+**6. Boundaries** — what's not allowed, what to do in case of uncertainty?
+
+```
+Do not give definitive tax advice; explicitly flag uncertain cases.
+Do not invent regulations — if unsure, say so.
+```
+
+## Weak versus strong, same question
+
+Weak: *"Are these expenses deductible? [list]"* — you get a vague answer full of "it depends."
+
+Strong: the six components above — you get a table you can actually use, with honest flagging of uncertainty.
+
+Same model, same cost, tenfold the usability. The difference is never magic; it's that the strong prompt has already made all the decisions Claude would otherwise have to guess.
+
+## Order matters
+
+Proven order for long prompts: role and task at the top, then context and input, and **format and boundaries at the bottom, right before the answer begins**. Instructions placed close to the end are followed most strictly — especially formatting rules. For short prompts, it makes little difference; for prompts with lots of input material, this is the difference between getting a clean table or not.
+
+## When to leave components out
+
+Not every question needs all six. Quick rule of thumb: **the more consistency matters, the more complete the skeleton should be.** A casual brainstorm can go bare-bones; anything you'll reuse repeatedly (in an agent, a pipeline, a tool) gets all six — because there, every deviation costs you a hundred times over.
+
+> **Pro tip:** Save this skeleton as a text file with the six headings left empty. Every serious prompt starts as a fill-in exercise using that file. It sounds a bit rigid, but it prevents the two classic gaps: forgetting to specify what the answer should look like (format) and forgetting to specify what should happen in case of doubt (boundaries) — together responsible for nine out of ten disappointing answers.
+
+## Recap
+
+- Six components: role, task, context, input, format, boundaries — the more repeatable the use case, the more complete the skeleton should be
+- Put format and boundary instructions at the bottom: closer to the answer, they're followed most strictly
+- Strong prompts make the decisions Claude would otherwise have to guess — that's where the quality difference lies
+
+## Assignment
+
+Grab three prompts you've used recently (from your chat history) and rebuild them using the six-part skeleton. Compare the old answers to the new ones. Note which component was most often missing in yours — that's your personal pitfall, and that knowledge is worth more than ten generic tips.

@@ -1,0 +1,81 @@
+# Claude koppelen aan je extensie
+
+Dit is de les waar alles samenkomt: je popup gaat écht praten met Claude. Na deze les heb je een werkende AI-tool.
+
+## Het plan
+
+De popup heeft drie taken:
+
+1. De API-sleutel **opslaan** in `chrome.storage` (eenmalig, via het instellingenveld)
+2. Bij een klik op de knop de sleutel **ophalen** en een verzoek naar de Claude API sturen
+3. Het antwoord **tonen** in het resultaatgebied
+
+## Laat Claude popup.js schrijven
+
+Vraag Claude Code:
+
+```
+Schrijf popup.js voor mijn extensie:
+- De knop "Bewaren" slaat de API-sleutel op in chrome.storage.local
+- De knop "Vat samen" haalt de sleutel op en stuurt een testtekst
+  naar de Claude API (model claude-sonnet-5, max 300 tokens)
+- Toon het antwoord in #resultaat
+- Toon "Bezig..." zolang het verzoek loopt
+- Toon een nette foutmelding als de sleutel ontbreekt of ongeldig is
+```
+
+De kern van wat je terugkrijgt:
+
+```javascript
+document.getElementById("samenvat-knop").addEventListener("click", async () => {
+  const { apiKey } = await chrome.storage.local.get("apiKey")
+  const resultaat = document.getElementById("resultaat")
+
+  if (!apiKey) {
+    resultaat.textContent = "Stel eerst je API-sleutel in via Instellingen."
+    return
+  }
+
+  resultaat.textContent = "Bezig..."
+
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "x-api-key": apiKey,
+      "anthropic-version": "2023-06-01",
+      "content-type": "application/json",
+      "anthropic-dangerous-direct-browser-access": "true",
+    },
+    body: JSON.stringify({
+      model: "claude-sonnet-5",
+      max_tokens: 300,
+      messages: [{ role: "user", content: "Vat samen in 3 bullets: [testtekst]" }],
+    }),
+  })
+
+  const data = await res.json()
+  resultaat.textContent = data.content?.[0]?.text ?? "Er ging iets mis."
+})
+```
+
+## Belangrijk om te herkennen
+
+- `chrome.storage.local` — de kluis van je extensie; de sleutel blijft op de computer van de gebruiker
+- De header `anthropic-dangerous-direct-browser-access` — nodig omdat je rechtstreeks vanuit de browser naar de API belt in plaats van via een eigen server
+- De foutafhandeling — het verschil tussen een demo en een product
+
+## Testen
+
+Herlaad de extensie, open de popup, plak je API-sleutel in Instellingen en klik **Vat samen**. Zie je na een paar seconden een samenvatting verschijnen? Dan heb je zojuist je eerste werkende AI-tool gebouwd.
+
+> **Pro tip:** in dit model voert de gebruiker zijn éigen API-sleutel in — die betaalt dus zijn eigen verbruik. Dat is de simpelste constructie om mee te starten en prima voor tools die je aan ondernemers verkoopt. Wil je later betalen-per-maand aanbieden, dan zet je er een eigen servertje tussen — dat leer je in de cursus "Verkoop je AI-tool".
+
+## Samenvatting
+
+- chrome.storage.local bewaart de API-sleutel veilig op de computer van de gebruiker
+- De popup praat rechtstreeks met de Claude API via fetch — geen server nodig
+- Foutafhandeling ("Bezig...", ontbrekende sleutel, ongeldige sleutel) maakt het een product in plaats van een demo
+
+## Opdracht
+
+Koppel de API en test drie scenario's: een geldige sleutel, een ontbrekende sleutel en een expres verkeerd getypte sleutel. Krijg je in alle drie de gevallen een begrijpelijke melding? Dan is les 6 geslaagd.

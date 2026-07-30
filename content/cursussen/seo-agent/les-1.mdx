@@ -1,0 +1,63 @@
+# DataForSEO account aanmaken en API-sleutels instellen
+
+In deze cursus bouw je een agent die het werk van een SEO-specialist automatiseert: zoekwoorden onderzoeken, concurrenten analyseren en rapporten schrijven. De motor daarachter is DataForSEO — in deze les zet je hem aan.
+
+## Waarom DataForSEO?
+
+Voor serieuze SEO-data heb je een leverancier nodig die zoekresultaten, zoekvolumes en backlinks levert. De bekende namen (Ahrefs, Semrush) kosten €100+ per maand en hebben beperkte API-toegang. DataForSEO werkt anders:
+
+- **Pay-per-use:** je betaalt per opvraag, geen abonnement. Een zoekwoord-analyse kost centen
+- **Alles via API:** het platform ís een API — gebouwd om geautomatiseerd te worden
+- **Diepe data:** SERP's, zoekvolumes, concurrentie-metrics, backlinks, on-page audits
+
+Voor jou als agent-bouwer is pay-per-use goud: je kunt klanten bedienen zonder vaste kosten, en de datakosten per rapport (typisch €0,10–€0,50) zet je gewoon in je prijs.
+
+## Account aanmaken
+
+1. Ga naar **dataforseo.com** en klik op **Try for free**
+2. Registreer met je e-mailadres — je krijgt **$1 gratis tegoed** om te testen (genoeg voor honderden calls in deze cursus)
+3. Bevestig je e-mail en log in op het dashboard
+
+## Je API-credentials
+
+DataForSEO gebruikt basic authentication met je login en een API-wachtwoord:
+
+1. Ga in het dashboard naar **API Access**
+2. Je ziet je **API login** (je e-mailadres) en een gegenereerd **API password**
+3. Bewaar beide — dit zijn je credentials voor de hele cursus
+
+## De eerste testcall
+
+Test meteen of alles werkt. Vraag Claude Code:
+
+```
+Schrijf test_dataforseo.py dat met basic auth (login + password uit
+environment variables DFS_LOGIN en DFS_PASSWORD) een POST doet naar
+https://api.dataforseo.com/v3/serp/google/organic/live/regular
+met als taak: keyword "ai cursus", location_code 2528 (Nederland),
+language_code "nl". Print de top 5 resultaten met positie, titel en URL.
+```
+
+Draai hem:
+
+```
+DFS_LOGIN=jouw@email.nl DFS_PASSWORD=abc123 python test_dataforseo.py
+```
+
+Zie je de top 5 van Google Nederland voor "ai cursus" in je terminal? Dan heb je zojuist je eerste ruwe SEO-data opgehaald — hetzelfde wat een SEO-bureau ziet, maar dan programmeerbaar.
+
+## Kosten in de gaten houden
+
+In het dashboard zie je onder **Finance** precies wat elke call kost. Belangrijk verschil: **live** endpoints (direct antwoord, iets duurder) versus **task**-endpoints (indienen en later ophalen, goedkoper). In deze cursus gebruiken we live endpoints — de eenvoud is de fractie extra kosten waard.
+
+> **Pro tip:** zet vanaf dag één een maandlimiet in het DataForSEO dashboard (Finance → limits). Een agent met een bug die in een lus API-calls afvuurt, kan anders in één nacht je tegoed opeten. Limiet van $20, alarm bij $10 — ingesteld in één minuut, en je slaapt rustig.
+
+## Samenvatting
+
+- DataForSEO levert alle SEO-data (SERP's, volumes, backlinks) via API, pay-per-use zonder abonnement
+- Authenticatie is basic auth met API-login en -password, altijd via environment variables
+- Live endpoints geven direct antwoord; zet meteen een uitgavenlimiet als vangnet voor je agent
+
+## Opdracht
+
+Maak je account aan, stel de maandlimiet in en draai de testcall. Verander daarna het keyword naar iets uit jouw branche en bekijk de ruwe JSON die terugkomt — volgende les leer je precies wat al die velden betekenen.

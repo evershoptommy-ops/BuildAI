@@ -1,0 +1,43 @@
+# Schalen: van 50 naar 500 artikelen per week
+
+De laatste les van deze cursus gaat over de sprong van één site naar een contentfabriek voor meerdere klanten — en over de vraag wanneer je die sprong juist níét moet maken.
+
+## Wat er verandert bij 10× volume
+
+Van 50 naar 500 per week is niet "hetzelfde maar meer". Drie dingen breken als je alleen de volumeknop opendraait:
+
+**1. Eén site kan geen 500 artikelen per week hebben.** Op die schaal werk je voor meerdere sites/klanten. Je architectuur kent het antwoord al: config per klant (zoals de SEO-agent), met per klant een eigen wachtrij, toonblok, WordPress-credentials en kwaliteitsdrempel.
+
+```
+klanten/
+├── bakkerij-jansen/
+│   ├── config.json      (site, credentials, toon, categorieën)
+│   ├── wachtrij.json
+│   └── publicaties.json
+├── fietsenwinkel-de-vries/
+│   └── ...
+```
+
+**2. Doorlooptijd wordt een ding.** 500 artikelen serieel = dagen rekenen. De oplossing is parallellisme met mate: verwerk klanten parallel (elk hun eigen proces), maar artikelen per klant serieel. Zo blijven logs leesbaar en rate limits beheersbaar, terwijl de totale doorloop een nacht wordt.
+
+**3. Menselijke review wordt de flessenhals.** Bij 500 stuks met 10% handmatige gevallen zijn dat 50 reviews per week. Antwoorden: verhoog de kwaliteit van briefings per klant (minder uitval), en bundel reviews in één wekelijks review-uur met een strak scherm: artikel, keuringsrapport, twee knoppen (publiceer/weg). Bouw dat schermpje — een middag werk die elke week een dagdeel bespaart.
+
+## De kostenstructuur op schaal
+
+Reken per 500 artikelen: API-kosten (schrijven + keuren + revisies) blijven verrassend bescheiden — tientallen euro's. Je echte kosten zijn de uitzonderingen: afgekeurde artikelen, klantfeedback, credential-gedoe bij site-migraties. Prijs je dienst dus niet op API-kosten maar op wat het vervangt: bij €25–€50 per geleverd artikel (marktconform voor SEO-content mét beeld en plaatsing) is 500 per week een omzet waar een klein bureau van draait — met twee mensen en een server.
+
+## Wanneer je NIET moet schalen
+
+Eerlijk advies uit de praktijk: het volume-spel is niet altijd het juiste spel. Vijf klanten met elk tien uitstekende artikelen per maand, tegen premium-tarief en met échte resultaten (rankings die je kunt laten zien via je SEO-agent), is een gezonder bedrijf dan vijftig klanten met bulk-middelmaat. Kwaliteit op schaal is jouw voorsprong — bulk kan iedereen met een API-sleutel. Kies het spel dat past bij wie je wilt zijn.
+
+> **Pro tip:** koppel je content-agent aan je SEO-agent tot één kringloop: de SEO-agent vindt de gaps en meet de rankings, de content-agent vult ze, en het maandrapport laat de klant zíén dat de gepubliceerde artikelen klimmen. Die gesloten cirkel — meten, maken, bewijzen — is een aanbod dat losse contentbureaus en losse SEO-bureaus geen van beiden kunnen doen. Dáár zit je positionering.
+
+## Samenvatting
+
+- Schalen = multi-klant-architectuur (config per klant), klanten parallel maar artikelen serieel, en een strak review-scherm tegen de flessenhals
+- Prijs op vervangingswaarde (€25–€50 per geleverd artikel), niet op API-kosten — de marge zit in het systeem
+- Overweeg bewust het premium-spel in plaats van het volume-spel; de kringloop met je SEO-agent is de unieke positionering
+
+## Opdracht (eindproject)
+
+De eindopdracht van deze cursus: bouw de agent die **elke dag één SEO-artikel genereert en publiceert** op een WordPress-site — volledig automatisch: wachtrij, schrijven, beeld, keuring, geplande publicatie, cron-job, heartbeat. Laat hem twee weken draaien en presenteer daarna de cijfers (artikelen, kosten, kwaliteitsscores, eerste rankings) alsof je ze aan een klant laat zien. Dat overzicht is je verkoopdocument voor deze hele dienst.

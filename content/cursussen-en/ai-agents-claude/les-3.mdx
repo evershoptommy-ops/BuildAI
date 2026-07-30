@@ -1,0 +1,75 @@
+# Writing plain-language directives for Claude
+
+The directive is the contract between you and your agent. In this lesson, you'll learn to write directives that leave no room for misunderstanding — because every vagueness in layer 1 becomes a bug in layer 2.
+
+## The anatomy of a good directive
+
+Every directive has five fixed parts:
+
+```
+# directive-[name].md
+
+## Purpose
+One sentence. What is true when this agent does its job well?
+
+## When
+Trigger: the time, event, or condition that runs the agent.
+
+## Steps
+Numbered outline. Refer to scripts by name.
+
+## Rules
+Hard boundaries. What must never happen, what must always happen.
+
+## When in doubt
+What the agent does when something doesn't fit this document.
+```
+
+## Example: too vague versus sharp
+
+**Too vague** (this goes wrong):
+
+```
+Keep an eye on my newsletter inbox and respond where needed.
+```
+
+What does "keep an eye on" mean? What counts as "where needed"? The agent will fill this in on its own — and differently every day.
+
+**Sharp** (this works for months):
+
+```
+## Purpose
+Every support request gets a reply or an escalation within 4 hours.
+
+## Steps
+1. Fetch unread emails (read_inbox.py)
+2. Classify: support request / invoice / spam / other
+3. Support request with a standard answer in knowledgebase.md → reply (send_mail.py)
+4. Anything not in the knowledge base → forward to tommy@ with label ESCALATION
+
+## Rules
+- Never send more than 20 emails per run
+- Never mention prices or discounts on your own initiative
+- Never delete an email
+
+## When in doubt
+Don't act. Log the email in doubt.log and move on to the next one.
+```
+
+## The three golden rules
+
+1. **Write for a temp worker.** Imagine a smart temp worker receives this document on day one, with no further explanation. Every question they'd ask is a gap in your directive.
+2. **Boundaries matter more than steps.** The steps determine what usually happens; the rules determine what *never* happens. Mistakes in steps are annoying, mistakes in boundaries are dangerous.
+3. **"When in doubt" is mandatory.** The situations you didn't foresee are guaranteed to occur. An agent without a doubt-instruction will start improvising — and you don't want that in your mailbox.
+
+> **Pro tip:** test your directive before you write a single script. Paste it into Claude with the question: *"This is your instruction. Here are five situations — what do you do in each one, and why?"* Make up two edge cases as well. Every answer that surprises you is a rule you need to add. Five minutes of testing saves days of debugging.
+
+## Recap
+
+- Fixed structure: Purpose, When, Steps, Rules, When in doubt — every part mandatory
+- Write for a temp worker on day one; every open question becomes unpredictable behavior
+- Hard boundaries ("never more than", "never on your own initiative") protect you against the situations you didn't foresee
+
+## Assignment
+
+Write the complete directive for your agent following the five-part format. Then test it in Claude with five scenarios, at least two of which are edge cases. Rewrite until no answer surprises you anymore.

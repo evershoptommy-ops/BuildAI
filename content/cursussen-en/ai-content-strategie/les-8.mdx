@@ -1,0 +1,61 @@
+# Building a content ideas agent that delivers every week
+
+So far, you've opened Claude whenever you thought of it. In this lesson, you flip that around: you'll build an agent that automatically drops ten fresh content ideas into your inbox every Monday — aligned with your strategy, without you having to ask.
+
+## What the agent will do
+
+Every week, automatically:
+
+1. Read your strategy documents (personas, tone of voice, content pillars)
+2. Keep track of which topics have already been covered in recent weeks
+3. Generate ten new ideas, distributed according to your pillar ratio
+4. Email you the result as a ready-to-use list
+
+This is a classic agent setup from the AI Agents course (Track 1): a script collects and sends (deterministic), Claude comes up with ideas and evaluates them (creative). Haven't taken that course? No problem — you'll build everything below step by step with Claude Code.
+
+## The project structure
+
+Ask Claude Code:
+
+```
+Create a project ideas-agent with:
+- a strategy/ folder with my three documents (personas.md, tone-of-voice.md,
+  content-pillars.md)
+- history.json: a list of previously generated topics
+- agent.py that:
+  1. reads the strategy documents and history
+  2. calls the Claude API (model: claude-sonnet-5) with the instruction:
+     10 content ideas following the pillar ratio, NO overlap with
+     the history, per idea: pillar, hook, core message, platform
+  3. adds the new topics to history.json
+  4. emails the result via Resend (API key from environment variable)
+- API keys via environment variables, never in the code
+```
+
+Test it standalone first: `python agent.py` should produce an email with ten ideas. If that works, the agent is ready — now for the schedule.
+
+## Running it weekly
+
+The simplest options, from basic to robust:
+
+- **Windows Task Scheduler / macOS launchd:** runs on your own computer, every Monday at 8:00 AM. Free, but your computer needs to be on
+- **GitHub Actions:** a free cron job in the cloud — put the project in a (private) repo with a workflow on schedule `0 7 * * 1`
+- **VPS or Raspberry Pi:** if you already have one running from earlier courses, a cron job is a single line
+
+For most people, GitHub Actions is the sweet spot: no server needed, it always runs, and your API keys stay safe in the repository secrets.
+
+## The history is the secret
+
+Without history, the agent generates the same ten obvious ideas every week. With history, it keeps pushing itself deeper into your pillars. After three months, you'll have a list of 120+ covered topics — and the new ideas actually become more original instead of running dry, because the easy, low-hanging fruit is gone.
+
+> **Pro tip:** have the agent include an "expectation" per idea (reach / engagement / leads, with one sentence why) and store that in the history. In a few weeks, when you analyze performance in lesson 9, you can compare Claude's expectations to the actual numbers. That not only trains your own sense of what works — you can also feed those learnings back into the agent prompt, so the ideas get better every month.
+
+## Recap
+
+- The ideas agent reads your strategy documents, avoids repetition using a history file, and emails ten ideas every week
+- The script (collecting, emailing) and Claude (ideation) each have their own role — the classic agent architecture
+- GitHub Actions is the simplest free way to actually run it every week; the history makes ideas better as the list grows
+
+## Assignment
+
+Build the ideas agent, test it locally, and put it on a weekly schedule (Task Scheduler or GitHub Actions). Prove that it works: run it twice and confirm that the second run doesn't repeat any topics from the first.

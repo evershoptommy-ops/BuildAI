@@ -1,0 +1,58 @@
+# ElevenLabs account en API instellen
+
+ElevenLabs is de standaard voor natuurlijke AI-stemmen — en met hun Conversational AI-platform ook de motor van jouw telefonist. Vandaag richt je het account in, leer je het prijsmodel kennen en maak je je eerste sprekende agent.
+
+## Account en abonnement
+
+1. Ga naar **elevenlabs.io** en registreer
+2. Het gratis plan is genoeg voor de eerste experimenten (10.000 credits/maand)
+3. Voor de cursus-agent wil je snel naar **Starter ($5/maand)** of **Creator ($22/maand)** — meer credits, en commercieel gebruik toegestaan
+
+Het prijsmodel draait om **credits**: tekst-naar-spraak kost credits per teken; conversational agents rekenen per gespreksminuut. Voor je businesscase straks: reken grofweg **€0,08–€0,12 per gespreksminuut** aan platformkosten. Een gemiste-oproep-agent die 200 minuten per maand praat kost dus ~€20 aan techniek — en vervangt uren baliewerk. Die verhouding is je verdienmodel.
+
+## De API-sleutel
+
+Profiel-icoon → **API Keys** → maak een sleutel aan. Test hem meteen — het vertrouwde ritueel:
+
+```
+Schrijf test_elevenlabs.py:
+- API-sleutel uit environment variable ELEVENLABS_API_KEY
+- haal de lijst beschikbare stemmen op (GET /v1/voices)
+- print per stem: naam, taal-labels, voice_id
+- zet daarna een testzin om naar audio (POST /v1/text-to-speech/{voice_id})
+  en sla op als test.mp3
+```
+
+Speel test.mp3 af. Die eerste keer dat je eigen tekst je toespreekt met een menselijke stem is het voice-equivalent van "Hallo Tommy, je MCP-server werkt".
+
+## Je eerste conversational agent (het speeltuin-moment)
+
+Nu het platform-deel. In het ElevenLabs-dashboard:
+
+1. Ga naar **Conversational AI → Agents → Create agent**
+2. Geef hem een naam ("Testbalie") en kies een Nederlandse stem
+3. Vul een minimale system prompt: *"Je bent de telefonist van kapsalon Knip. Je kunt vragen over openingstijden beantwoorden (di-za 9-17u) en zegt bij al het andere dat een collega terugbelt."*
+4. Kies het taalmodel (Claude is beschikbaar als optie) en zet de taal op Nederlands
+5. Klik **Test agent** en... praat. Gewoon, via je microfoon.
+
+Binnen tien minuten heb je een gesprek met je eigen creatie. Let bij het testen op de dingen die straks je vak worden: onderbreekt hij netjes als jij begint te praten? Hoe reageert hij op een vraag buiten zijn instructie? Hoe klinkt de stilte vóór zijn antwoord?
+
+## De instellingen die het gesprek maken
+
+Drie knoppen in de agent-config die je nu alvast leert kennen:
+
+- **First message:** wat de agent zegt bij opnemen — "Kapsalon Knip, waarmee kan ik u helpen?" (kort! bellers willen praten, niet luisteren)
+- **Interruption sensitivity:** of de beller de agent mag onderbreken — voor telefonie: ja, mensen praten er doorheen
+- **Turn timeout:** hoe lang stilte duurt voor de agent doorvraagt — te kort voelt opdringerig, te lang doods
+
+> **Pro tip:** test je agent vanaf dag één hardop en het liefst via een telefoonspeaker, niet met een koptelefoon aan je bureau. Spraak die in hoofdtelefoon-kwaliteit prima klinkt, kan door een telefoonlijn (smalle frequentieband!) blikkerig of onverstaanbaar worden — en bellers oordelen in de eerste drie seconden. De telefoon is je echte podium; oefen erop.
+
+## Samenvatting
+
+- ElevenLabs rekent in credits; kalkuleer ~€0,10 per gespreksminuut aan platformkosten voor je businesscase
+- Het Conversational AI-dashboard geeft je in tien minuten een pratende agent: stem + system prompt + taal, en testen via de microfoon
+- First message kort houden, onderbrekingen aan, en altijd testen zoals de beller het hoort: door een telefoonspeaker
+
+## Opdracht
+
+Zet het account op, draai het test-script en bouw de Testbalie-agent voor jouw gekozen branche (les 1). Voer er vijf gesprekken mee — waaronder je onverwachte-beller-script — en noteer de drie momenten waarop het gesprek haperde of onnatuurlijk voelde. Die drie punten pak je aan in les 3 (stem) en les 5 (flow).

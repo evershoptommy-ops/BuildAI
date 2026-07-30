@@ -1,0 +1,53 @@
+# Setting Up Webhook Triggers
+
+So far, your workflows have been triggered by the clock or by a mailbox. Webhooks make your workflows callable from the *outside*: by forms, webshops, payment providers — and by each other. This is the lesson after which everything can talk to everything.
+
+## What a webhook is
+
+A webhook is simply a URL that starts your workflow when an HTTP request comes in. The **Webhook node**, used as a trigger, gives you exactly that kind of URL:
+
+```
+https://your-n8n.up.railway.app/webhook/new-signup
+```
+
+Any system that supports "send a message to a URL when event X happens" — and there are thousands: Typeform, Shopify, Stripe, Calendly, WordPress — can now start your workflows, with the event data as the payload.
+
+## Build: from form submission to followed-up lead
+
+The classic example, and immediately useful:
+
+**1. Webhook node** as trigger, method POST, path `new-signup`.
+
+**2. Test URL vs. production URL — the first stumbling block.** In the editor, only the **Test URL** listens, and only for a single call at a time (click "Listen for test event"). The **Production URL** only works once the workflow is set to Active. Nine out of ten "my webhook isn't doing anything" questions come down to this distinction.
+
+**3. Connect a source.** Create a free Tally or Typeform form ("Request a quote") and add the webhook URL under integrations. Submit a test entry and watch the data arrive in n8n: name, email, message — as an item, ready to use.
+
+**4. The follow-up.** Now the familiar pattern applies: Claude evaluates the request (genuine/spam, which service, urgency) → Sheets log → Slack notification for genuine requests → and a personalized acknowledgment reply as a draft.
+
+From form submission to evaluated, logged, followed-up lead: three seconds.
+
+## Responding from the workflow
+
+A webhook can also send something *back* (Respond to Webhook node). This turns n8n into a mini API: a request comes in, Claude processes it, the response goes back to the caller. This lets you, for example, connect an "ask a question" field on your own website directly to an n8n workflow — your first custom AI endpoint without writing a single line of backend code.
+
+## Security: the door is now open
+
+A production webhook URL is a public door into your server. At minimum:
+
+- **An unguessable path:** use the long, automatically generated path, or add your own random string to it (`new-signup-8f3k2p`)
+- **Header authentication:** the Webhook node supports Header Auth — agree on a secret header with the calling party and reject everything else
+- **Validate the payload:** the first node after the trigger checks whether the expected fields exist; unexpected shape → stop and log
+
+Without this, a bot that stumbles onto your URL will fill your Sheets with junk — or worse, will have it fire Claude calls at your expense.
+
+> **Pro tip:** webhooks are also the clean way to chain workflows together: workflow A ends with an HTTP Request to the webhook of workflow B. Why not put everything in one giant workflow? For the same reason as sub-agents and separate scripts: small workflows with a single responsibility are testable, reusable, and survive changes. "The intake workflow" calling "the follow-up workflow" is architecture; a canvas with forty nodes is a tapestry.
+
+## Recap
+
+- A webhook URL makes your workflow startable by any external system, with the event data as the payload
+- Test URL (editor, single call) versus Production URL (only when the workflow is active) — the classic beginner's stumbling block
+- Secure it with unguessable paths, header auth, and payload validation; and use webhooks to chain workflows together in a modular way
+
+## Assignment
+
+Build the form-to-lead workflow using a free Tally form, including header authentication. Then test the chaining pattern: have this workflow call a separate "thank-you email" workflow through a second webhook. Two small workflows working together — that's the architecture you bring to clients.

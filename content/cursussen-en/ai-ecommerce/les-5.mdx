@@ -1,0 +1,65 @@
+# Automatically adding alt text to images
+
+The smallest lesson in this course with the best effort-to-value ratio: alt text for all your product images. Three wins in a single batch — accessibility, SEO, and Google Shopping — and thanks to vision models, it's fully automatable.
+
+## Why alt text really matters
+
+- **Accessibility:** visitors using a screen reader "see" your products through the alt text. For a store, that's not a checkbox — it's revenue: a blind visitor with a credit card is a customer. (And the European Accessibility Act now makes accessibility a legal requirement for many online stores)
+- **SEO:** Google Images is a serious traffic channel for products, and alt text is the most important ranking input there
+- **The reality:** in nearly every shop, alt text is either empty or filled with file names ("IMG_4402_final2.jpg"). Your batch will make it better than 95% of the competition in a single night
+
+## Vision: Claude looks at your photos
+
+The new tool for this lesson: Claude's vision capabilities. You send the image along in the API call, and the model describes what it actually *sees* — not a guess based on the product title, but a real description of that specific photo:
+
+```
+Look at this product image. Product: [title, type, color from
+the product data].
+
+Write an alt text (max 125 characters) that describes what's
+actually visible: the product, the color/material, and the
+context (lifestyle shot/detail/packaging).
+
+Rules:
+- Start with the product, not "Image of"
+- Work in the product type naturally (SEO), but describe
+  honestly first — no keyword stuffing
+- Detail shot? Name the detail. Lifestyle shot? Name the setting.
+```
+
+The distinction per photo type is why vision wins here: the third photo of a throw blanket is a close-up of the fabric — "IMG_3" as alt text is nothing, "Close-up of the chunky knit wool texture of the terracotta throw" is both accessibility and SEO.
+
+## The batch pipeline
+
+```
+Build alt_text.py:
+- fetch all images per product (Shopify: product images
+  with their current alt field)
+- filter: only images without alt text or with a filename-based
+  alt (we respect existing hand-written alt text!)
+- per image: download → resize to max 1024px (vision costs
+  scale with size, and small is enough for description) →
+  vision call → alt text
+- hard checks in code: length ≤125, doesn't start with "image/photo"
+- write back via the API, log per image
+- cost tracker (vision calls are more expensive than text — know
+  what a run costs)
+```
+
+Budget a few cents per image; a store with 3,000 images will cost tens of euros — a one-time cost for three structural improvements. And for the new-products flow: hook this script onto your product import, and it'll never fall behind again.
+
+## The spot check (small but mandatory)
+
+Vision is good but not infallible: it might read a color slightly wrong, or describe the wrong object in a busy lifestyle photo. Review 30 random results next to their photos. Accuracy rate above 95%: roll it out. Below that: figure out what's going wrong — usually more product context in the prompt helps (the color name from the variant data, for instance: the model hesitates between "terracotta" and "rust brown," but your data knows).
+
+> **Pro tip:** the same vision batch can catch more than just alt text. Ask for a second JSON field in the same call: quality flags — "blurry," "wrong white balance," "product barely visible," "watermark present." For zero extra calls, you get a photo quality audit of your entire catalog thrown in for free. At the €250,000 store, this surfaced dozens of photos that had been quietly leaking conversions — for years.
+
+## Recap
+
+- Alt text is three wins in one batch: accessibility (increasingly a legal requirement), Google Images traffic, and Shopping quality
+- Vision describes what's actually in the photo, per photo type; hard length checks and respect for hand-written alt text are built into the code
+- Spot-check 30 before rolling out, and ask for free quality flags — the photo audit nobody ever does
+
+## Assignment
+
+Run the pipeline on your practice store (with the quality flags!), do the spot check, and roll it out. Then review the flag list: which three photos would you replace first? Finally, connect the script to your new-products flow — this is one of those things you build once and never touch again.

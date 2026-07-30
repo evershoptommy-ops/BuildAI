@@ -1,0 +1,63 @@
+# Installing VS Code + Claude Code
+
+In this lesson, you'll set up your workspace. In 12 minutes, you'll have the exact same environment used to build professional AI tools — and it's free.
+
+## Step 1: Install VS Code
+
+Visual Studio Code is the text editor where you'll build all your projects.
+
+1. Go to **code.visualstudio.com**
+2. Click the big download button (the site automatically detects whether you're using Windows or Mac)
+3. Open the downloaded file and click through the installation — the default settings are fine
+4. Launch VS Code
+
+You'll now see a dark screen with a welcome tab. That's all you need.
+
+## Step 2: Install Claude Code
+
+Claude Code is the AI assistant that will soon write code for you, directly in your project folder.
+
+In VS Code, open the built-in terminal via **Terminal → New Terminal** and type:
+
+```
+npm install -g @anthropic-ai/claude-code
+```
+
+Getting an error that `npm` doesn't exist? Then you're missing Node.js:
+
+1. Go to **nodejs.org** and download the LTS version
+2. Install with the default settings
+3. Fully quit VS Code and reopen it
+4. Try the command again
+
+## Step 3: Log in to Claude
+
+In the same terminal, type:
+
+```
+claude
+```
+
+A browser window will open where you log in with your Claude account. Don't have one yet? Create one at **claude.ai**. After logging in, you'll see the Claude Code welcome screen in the terminal.
+
+## Step 4: Test that everything works
+
+Open your project folder in VS Code via **File → Open Folder** and select `my-first-extension`. Start `claude` in the terminal and type:
+
+```
+Create a file called hello.txt with the text "It works!"
+```
+
+Do you see the file appear in the explorer on the left? Then your workspace is complete.
+
+> **Pro tip:** pin VS Code to your taskbar. Everything in this course — and every course after it — happens from this one program. The faster opening it becomes a habit, the lower the barrier to building.
+
+## Recap
+
+- VS Code is your workspace, Claude Code is your AI assistant that writes code in your project folder
+- Node.js is the only prerequisite; after that, it's a single npm command
+- The "create a file" test confirms the entire chain is working
+
+## Assignment
+
+Have Claude Code create a second file: `plan.md` containing three lines about what your extension should be able to do. If that works, you're ready for your first real API call in lesson 3.

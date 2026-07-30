@@ -1,0 +1,62 @@
+# Sending automatically via SMTP or Instantly
+
+Your emails are ready — now for the sending, and in cold email, that's a discipline all its own. Sending it wrong means the spam folder, and the spam folder means all your prep work was for nothing. This lesson sets up the infrastructure that gets your emails into the inbox.
+
+## Why you can't just hit "send"
+
+Mail providers rate every sender on reputation: domain, sending volume, bounce rate, spam complaints, and engagement. A fresh domain that sends fifty cold emails on day one screams "spammer" — and Google/Microsoft are listening. The professional setup:
+
+**1. Separate domain (lesson 4):** outreach runs on yourcompany-online.com, never on your main domain.
+
+**2. Technical authentication — SPF, DKIM, DMARC:** three DNS records that prove you're authorized to send on behalf of your domain. Without these three, you simply won't reach the inbox in 2026. Every mail provider has a setup guide; it's an hour of work, one time only.
+
+**3. Warm-up:** a new domain builds reputation by first having weeks of normal email traffic. Doing this manually is impractical; warming services (built into Instantly) simulate it — your address exchanges mail with a network of other addresses that open, reply, and rescue you from spam. Count on 2-3 weeks before your first real campaign.
+
+**4. Volume discipline:** start with 10-20 emails per day per address, grow slowly to a maximum of 30-50. More volume means more addresses/domains, not more per address. Our 50-per-day philosophy fits perfectly here.
+
+## The route choice: SMTP or Instantly
+
+**SMTP yourself** — your machine sends directly (Python smtplib via your mail provider). Maximum control, minimum cost. But: warming up, bounce handling, reply detection, and spacing all need to be built by you.
+
+**Instantly.ai (or similar: Smartlead, Lemlist)** — a sending platform built for cold outreach: warming built in, automatic spacing throughout the day, bounce and reply detection, multi-inbox management, and an API to feed campaigns. ~$37/month for the basics.
+
+My advice is unambiguous: **Instantly for sending, your machine for everything before that.** Your value lies in finding-enriching-scoring-writing; sending infrastructure is a solved problem you buy. The same trade-off as ElevenLabs for voice: build where you differentiate, buy the rest.
+
+## The connection
+
+```
+Write send.py:
+- input: the emails approved for SENDING from lesson 6
+- check every recipient against the suppression list (lesson 4!)
+- push via the Instantly API to the right campaign
+  (lead + subject + text as custom fields)
+- Instantly handles: spacing throughout the day, sending limits,
+  stop-on-reply
+- log per lead: sent date + campaign ID in your leads admin
+```
+
+Configure in Instantly itself: the daily cap, sending window (weekdays 9-5), and the opt-out footer that's attached to every email (GDPR, lesson 4).
+
+## Follow-up: the forgotten half of your response rate
+
+Half of all replies don't come from email one, but from the follow-up. One decent follow-up after 4-6 business days — short, a new angle, no "just wanted to check if you saw my email":
+
+```
+Same skeleton, new angle: use the second data point
+of the prospect ("Besides the accessibility, I also noticed that...").
+Maximum 50 words. One follow-up, then stop.
+```
+
+Instantly sends it automatically unless a reply came in. And after that one follow-up: done. Seven-step sequences are for volume players; you win on quality.
+
+> **Pro tip:** reserve the first five minutes of your workday for replies — handled manually. The temptation to automate the replying too is strong (you have the building blocks), but a reply is a warm lead asking for a human: this is where your machine earns back its cost in human attention. Automate the funnel, never the conversation. That's also exactly the promise you make to clients in lesson 9.
+
+## Recap
+
+- Inbox reach is infrastructure: separate domain, SPF/DKIM/DMARC, 2-3 weeks of warm-up, and a hard volume cap per address
+- Buy the sending layer (Instantly): warming, spacing, bounce and reply detection are solved problems — your machine delivers the content
+- One personalized follow-up after 4-6 days, suppression-list check before anything else, and a human always answers replies
+
+## Assignment
+
+Set up the outreach domain with SPF/DKIM/DMARC, start the warm-up, and build the Instantly connection. After the warming period, send your first micro-campaign: the ten emails from lesson 6. Measure after a week: delivered, opened, replied. Whatever response rate you get — you now have a complete, solid outreach machine. Lesson 8 makes the numbers visible.

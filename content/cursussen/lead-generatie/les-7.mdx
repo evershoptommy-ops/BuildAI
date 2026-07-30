@@ -1,0 +1,62 @@
+# Automatisch versturen via SMTP of Instantly
+
+Je mails zijn klaar — nu de verzending, en die is bij cold e-mail een vak apart. Verkeerd versturen betekent de spammap, en de spammap betekent dat al je voorwerk voor niets was. Deze les zet de infrastructuur neer die je mails in de inbox brengt.
+
+## Waarom je niet gewoon "verzenden" drukt
+
+Mailproviders beoordelen elke afzender op reputatie: domein, verzendvolume, bounce-rate, spamklachten en engagement. Een vers domein dat op dag één vijftig cold mails verstuurt, schreeuwt "spammer" — en Google/Microsoft luisteren. De professionele opzet:
+
+**1. Apart domein (les 4):** outreach draait op jouwbedrijf-online.nl, nooit op je hoofddomein.
+
+**2. Technische authenticatie — SPF, DKIM, DMARC:** drie DNS-records die bewijzen dat jij mag versturen namens je domein. Zonder deze drie kom je in 2026 simpelweg de inbox niet meer in. Elke mailprovider heeft een setup-gids; het is een uur werk, eenmalig.
+
+**3. Warming-up:** een nieuw domein bouwt reputatie op door eerst wékén normaal mailverkeer te hebben. Handmatig is dat ondoenlijk; warming-diensten (ingebouwd in Instantly) simuleren het — jouw adres mailt met een netwerk van andere adressen die openen, beantwoorden en uit spam redden. Reken op 2-3 weken vóór je eerste echte campagne.
+
+**4. Volume-discipline:** start met 10-20 mails per dag per adres, groei langzaam naar maximaal 30-50. Meer volume = meerdere adressen/domeinen, niet meer per adres. Onze 50-per-dag-filosofie past hier precies.
+
+## De route-keuze: SMTP of Instantly
+
+**Zelf via SMTP** — je machine verstuurt rechtstreeks (Python smtplib via je mailprovider). Maximale controle, minimale kosten. Maar: warming-up, bounce-verwerking, reply-detectie en spreiding moet je allemaal zelf bouwen.
+
+**Instantly.ai (of vergelijkbaar: Smartlead, Lemlist)** — een verzendplatform gebouwd voor cold outreach: warming-up ingebouwd, automatische spreiding over de dag, bounce- en reply-detectie, multi-inbox-beheer, en een API om campagnes te vullen. ~$37/maand voor de basis.
+
+Mijn advies is ondubbelzinnig: **Instantly voor de verzending, jouw machine voor alles ervoor.** Jouw waarde zit in vinden-verrijken-scoren-schrijven; verzendinfrastructuur is een opgelost probleem dat je koopt. Dezelfde afweging als ElevenLabs bij voice: bouw waar je onderscheid zit, koop de rest.
+
+## De koppeling
+
+```
+Schrijf verstuur.py:
+- input: de VERSTUREN-gekeurde mails uit les 6
+- check elke ontvanger tegen de suppressielijst (les 4!)
+- push via de Instantly-API naar de juiste campagne
+  (lead + onderwerp + tekst als custom-velden)
+- Instantly regelt: spreiding over de dag, verzendlimieten,
+  stop-bij-reply
+- log per lead: verstuurd-datum + campagne-id in je leads-administratie
+```
+
+Configureer in Instantly zelf: het dagplafond, verzendvenster (werkdagen 9-17), en de opt-out-footer die aan élke mail hangt (AVG, les 4).
+
+## Opvolging: de vergeten helft van de respons
+
+De helft van de reacties komt niet op mail één maar op de opvolger. Eén nette follow-up na 4-6 werkdagen — kort, nieuw element, geen "wilde even checken of u mijn mail gezien heeft":
+
+```
+Zelfde skelet, nieuwe invalshoek: gebruik het twééde datapunt
+van de prospect ("Naast de bereikbaarheid viel me op dat...").
+Maximaal 50 woorden. Eén follow-up, daarna stoppen.
+```
+
+Instantly verstuurt hem automatisch tenzij er een reply kwam. En na die ene follow-up: klaar. Zeven-staps-sequences zijn voor volume-spelers; jij wint op kwaliteit.
+
+> **Pro tip:** reserveer de eerste vijf minuten van je werkdag voor replies — handmatig. De verleiding om ook het beantwoorden te automatiseren is groot (je hébt de bouwstenen), maar een reply is een warme lead die om een mens vraagt: hier verdient je machine zijn geld terug in menselijke aandacht. Automatiseer de trechter, nooit het gesprek. Dat is bovendien exact de belofte die je in les 9 aan klanten doet.
+
+## Samenvatting
+
+- Inbox-bereik is infrastructuur: apart domein, SPF/DKIM/DMARC, 2-3 weken warming-up en hard volume-plafond per adres
+- Koop de verzendlaag (Instantly): warming, spreiding, bounce- en reply-detectie zijn opgeloste problemen — jouw machine levert de inhoud
+- Eén gepersonaliseerde follow-up na 4-6 dagen, suppressielijst-check vóór alles, en replies beantwoordt altijd een mens
+
+## Opdracht
+
+Zet het outreach-domein op met SPF/DKIM/DMARC, start de warming-up en bouw de Instantly-koppeling. Verstuur na de warming-periode je eerste micro-campagne: de tien mails uit les 6. Meet na een week: afgeleverd, geopend, beantwoord. Welke respons je ook haalt — je hebt nu een complete, nette outreach-machine. Les 8 maakt de cijfers zichtbaar.

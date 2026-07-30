@@ -1,0 +1,82 @@
+# Supabase opzetten als vectordatabase
+
+Je embeddings hebben een huis nodig dat razendsnel "welke coördinaten liggen het dichtst bij deze vraag?" kan beantwoorden. Vandaag zet je dat huis neer met Supabase en pgvector.
+
+## Waarom Supabase (en niet Pinecone)?
+
+De twee gangbare keuzes voor starters:
+
+- **Pinecone** — gespecialiseerde vectordatabase. Uitstekend, maar wéér een aparte dienst, apart abonnement, aparte API om te leren.
+- **Supabase met pgvector** — gewoon PostgreSQL met een vector-extensie. Gratis tier die ruim volstaat, en je krijgt er een echte database bij: je chunks, metadata, gebruikers en logs wonen op dezelfde plek. Bovendien ken je Supabase mogelijk al van andere projecten.
+
+Voor vrijwel alle mkb-projecten (tot honderdduizenden chunks) is pgvector meer dan snel genoeg. Kies gespecialiseerd pas als metingen zeggen dat het moet.
+
+## De opzet in vier stappen
+
+**1. Project aanmaken.** supabase.com → New project. Noteer de URL en de service role key (Settings → API).
+
+**2. De extensie aanzetten.** In de SQL Editor:
+
+```sql
+create extension if not exists vector;
+```
+
+**3. De tabel.** Dit is het hart van je systeem:
+
+```sql
+create table documenten (
+  id bigserial primary key,
+  inhoud text not null,
+  embedding vector(1536),
+  bron text,
+  metadata jsonb default '{}'::jsonb,
+  aangemaakt timestamptz default now()
+);
+```
+
+`vector(1536)` matcht de dimensie van text-embedding-3-small. De kolommen `bron` en `metadata` lijken bijzaak — ze worden in les 6 en 9 belangrijk (bronvermelding, filteren per categorie).
+
+**4. De zoekfunctie.** Een SQL-functie die de similarity-zoektocht doet:
+
+```sql
+create function zoek_documenten(
+  vraag_embedding vector(1536),
+  aantal int default 5,
+  drempel float default 0.5
+)
+returns table (id bigint, inhoud text, bron text, score float)
+language sql stable as $$
+  select id, inhoud, bron,
+         1 - (embedding <=> vraag_embedding) as score
+  from documenten
+  where 1 - (embedding <=> vraag_embedding) > drempel
+  order by embedding <=> vraag_embedding
+  limit aantal;
+$$;
+```
+
+De operator `<=>` is pgvector's cosine-afstand; `1 - afstand` maakt er de vertrouwde similarity van. De drempel filtert ruis weg: liever géén resultaat dan een irrelevant resultaat (waarom dat belangrijk is, zie je in les 7).
+
+## Testen vanaf je machine
+
+```
+Schrijf vectordb.py:
+- supabase-py client met URL en service key uit environment variables
+- voeg_toe(inhoud, embedding, bron): insert in documenten
+- zoek(vraag_embedding, aantal=5): roep zoek_documenten aan (rpc)
+- test: voeg de zes zinnen uit les 2 toe en zoek met een nieuwe zin
+```
+
+Zie je de retour-zinnen bovenaan komen bij een retour-vraag, mét scores? Dan heb je een werkende vectordatabase — het fundament staat.
+
+> **Pro tip:** voeg vanaf dag één een unieke index toe op een hash van de inhoud (of gebruik de bron + chunk-nummer als unieke sleutel). Het meest voorkomende RAG-datavervuiling-scenario: de innemings-pipeline draait twee keer en elk document staat er dubbel in — waarna elke zoekopdracht dubbele chunks teruggeeft en je context verspild wordt aan herhaling. Een unieke sleutel maakt her-innemen idempotent: nogmaals draaien kan nooit kwaad.
+
+## Samenvatting
+
+- Supabase + pgvector = vectordatabase én gewone database in één, gratis te starten
+- De kern is één tabel met een vector-kolom en één SQL-zoekfunctie met similarity-drempel
+- Maak inname idempotent met een unieke sleutel — dubbele chunks zijn het klassieke RAG-lek
+
+## Opdracht
+
+Zet het Supabase-project op, maak tabel en zoekfunctie aan, en bouw vectordb.py. Test met de zinnen uit les 2 én verifieer de idempotentie: voeg dezelfde zin twee keer toe en controleer dat hij er maar één keer staat. Volgende les gaat er echt materiaal in.

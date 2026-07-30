@@ -1,0 +1,49 @@
+# Bulkpublicatie: 50 artikelen in één run
+
+Tien artikelen per week is een pipeline; vijftig in één run is industrie. In deze les maak je jouw systeem klaar voor volume — en leer je de discipline die daarbij hoort, want op deze schaal zijn fouten óók bulk.
+
+## Eerst: mag dit wel van Google?
+
+De eerlijke vraag bij bulkcontent. Googles beleid is sinds 2024 duidelijk: het gaat niet om hóé content gemaakt is, maar om of hij **nuttig** is. Vijftig doorwrochte antwoorden op vijftig echte zoekvragen: prima. Vijftig gespinde variaties op hetzelfde artikel om zoekverkeer te vangen: dat heet scaled content abuse en kost je site de kop.
+
+De grens bewaak je zelf, met de kwaliteit van je wachtrij: elke briefing moet een éigen zoekvraag met éigen intentie beantwoorden (les 3-discipline). Bulk is een volumeknop, geen kwaliteitsknop.
+
+## De wachtrij vullen op schaal
+
+Vijftig briefings handmatig schrijven duurt dagen. Laat de keten het doen:
+
+```
+Schrijf vul_wachtrij.py:
+- input: een clusterlijst (uit zoekwoordenonderzoek) of een CSV
+  met onderwerpen + zoekwoorden
+- per onderwerp: genereer de vijf-bloks-briefing met Claude
+  (zoekwoord, lezer, doel, structuur, regels — met het toonblok
+  van deze site)
+- dedupliceer tegen publicaties.json: al behandelde zoekwoorden
+  worden overgeslagen
+- output: 50 nieuwe entries in wachtrij.json, status "wachtend"
+```
+
+## De run zelf: gecontroleerd gas geven
+
+Grote runs vragen drie aanpassingen aan pipeline.py:
+
+- **Batching met tussenstand.** Verwerk in blokken van tien, schrijf na elk blok het runrapport bij. Een crash bij artikel 43 mag nooit 42 goede artikelen gijzelen.
+- **Kostenbewaking.** Tel tokens per artikel op; overschrijdt de run een limiet (--max-kosten 15), pauzeer dan en vraag om bevestiging. Vijftig artikelen kost normaal een paar euro — als het ineens meer wordt, is er iets mis en wil je dat wéten.
+- **Spreiding bij publicatie.** Vijftig artikelen die binnen één minuut live gaan, oogt onnatuurlijk (voor bezoekers én zoekmachines). Gebruik status "future" met gespreide datums: 2-3 per dag over de komende weken. WordPress publiceert ze dan zelf volgens schema.
+
+## Van draft naar automatisch: de voorwaarde
+
+Tot nu toe publiceerde alles als draft. Bij vijftig stuks is handmatig doorklikken geen optie meer — maar automatisch publiceren mag pas als de kwaliteitscontrole van les 9 in de keten zit. De volgorde is dus: bouw deze les de bulk-mechanica met drafts, en zet pas ná les 9 de knop om naar geplande publicatie. Discipline hier voorkomt vijftig middelmatige artikelen onder je merknaam.
+
+> **Pro tip:** spreid ook je categorieën en interne links bij bulkruns. Vijftig artikelen die allemaal naar dezelfde drie oude pagina's linken en in één categorie vallen, vormen een zichtbaar kunstmatig blok. Laat de nabewerkingsstap links verdelen over het hele archief — inclusief links tússen de nieuwe artikelen onderling (de wachtrij kent ze immers al allemaal).
+
+## Samenvatting
+
+- Bulk is legitiem zolang elke briefing een echte, eigen zoekvraag beantwoordt — kwaliteit per stuk blijft de wet
+- Drie bulk-aanpassingen: batchen met tussenstand, een kostenrem met bevestiging, en publicatie gespreid via "future"
+- Automatisch publiceren is verdiend, niet gegeven: eerst de kwaliteitscontrole van les 9 in de keten
+
+## Opdracht
+
+Genereer met vul_wachtrij.py dertig briefings uit je zoekwoordclusters en draai de bulkpipeline in draft-modus. Lees van de dertig resultaten er zes: nummer 1, 5, 10, 15, 20 en 30. Blijft de kwaliteit constant of zie je slijtage in de latere stukken? Wat je hier leert over kwaliteitsverloop bepaalt je maximale batchgrootte.

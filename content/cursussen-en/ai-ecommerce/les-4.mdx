@@ -1,0 +1,59 @@
+# Building a Pinterest content pipeline
+
+Pinterest is e-commerce marketing's best-kept secret: visitors arrive with buying intent ("nursery ideas"), content keeps working for months (no 24-hour feed like Instagram), and the competition is asleep at the wheel. Today you'll build the pipeline that pumps out fresh pins every week — with barely any manual work.
+
+## Why Pinterest works for online stores
+
+The numbers from practice (the $250k store gets a serious chunk of its organic traffic from it): a good pin generates clicks for 6-12 months, product pins link directly to the product page, and its search-engine-like behavior means the SEO thinking from lesson 3 gets reused here. Pinterest isn't a social platform — it's a **visual search engine with buying intent** — and that makes it automatable in a way Instagram will never be.
+
+## The pipeline architecture
+
+```
+products + collections (Shopify)
+  → generate pin concepts (Claude: which angles?)
+  → assemble images (template + product photo)
+  → titles & descriptions (SEO style)
+  → publish via the Pinterest API
+  → weekly cron + results back into the dashboard
+```
+
+## Step 1: from product to pin concepts
+
+One product is multiple pins. Have Claude come up with angles for each product:
+
+```
+Product: [title, description, category, price]
+Come up with 4 pin concepts using different angles:
+- product focus ("Terracotta wool throw")
+- context/lifestyle ("5 ways to make your couch fall-ready")
+- problem-solution ("Cold evenings? ...")
+- season/moment ("Housewarming gift idea")
+For each concept: pin title (max 100 characters, keyword up front),
+description (max 400, with 2-3 search terms), on-image text (max 6 words)
+```
+
+That spread is the secret: the product-focus pin catches the targeted searcher, the lifestyle variants catch the browser — and together they cover the full range of Pinterest search behavior.
+
+## Step 2: images at scale
+
+You don't need a designer; you need discipline. The workable route: **2-3 fixed templates** (in Canva or HTML/CSS-to-image with Playwright — the PDF trick from the SEO course, now applied to pins): product photo + text area + logo, in the 2:3 ratio (1000×1500) that Pinterest rewards. Your script fills the template for each concept with the product photo (already in Shopify) and the on-image text. Consistent templates also build your brand: your pins become recognizable in the feed.
+
+## Step 3: publishing via the API
+
+Pinterest has a clean API: apps.pinterest.com → create an app → OAuth. For each pin, your script publishes: the image, the title/description, the **destination URL** (the product page — with UTM tags so you can see in Shopify what Pinterest delivers) and the right board. Organize boards by category/theme ("Living room inspiration," not "Our products") — Pinterest rewards thematic consistency.
+
+## The rhythm: trickle, don't dump
+
+Pinterest rewards consistency over volume: **5-15 pins per week, spread out**, beats 100 pins in one day (which the algorithm reads as spam). Your cron job picks a weekly mix: new products, season-relevant repeats (same product, fresh pin — allowed, and it works), and your best-performing concepts in new variations. The queue architecture you already know, with a calendar twist: pin seasonal content 45-60 days before the moment — Pinterest users plan ahead (Christmas pins start rendering from October).
+
+> **Pro tip:** check the Pinterest analytics monthly to see which pins generate outbound clicks (not impressions — clicks to your store are the only metric that counts) and feed the top 10 back into your concepts prompt as few-shot examples: "pins in this style perform best with our audience." The pipeline then automatically makes more of what works — your own feedback loop, the pattern you know from every course, here applied to free traffic that keeps flowing for months.
+
+## Recap
+
+- Pinterest is a visual search engine with buying intent: content works for months and SEO thinking gets reused
+- Pipeline: 4 angles per product (Claude) → fixed templates (2:3) → API publishing with UTMs → weekly trickle cron
+- Rhythm and season win: 5-15 pins/week spread out, seasonal content 45-60 days ahead, and monthly feeding the click winners back in as examples
+
+## Assignment
+
+Set up the Pinterest app and two image templates, generate concepts for ten products (40 pins), and publish the first week's batch via the API. Schedule the cron. In four weeks, note your first outbound-click numbers in your dashboard — and in three months, compare what an hour of Pinterest pipeline maintenance delivers versus an hour of Instagram posting. That comparison almost always favors Pinterest.

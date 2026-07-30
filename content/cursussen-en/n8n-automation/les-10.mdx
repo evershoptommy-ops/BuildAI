@@ -1,0 +1,58 @@
+# Adding RAG: giving your agent knowledge
+
+Your customer service agent from lesson 8 knows the FAQ tab — but what if the knowledge lives in fifty documents? Manuals, quotes, policy documents? Then you need RAG: the pattern that has the agent search your documents before answering.
+
+## RAG in one paragraph
+
+Retrieval-Augmented Generation: your documents get cut into pieces beforehand and stored as **embeddings** (meaning fingerprints) in a vector database. For every question, the system searches for the pieces with the most similar meaning and hands those to Claude as context. Claude then answers based on *your* documents — even for questions that don't appear anywhere literally but can be found there in meaning.
+
+You'll get the full theory in the "Building RAG Systems" course; today you'll build the practical n8n version.
+
+## The two workflows of every RAG system
+
+**Workflow 1: ingestion (runs on every document change)**
+
+```
+Google Drive Trigger (new/changed file in the "Knowledge Base" folder)
+  → extract text
+  → Text Splitter (chunks of ~800 characters with overlap)
+  → Embeddings node (OpenAI or Cohere embeddings)
+  → store in vector store
+```
+
+**Workflow 2: retrieval (on every question)** — no separate workflow needed: you connect the vector store as a **tool** to your existing AI Agent node. The agent simply gets an extra tool: "search_knowledge_base".
+
+## Choosing a vector store in n8n
+
+n8n supports multiple options; for this course, two recommendations:
+
+- **n8n's built-in Simple Vector Store** — zero setup, fine for learning today. Note: it lives in memory and disappears after a restart. For experiments only.
+- **Supabase (with pgvector)** — free tier, persistent, and you may already know Supabase from other courses. Create a project, and n8n has a ready-made vector store node for it. This is your production choice.
+
+## Updating the agent
+
+Connect the Supabase vector store as a tool to your lesson 8 agent, with a good description:
+
+```
+search_knowledge_base: searches all company documents (manuals,
+policies, procedures) by meaning. Use this for any substantive
+question that isn't about a specific order.
+```
+
+And sharpen the system prompt: *"When answering from the knowledge base, always cite which document it came from."* Source citation makes answers verifiable — for the customer, and for you when debugging.
+
+## The difference you'll notice
+
+Test with a question that doesn't literally appear in a document: *"Can I return an opened package?"* while the document talks about "products in original condition." Keyword search finds nothing; meaning-based search finds the right passage. That's exactly why RAG goes beyond the realm of "FAQ lists": you automate answers from knowledge that already existed, in the form it already existed in.
+
+> **Pro tip:** the quality of RAG stands or falls with what you put into it. One outdated document with old prices in the knowledge base folder, and your agent will cite it with full confidence. Agree on one rule with yourself (or your client): the "Knowledge Base" Drive folder contains only current, approved documents — and the ingestion workflow sends a Telegram notification "knowledge base updated: [file]" on every change, so nothing slips in unnoticed.
+
+## Recap
+
+- RAG = chunking and embedding documents (ingestion workflow), then attaching the vector store to your agent as a tool
+- Simple Vector Store for learning, Supabase/pgvector for production; source citation required in the system prompt
+- Meaning-based search finds what keywords miss — but the knowledge base folder must stay strictly up to date
+
+## Assignment
+
+Build the ingestion workflow on a Drive folder with five real documents (or solid test documents) and connect the vector store to your agent. Ask five questions whose answers do appear in the documents but not literally. Check the source citation for each answer — five out of five correct? Then your agent officially has knowledge.

@@ -1,0 +1,69 @@
+# Building a content generator: fresh posts every day
+
+The connections are in place; now for the heart of layer 2: the orchestrator round that decides every morning what gets posted that day — and the content generator that turns those decisions into publishable posts. This is the lesson where the agent learns to *think*.
+
+## The morning decision round
+
+The orchestrator is one large, well-fed Claude call. Its input: everything the agent knows. Its output: a concrete day plan.
+
+```
+Build orchestrator.py with Claude Code:
+
+Every morning, gather the following as context for a single Claude call (claude-sonnet-5):
+- strategy/: personas, tone of voice, pillars, platform rules, constitution
+- memory/post_history.json: last 30 days (topic, platform,
+  pillar, figures where known)
+- memory/queue.json: approved but not yet published content
+- the weekly calendar (from my content strategy system) + any
+  trend signals (from my trend agent)
+
+The instruction to Claude:
+"Draw up today's plan for today ([date], [weekday]).
+Per platform (TikTok, Instagram, Facebook): which content, which pillar,
+which format, and why — taking into account: the pillar ratio
+over the past 30 days (correct any imbalance), no topic
+repetition within 14 days, the platform rules, and the constitution.
+Output as JSON: [{platform, pillar, format, topic, angle,
+reused_from (if an existing post can be adapted)}]"
+```
+
+The JSON output is essential: the day plan is machine-readable and goes straight into the production line. And notice what's happening here: the agent corrects itself ("too much sales pillar this week → educational content today") without you having to look at it.
+
+## The production line: from plan to post
+
+```
+Build generator.py — executes the day plan:
+
+Per line in the day plan:
+1. TEXT: Claude writes the post (script for video, text for
+   text post) according to format, tone of voice, and platform rules —
+   using the golden examples as few-shot
+2. MEDIA: route to the right maker — video pipeline (you already have this!),
+   image generation (lesson 6), or no media (text post)
+3. CAPTION + HASHTAGS: per platform following platform_rules.md
+4. REVIEW: the script reviewer from your pipeline (facts, brand,
+   constitution) — output APPROVED / REWRITE / HUMAN
+5. Once everything's ready → into queue.json with status "awaiting_approval"
+```
+
+Step 4 literally reuses your quality gate from the video pipeline course — the agent inherits all the discipline you built there.
+
+## Your two minutes: the approval round
+
+The queue with "awaiting_approval" items reaches you as a daily overview (email or Telegram, however your channels normally work): per post, the platform, the text, the media preview. Approve, adjust ("tighten the caption"), or reject — and on rejection, the reason goes back into memory, where the orchestrator picks it up tomorrow. You steer the agent through your decisions, not by editing its code.
+
+## Start small: the first day plans
+
+For the first week, set up production at one post per day on one platform. Not because the system can't handle more, but because *you* want to learn to read the decision round: is the pillar choice right, does it understand the calendar, does it respect the constitution? Every deviation you correct now (through directives, not through code) prevents ten deviations once you're running at full speed.
+
+> **Pro tip:** have the orchestrator include one line of "doubt" with every day plan: where it was least certain and why ("I chose education over the trend tie-in because the trend is already 9 days old — debatable"). That single line makes the black box transparent: you see not just *what* the agent decided but where its decision boundary lay. The doubts from the first two weeks are exactly the spots where your directives need sharpening — the agent tells you itself where its instructions are too vague.
+
+## Recap
+
+- The orchestrator creates a machine-readable day plan every morning from strategy + history + calendar, and self-corrects pillar imbalances and repetition
+- The production line reuses everything: your video pipeline, your caption rules, your quality gate — the only new part is the orchestration
+- Your role is the two-minute approval round; rejection reasons feed into memory and steer the agent without any code changes
+
+## Assignment
+
+Build orchestrator.py and generator.py, and run the rhythm for three days with one post per day: read the day plan (including the doubt line), approve or reject with a reason. After three days, note which directive you sharpened — that's proof the learning loop works.

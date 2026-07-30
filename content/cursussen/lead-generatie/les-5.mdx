@@ -1,0 +1,84 @@
+# Prospects scoren met Claude
+
+Honderd verrijkte leads, en je kunt er tien echt aandacht geven — welke? Dit is de les waar je machine leert oordelen: elke prospect een score met onderbouwing, zodat de beste bovenaan je dag beginnen.
+
+## Van signalen naar scoringsmodel
+
+Pak je waarneembare signalen uit les 1 erbij — die worden nu een weegmodel. Voorbeeld voor een voice-agent-dienst richting praktijken:
+
+```
+Score-criteria (elk 0-10, gewogen):
+- PIJN (40%): signalen van telefonische overbelasting — vacature
+  balie/receptie, reviews over bereikbaarheid, geen online boeking
+- BUDGET (25%): grootte 5-50 medewerkers, professionele website,
+  investeert zichtbaar (recente verbouwing, marketing, vacatures)
+- BEREIKBAARHEID (20%): beslisser bekend, verified e-mail,
+  actief op LinkedIn
+- TIMING (15%): recente veranderingen — nieuwe vestiging, groei,
+  net gestart met vacature
+```
+
+De gewichten zijn jouw commerciële kennis; het invullen per lead is Claude's werk.
+
+## De scorings-prompt
+
+```
+Je beoordeelt prospects voor [dienst, één zin]. 
+
+<criteria>
+[het weegmodel hierboven, met per criterium 2-3 voorbeelden
+van wat hoog en laag scoort]
+</criteria>
+
+<prospect>
+[alle verzamelde data: Maps-velden, reviews, LinkedIn-data,
+websitetekst-samenvatting, contactstatus]
+</prospect>
+
+Denk eerst in <analyse>: loop de vier criteria langs en benoem
+per criterium het concrete bewijs uit de data.
+
+Antwoord daarna in JSON:
+{
+  "scores": {"pijn": 0-10, "budget": 0-10, "bereikbaarheid": 0-10,
+             "timing": 0-10},
+  "totaal": gewogen 0-10,
+  "beste_invalshoek": "het sterkste signaal, in één zin, mét bron",
+  "twijfels": ["wat de data niet vertelt"],
+  "oordeel": "HEET | WARM | KOUD | DISKWALIFICEREN"
+}
+
+Regels: alleen scoren op wat er IN de data staat. Ontbrekende
+informatie is een lagere bereikbaarheids-score, geen aanleiding
+om aan te nemen. DISKWALIFICEREN bij: [harde uitsluitingen —
+concurrent, verkeerde branche, keten].
+```
+
+Alle vertrouwde technieken in stelling: chain-of-thought vóór het oordeel, uitsluitend-uit-de-data, expliciete twijfels, en temperature laag (consistent scoren!).
+
+## Het veld dat alles waard is: beste_invalshoek
+
+De scores sorteren je lijst; `beste_invalshoek` bepaalt je succes. *"Drie recente reviews klagen dat de telefoon niet wordt opgenomen (bron: review 12-06)"* — dat is niet alleen een score-onderbouwing, het is letterlijk de openingszin van je bericht in les 6. Laat Claude hem altijd met bronvermelding formuleren, zodat je hem kunt controleren vóór je erop bouwt.
+
+## Kalibreren: leer je machine jouw smaak
+
+De eerste scores zullen je deels verbazen — en dat hoort. Het kalibratieproces:
+
+1. Score vijftig leads en sorteer op totaal
+2. Beoordeel zelf blind de top-10 en de onderste-10: ben je het eens?
+3. Bij verschillen: is het een gewicht-kwestie (budget telt bij jou zwaarder), een voorbeeld-kwestie (het criterium heeft betere voorbeelden nodig) of een data-kwestie (het signaal zit niet in je verzamelde velden)?
+4. Pas aan, herscoor, vergelijk — het testset-ritueel uit de prompt-cursus, nu voor je omzet
+
+Twee of drie kalibratierondes en de machine sorteert zoals jij zou sorteren — maar dan elke dag om zes uur 's ochtends.
+
+> **Pro tip:** sluit de lus met echte uitkomsten. Log per benaderde lead wat er gebeurde (reactie/afspraak/klant geworden) naast zijn oorspronkelijke scores — na twee maanden zie je welke criteria écht voorspellen en welke ruis zijn. Bij mij bleek "timing" twee keer zo voorspellend als gedacht en "budget" nauwelijks; de gewichten volgden de data. Een leadmachine met feedback-lus wordt elk kwartaal beter — en dát verhaal verkoopt in les 9 beter dan welke feature ook.
+
+## Samenvatting
+
+- Vertaal je doelprofiel naar een gewogen scoringsmodel; Claude vult het per lead in met chain-of-thought en alleen-uit-de-data
+- Het veld beste_invalshoek (sterkste signaal + bron) is de brug naar personalisatie — controleerbaar en direct bruikbaar
+- Kalibreer tegen je eigen blinde oordeel en daarna tegen echte uitkomsten: de gewichten volgen de data
+
+## Opdracht
+
+Bouw de scorings-stap en draai hem op je vijftig verrijkte leads. Voer de blinde kalibratie uit (jouw top-10 vs. Claude's top-10) en pas het model één ronde aan. Lees daarna de beste_invalshoek van je vijf hoogst gescoorde leads — als je bij minstens drie denkt "hier kan ik meteen mee bellen", is je machine klaar voor de benader-fase.

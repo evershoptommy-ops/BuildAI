@@ -1,0 +1,69 @@
+# Connecting appointment scheduling via Cal.com
+
+"Let me check the calendar" — until now, your agent has been bluffing. Today it gets a real calendar: checking availability, booking appointments, and the business owner sees everything simply appear in their calendar.
+
+## Why Cal.com
+
+Cal.com is open-source appointment scheduling with an excellent API — think Calendly, but with full programmatic control and a free tier that's more than sufficient:
+
+- **Event types:** a type per treatment (Haircut 30 min, Coloring 90 min) with its own availability rules
+- **Availability API:** returns the free slots per day — exactly what phase 2 of your conversation flow needs
+- **Bookings API:** books, reschedules, and cancels; syncs with the owner's Google/Outlook calendar
+- Confirmation emails and reminders: built in, zero extra work
+
+The owner keeps their trusted calendar; your agent simply becomes an extra "receptionist" writing into it.
+
+## The setup
+
+1. Create a Cal.com account with two event types for your project business
+2. Set the availability (Tue–Sat 9–5, breaks) and optionally connect a Google Calendar
+3. Create an API key (Settings → Developer → API Keys)
+
+## Tools for the agent: webhooks as a middle layer
+
+ElevenLabs agents can call **custom tools**: HTTP requests with parameters that the model fills in. You *can* call the Cal.com API directly, but build the middle layer you know from every previous course — a small server (or n8n workflow!) with two endpoints:
+
+```
+POST /availability  {date, treatment}
+  → requests Cal.com availability
+  → translates to natural speech: {"slots": ["ten o'clock", "half past one"],
+     "message": "Thursday we have ten o'clock or half past one available"}
+
+POST /book  {treatment, date, time, name, phone}
+  → books via the Cal.com bookings API
+  → returns: {"success": true, "confirmation": "Thursday July 10,
+     ten o'clock, haircut, for John"}
+```
+
+Why the middle layer? Three familiar reasons: you translate API data into **speakable** answers (the agent needs to say "half past one," not an ISO timestamp), you limit what the agent can do (only these two actions, never the whole API), and you log every booking centrally. In ElevenLabs, you configure both endpoints as tools with a description of when to use them — the MCP insight applies here without exception.
+
+## The flow integration
+
+Update phases 2 and 4 of your system prompt:
+
+```
+PHASE 2: ask for the preferred day. Call availability and offer
+a maximum of 2 slots. No slots that day? Mention the next
+available alternative ("Thursday is fully booked, but Friday we have...").
+PHASE 4: after the caller confirms: call book. Read out the
+confirmation. If the booking fails: apologize, offer to have a
+colleague call back, and use the callback request.
+```
+
+That last rule is essential: a tool call *can* fail (double-booked in the meantime, network error), and the caller should never end up stuck in a dead end.
+
+## Test the entire chain
+
+Call your agent and book a real appointment. Then check: does it appear in Cal.com? In the connected Google Calendar? Did the confirmation email arrive? Then book a second appointment at the same time — does the agent smoothly offer alternatives because the slot is taken? That double-booking test is the moment your system gets promoted from demo to reliable.
+
+> **Pro tip:** have the middle layer also send a notification to the owner (Telegram/email — your n8n instincts know how) on every successful booking. Not because it's technically necessary (the calendar is already updated), but for psychological reasons: in the first weeks, the owner wants to *feel* that the agent is working. Every ping — "new appointment: John, Thursday 10:00, booked by the assistant at 21:34" — builds the trust that makes this service renewable, especially bookings made outside business hours, since that's literally revenue that wasn't there before.
+
+## Recap
+
+- Cal.com provides event types, availability, and bookings via API, synced with the owner's calendar
+- Build a middle layer that translates API data into speakable answers, limits the actions, and logs everything
+- Tool failures should never become a dead end: always have the callback escape route; and explicitly test the double-booking scenario
+
+## Assignment
+
+Build the two endpoints (server or n8n), configure them as tools, and book three appointments by phone — including one at a fully booked time and one outside business hours. Verify everything in the calendar and via email. You now have a receptionist that gets real work done; lesson 7 gets it ready for outside eyes.

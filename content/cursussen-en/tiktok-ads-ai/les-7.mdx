@@ -1,0 +1,65 @@
+# Setting Up Audiences on TikTok: Interests and Lookalikes
+
+Lesson 1 taught you that creative does most of the targeting work on TikTok — but "less important than on Meta" doesn't mean "unimportant." In this lesson, you'll learn the audience options available, when to use each one, and — most importantly — when to just let the algorithm do its thing.
+
+## The three targeting levels
+
+**1. Broad (recommended starting point).** Just country, language, age range, and optionally gender. The algorithm finds your audience through viewing behavior on your video — and with good creative, it does so surprisingly fast. For most campaigns with creative that feels native, broad isn't the lazy option — it's the best one.
+
+**2. Interests & behavior.** TikTok categorizes users by interest (from "finance" to "pets") and behavior (interaction with videos/creators in a category over the past 7-15 days). Use this when your offer is clearly niche ("only relevant to people who run their own business") or your budget is so small you want to speed up the learning phase. Choose behavior over interest wherever possible — recent viewing behavior predicts better than a static interest label.
+
+**3. Custom & lookalike audiences.** Your own audiences based on your data: website visitors (pixel), customer lists (upload), video viewers, and profile visitors. Lookalikes let TikTok find "more people like these." This is your retargeting layer — the funnel structure you know from Meta works the same way here.
+
+## Setting up custom audiences
+
+In Ads Manager → Assets → Audiences, build the standard set:
+
+- **Video viewers 50%+** of your Spark Ads and In-Feed Ads (consideration layer)
+- **Website visitors, 30 days** via the pixel (consideration/conversion)
+- **Visitors to your service/product page, 14 days** (conversion)
+- **Customer list** (uploaded, hashed) — as a source for lookalikes and as an exclusion in acquisition campaigns
+
+Minimum sizes apply (around 1,000 matches for usability) — for a small site, this grows naturally while your awareness campaigns are running.
+
+## The decision tree
+
+```
+New account, little data?
+→ Broad + strong creative. Done.
+
+Niche offer (small, well-defined real audience)?
+→ Behavior targeting on the 2-3 most relevant categories
+
+Pixel has 1,000+ events / customer list available?
+→ Acquisition: lookalike 1-3% of customers
+→ Retargeting: custom audiences per funnel stage
+```
+
+And the anti-rule: never stack interests, behavior, and age restrictions on top of each other in a single ad group. Every layer shrinks the playing field; too small means high CPMs and an algorithm with nowhere to go. When in doubt: drop a layer.
+
+## Audience hypotheses with Claude
+
+```
+My offer and persona: [paste your audience research]
+TikTok offers targeting on interests and (more recently) viewing behavior.
+
+1. Which 5 behavior/interest categories likely fit my persona —
+   including 2 non-obvious ones (what content does my audience watch
+   that has NOTHING to do with my field)?
+2. Build 3 test ad groups: broad / obvious / surprising — with, for
+   each group, the expectation I'm going to test.
+```
+
+It's especially the second half of question 1 that pays off: the accountant persona might mostly watch RV and home renovation videos — and there, competition for ad space is a fraction of what it is on "entrepreneurship."
+
+> **Pro tip:** use exclusions at least as deliberately as inclusions. In acquisition campaigns, always exclude your existing customers and recent buyers (custom audience as exclusion) — nothing quietly wastes budget faster than showing ads to people who are already customers. And in retargeting, exclude converters from the last 7 days: someone who just bought and gets immediately targeted again tends to grow irritated with your brand rather than appreciate it.
+
+## Recap
+
+- Start broad: the algorithm targets through your creative; use interests/behavior only for niche offers or minimal budgets, and never stack them
+- Build your standard custom audiences (50%+ viewers, site visitors, customer list) — your Meta funnel logic works identically here
+- Test broad vs. obvious vs. surprising, and don't forget the exclusions: excluding customers is free ROI
+
+## Assignment
+
+Set up your standard custom audiences in Ads Manager and run the hypothesis prompt. Build the three test ad groups (broad / obvious / surprising) around your best creative so far — you can activate them now or together with your campaign launch in lesson 8.

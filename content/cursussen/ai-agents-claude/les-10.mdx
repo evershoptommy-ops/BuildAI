@@ -1,0 +1,57 @@
+# Logging en monitoring instellen
+
+Een agent die onbeheerd draait moet twee vragen kunnen beantwoorden: *wat heb je gedaan?* en *gaat het goed met je?* In deze les bouw je logging die die vragen beantwoordt — zonder dat jij elke dag hoeft te kijken.
+
+## Twee logs, twee doelgroepen
+
+**Het gedetailleerde log (voor jou als bouwer).** Elke beslissing van de orchestrator, elke script-aanroep, elke API-call met duur en tokengebruik:
+
+```
+2026-07-06 07:00:03 | beslissing | haal_nieuws --uren 24 | reden: start van run
+2026-07-06 07:00:19 | script ok  | haal_nieuws | 12 artikelen | 16.2s
+2026-07-06 07:00:24 | beslissing | selecteer top 5 | reden: meer dan 5 relevant
+2026-07-06 07:00:31 | api        | claude-sonnet-5 | in: 3.2k tokens, uit: 0.6k
+```
+
+**Het runrapport (voor de gebruiker/klant).** Drie tot vijf regels mensentaal, aan het einde van elke run — je kent hem al uit les 6.
+
+Laat Claude Code dit inbouwen met het standaard `logging`-package van Python: één regel per gebeurtenis, één logbestand per dag in `logs/`.
+
+## Monitoring: het dodemansknop-principe
+
+Het gevaarlijkste falen is stil falen: de agent draait gewoon níét meer (server herstart, cron stuk, schijf vol) en niemand merkt het — tot de klant belt.
+
+De oplossing is een omgekeerd alarm, ook wel *heartbeat*: de agent meldt zich na elke succesvolle run bij een controledienst. Blijft die melding uit, dan krijg jíj een melding.
+
+```
+Voeg aan het einde van agent.py een heartbeat toe: een GET-request
+naar mijn healthchecks.io URL na elke succesvolle run.
+```
+
+Healthchecks.io is gratis voor 20 checks: je stelt in "verwacht elke 24 uur een ping" en krijgt een mail (of pushbericht) zodra die uitblijft. Vijf minuten werk, en het stille falen is verleden tijd.
+
+## Kosten in de gaten houden
+
+Log bij elke API-call het tokenverbruik (staat in het antwoord van de API onder `usage`). Tel per run op en zet het in het runrapport:
+
+```
+Run 07:00 — geslaagd. Kosten: ~€0,04 (8.1k tokens).
+```
+
+Zo zie je meteen wanneer een wijziging de kosten opdrijft — en bij agents voor klanten is dit regelrechte facturatie-informatie.
+
+## De wekelijkse blik
+
+Met logs, rapporten en heartbeat hoef je alleen nog wekelijks vijf minuten te kijken: lees de rapporten van de week, scan problemen.md, en check de kostentrend. Meer onderhoud heeft een goed gebouwde agent niet nodig.
+
+> **Pro tip:** stuur het dagelijkse runrapport naar een plek waar je toch al kijkt — een Telegram-groepje of een mail-map met filter. Een rapport dat je moet ópzoeken lees je twee weken en daarna nooit meer. Monitoring werkt alleen als het naar jou toe komt.
+
+## Samenvatting
+
+- Twee niveaus: gedetailleerd log per beslissing (voor debuggen) en een kort runrapport in mensentaal
+- Een heartbeat naar healthchecks.io vangt het gevaarlijkste falen af: de agent die stilletjes niet meer draait
+- Log tokenverbruik per run — kostenbewaking én facturatie-informatie in één
+
+## Opdracht
+
+Voeg logging, het runrapport en een healthchecks.io-heartbeat toe aan je agent. Zet de cron-job daarna expres een dag uit en controleer dat je een alarm ontvangt. Pas als het alarm werkt, is je monitoring af.

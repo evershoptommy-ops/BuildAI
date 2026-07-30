@@ -1,0 +1,73 @@
+# Claude koppelen aan je vectorstore
+
+Retrieval staat op scherp; nu de G van RAG: generatie. In deze les schrijft Claude antwoorden op basis van je opgehaalde chunks — met de prompt-discipline die het verschil maakt tussen een betrouwbare assistent en een overtuigende fantast.
+
+## De RAG-flow in code
+
+```
+Schrijf rag_antwoord.py:
+- input: een vraag (string)
+- embed de vraag (zelfde model als de chunks!)
+- haal de top 5 chunks op via zoek_hybride
+- geen chunks boven de drempel? → geef het standaard
+  "niet gevonden"-antwoord terug, ZONDER Claude aan te roepen
+- anders: bouw de prompt (hieronder) en laat Claude antwoorden
+- output: antwoord + gebruikte bronnen + scores
+```
+
+Die derde stap verdient een moment: als retrieval niets vindt, sla je de generatie helemaal over. Geen context = elk antwoord is een verzinsel — dan liever een eerlijk "daar kan ik geen antwoord op vinden".
+
+## De RAG-prompt
+
+Alles wat je in de prompt-cursus leerde komt hier samen:
+
+```
+Je beantwoordt vragen over [onderwerp] voor [bedrijf].
+
+Regels:
+- Antwoord UITSLUITEND op basis van onderstaande fragmenten
+- Staat het antwoord er niet (volledig) in, zeg dan eerlijk:
+  "Dat kan ik niet vinden in de beschikbare informatie" — gok nooit
+- Vermeld bij elk feit de bron: [bron 2]
+- Combineer gerust meerdere fragmenten tot één antwoord
+- Kort en direct, je-vorm
+
+<fragmenten>
+[bron 1: retourbeleid.pdf — Uitzonderingen]
+{chunk 1}
+
+[bron 2: ...]
+{chunk 2}
+...
+</fragmenten>
+
+Vraag: {vraag}
+```
+
+De genummerde bron-labels doen dubbel werk: Claude kan ernaar verwijzen, en jij kunt achteraf verifiëren welk fragment welk deel van het antwoord droeg.
+
+## Hallucinatie: de vijand heeft een gezicht
+
+Het gevaarlijkste RAG-falen is niet "geen antwoord" maar het **gemengde antwoord**: drie feiten uit de fragmenten plus één soepel meegegenereerd "feit" uit de modelkennis. Het klinkt naadloos en het is fout. Je verdediging is drielaags:
+
+1. **De prompt** (hierboven): uitsluitend uit fragmenten, expliciete niet-gevonden-uitweg
+2. **Temperature 0-0.2:** feitenwerk, geen creativiteit (je kent de tabel)
+3. **De attributie-check:** een tweede, goedkope controle-call — "staat elke bewering in dit antwoord in de fragmenten? JSON: {gedekt: true/false, ongedekte_beweringen: [...]}". Bij false: antwoord herschrijven of de niet-gevonden-route
+
+Voor een interne tool is laag 1+2 genoeg; voor een klant-facing chatbot bouw je alle drie. De extra call kost een fractie van een cent — één fout doorgestuurd retourbeleid kost meer.
+
+## Test tegen je meetlat
+
+Draai je tien testvragen door de volledige flow en beoordeel nu het **eindantwoord** (retrieval mat je al in les 6): klopt het feitelijk, staat de bron erbij, en — belangrijk — zegt hij "niet gevonden" bij de twee strikvragen die je erbij verzint (vragen waarvan het antwoord níét in je documenten staat)? Een RAG-systeem beoordeelt je op wat het weigert, net zo goed als op wat het antwoordt.
+
+> **Pro tip:** log bij elk antwoord de gebruikte chunks + scores mee (je output heeft ze al). Als een gebruiker straks een fout antwoord meldt, zie je in één oogopslag of de retrieval de verkeerde stukken aanleverde (chunk/zoek-probleem) of dat Claude met de juiste stukken de mist inging (prompt-probleem). Zonder die log is elke klacht een reconstructie; mét is het een diagnose van dertig seconden.
+
+## Samenvatting
+
+- De flow: vraag embedden → chunks ophalen → géén treffers = geen generatie → anders Claude met strikte fragmenten-prompt
+- Drielaagse hallucinatie-verdediging: uitsluitend-fragmenten-prompt, temperature laag, en een attributie-check voor klant-facing gebruik
+- Log chunks + scores bij elk antwoord: dat maakt elke foutmelding diagnosticeerbaar
+
+## Opdracht
+
+Bouw rag_antwoord.py met de drie verdedigingslagen en test tegen je tien vragen plus twee strikvragen. Score: feitelijk correct, bron vermeld, strikvragen netjes geweigerd? Boven de 90%? Dan heb je een werkend RAG-brein — les 8 geeft het een gezicht en een geheugen.

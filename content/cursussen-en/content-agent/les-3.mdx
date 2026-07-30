@@ -1,0 +1,73 @@
+# Instructing Claude for SEO content
+
+You can publish; now you need something worth publishing. This lesson covers the difference between "have Claude write a blog post" and an instruction set that consistently produces publication-ready SEO articles.
+
+## Why bare prompts fail
+
+"Write an article about accounting for freelancers" produces a generic piece that could sit on a thousand sites: dutiful, shallow, without keyword focus. The problem isn't Claude — it's the assignment. An editor-in-chief would never give a writer a briefing like that either.
+
+## The briefing structure
+
+Treat every article assignment as an editorial briefing with five blocks:
+
+```
+## Topic & keyword
+Primary keyword: "diy bookkeeping freelancer" (volume 720)
+Supporting: "bookkeeping software freelancer", "file VAT return myself"
+Search intent: informational — the reader is considering doing it themselves
+
+## Reader
+New freelancer, no financial background, afraid of making
+mistakes with the tax authorities.
+
+## Goal of the article
+Give the reader confidence that DIY bookkeeping is doable, and
+have them download our checklist at the end.
+
+## Structure (required)
+- H1 with the primary keyword, phrased naturally
+- Intro: recognize the problem in 3 sentences, promise the answer
+- 5-7 H2 sections that together fully answer the question
+- FAQ section with 4 questions (source: "people also ask")
+- Closing with one clear next step
+
+## Rules
+- 1,200-1,500 words, B1 language level
+- Primary keyword in the H1, first paragraph and at least 2 H2's — never forced
+- Every section contains something concrete: an example, amount, step, or pitfall
+- No fluffy phrases ("in today's world"), no promises
+  that can't be kept
+- Write HTML: h2, p, ul — ready for WordPress
+```
+
+## Where the briefing data comes from
+
+Recognize these blocks? Keyword and volume come from keyword research, intent and FAQ questions from SERP analysis (if you've taken the SEO Agent course, your agent already has this data). Filling it in manually works too — the point is: **the briefing is data, the text is Claude, and the quality lies in the combination**.
+
+## The writing script
+
+```
+Write write_article.py:
+- input: a briefing JSON (the five blocks above)
+- build the prompt from a fixed template + the briefing fields
+- call Claude (claude-sonnet-5, generous max_tokens)
+- output: {title, html, excerpt, focus_keyword} as JSON
+```
+
+In the same call, also request the excerpt and a meta description (max 155 characters) right away — that saves a second call and improves consistency.
+
+## Tone: the difference between usable and recognizable
+
+Add a sixth block with a tone example: two paragraphs from existing content on the site ("write in this style"). Claude imitates tone surprisingly well — and this is what a client means by "it still has to feel like our site." Without a tone block, every site sounds the same; with one, your agent produces different output per client.
+
+> **Pro tip:** explicitly forbid the five biggest AI writing tics in your rules: "In this article, we discuss," "In short," "It's important to," excessive bullet lists, and any sentence starting with "Whether you... or...". These five give away generated content from a mile away — and it costs just one line in your briefing to get rid of them.
+
+## Recap
+
+- Skip bare prompts — use editorial briefings instead: keyword + reader + goal + structure + rules
+- Briefing data comes from research (volumes, intent, FAQ questions); Claude handles the execution
+- A tone example per site and a ban list for AI tics make the output recognizable and publication-ready
+
+## Assignment
+
+Build write_article.py with the five-block template and write one article for your test site. Publish it as a draft via lesson 2 and read it critically in the WordPress preview: would you publish this under your own name? Note what's missing and incorporate it into your briefing template — not into manual post-editing.

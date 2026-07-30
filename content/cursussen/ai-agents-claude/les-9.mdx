@@ -1,0 +1,67 @@
+# Geheugen toevoegen aan je agent
+
+Een agent zonder geheugen begint elke run bij nul: hij weet niet wat hij gisteren verstuurde, welke fouten hij eerder zag, of wat jij vorige week hebt bijgestuurd. In deze les krijgt je agent een verleden.
+
+## De drie soorten geheugen
+
+**1. Werkgeheugen (binnen één run).** De context van de orchestrator: wat is er deze run al gebeurd. Dit heb je al — het zit in je loop.
+
+**2. Episodisch geheugen (tussen runs).** Wat gebeurde er in eerdere runs? Dit voorkomt herhaling: welke artikelen zijn al eens verstuurd, welke klanten al benaderd.
+
+**3. Kennisgeheugen (permanent).** Wat heeft de agent geleerd? Voorkeuren ("de gebruiker wil geen crypto-nieuws"), bekende problemen (problemen.md uit les 6), en werkafspraken.
+
+## Episodisch geheugen: een logboek dat de agent zelf leest
+
+De eenvoudigste betrouwbare vorm is een JSON-bestand per onderwerp:
+
+```json
+// geheugen/verstuurd.json
+{
+  "artikelen": [
+    { "url": "https://...", "verstuurd": "2026-07-05" },
+    { "url": "https://...", "verstuurd": "2026-07-06" }
+  ]
+}
+```
+
+Het script dat verstuurt, schrijft hier ook naartoe (laag 3 — deterministisch!). De orchestrator krijgt bij elke run een samenvatting mee: "de laatste 7 dagen zijn deze 34 URL's al verstuurd". Dedupliceren wordt zo een beslissing in plaats van een hoop code.
+
+## Kennisgeheugen: het voorkeuren-bestand
+
+```
+# geheugen/voorkeuren.md
+
+- Geen artikelen over crypto (ingesteld 2026-06-20)
+- Samenvattingen maximaal 2 zinnen per artikel
+- Bij twijfel over relevantie: wél opnemen, kort houden
+```
+
+Dit bestand gaat integraal mee in de context van de orchestrator, net als de directive. Het verschil: de directive schrijf jíj, de voorkeuren groeien uit gebruik — elke keer dat je bijstuurt ("voortaan geen crypto") komt er een regel bij.
+
+## Laat de agent zelf bijleren — met een slot erop
+
+Je kunt de orchestrator een script geven om zijn eigen voorkeuren bij te werken:
+
+```
+onthoud.py --regel "Geen artikelen over crypto"
+```
+
+Maar bewaak dit streng in de directive: *alleen onthouden wat de gebruiker expliciet zegt, nooit eigen conclusies opslaan als feit.* Een agent die zijn eigen aannames als waarheid archiveert, drijft langzaam af van wat jij wilde.
+
+## Wat je NIET in het geheugen stopt
+
+- Alles wat je uit de bron zelf kunt halen (mailbox, agenda, database) — dat is daar actueler
+- Volledige outputs van eerdere runs — bewaar samenvattingen, geen transcripten
+- Geheimen zoals API-sleutels — die horen in environment variables
+
+> **Pro tip:** geef elk geheugenbestand een maximale omvang en laat de agent bij overschrijding samenvatten in plaats van aangroeien. Een verstuurd.json met drie jaar geschiedenis maakt elke run trager en duurder — de laatste 30 dagen volstaan bijna altijd, plus één regel: "vóór juni: 2.140 artikelen verstuurd".
+
+## Samenvatting
+
+- Drie lagen geheugen: werkgeheugen (de run), episodisch (verstuurd.json e.d.), kennis (voorkeuren.md)
+- Scripts schrijven het geheugen (deterministisch), de orchestrator leest samenvattingen ervan
+- Laat de agent alleen expliciete gebruikersinstructies onthouden en begrens de omvang van elk geheugenbestand
+
+## Opdracht
+
+Geef jouw agent episodisch geheugen dat herhaling voorkomt (wat is al verwerkt/verstuurd?) en een voorkeuren.md met drie regels. Draai twee runs achter elkaar en controleer dat run twee ander gedrag vertoont dankzij wat run één heeft opgeslagen.

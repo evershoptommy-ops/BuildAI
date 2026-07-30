@@ -1,0 +1,67 @@
+# Adding memory to your agent
+
+An agent without memory starts every run from scratch: it doesn't know what it sent yesterday, what errors it ran into before, or what you corrected last week. In this lesson, your agent gets a past.
+
+## The three types of memory
+
+**1. Working memory (within a single run).** The orchestrator's context: what has already happened during this run. You already have this — it lives in your loop.
+
+**2. Episodic memory (between runs).** What happened in previous runs? This prevents repetition: which articles have already been sent, which customers have already been contacted.
+
+**3. Knowledge memory (permanent).** What has the agent learned? Preferences ("the user doesn't want crypto news"), known issues (problems.md from lesson 6), and working agreements.
+
+## Episodic memory: a log the agent reads itself
+
+The simplest reliable form is a JSON file per topic:
+
+```json
+// memory/sent.json
+{
+  "articles": [
+    { "url": "https://...", "sent": "2026-07-05" },
+    { "url": "https://...", "sent": "2026-07-06" }
+  ]
+}
+```
+
+The script that does the sending also writes to this file (layer 3 — deterministic!). The orchestrator receives a summary at every run: "these 34 URLs have already been sent in the last 7 days." Deduplication becomes a decision instead of a pile of code.
+
+## Knowledge memory: the preferences file
+
+```
+# memory/preferences.md
+
+- No articles about crypto (set 2026-06-20)
+- Summaries: maximum 2 sentences per article
+- When in doubt about relevance: include it, keep it short
+```
+
+This file is included in full in the orchestrator's context, just like the directive. The difference: you write the directive, while preferences grow out of use — every time you make a correction ("no more crypto from now on"), a new line gets added.
+
+## Let the agent learn on its own — with a lock on it
+
+You can give the orchestrator a script to update its own preferences:
+
+```
+remember.py --line "No articles about crypto"
+```
+
+But guard this strictly in the directive: *only remember what the user explicitly says, never save your own conclusions as fact.* An agent that archives its own assumptions as truth will slowly drift from what you actually wanted.
+
+## What you do NOT put in memory
+
+- Anything you can pull from the source itself (inbox, calendar, database) — that's more current there
+- Full outputs from previous runs — keep summaries, not transcripts
+- Secrets like API keys — those belong in environment variables
+
+> **Pro tip:** give every memory file a maximum size and have the agent summarize instead of letting it grow once that limit is exceeded. A sent.json with three years of history makes every run slower and more expensive — the last 30 days is almost always enough, plus one line: "before June: 2,140 articles sent."
+
+## Recap
+
+- Three layers of memory: working memory (the run), episodic (sent.json etc.), knowledge (preferences.md)
+- Scripts write the memory (deterministic), the orchestrator reads summaries of it
+- Only let the agent remember explicit user instructions, and cap the size of every memory file
+
+## Assignment
+
+Give your agent episodic memory that prevents repetition (what has already been processed/sent?) and a preferences.md with three lines. Run it twice in a row and verify that the second run behaves differently thanks to what the first run stored.

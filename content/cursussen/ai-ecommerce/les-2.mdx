@@ -1,0 +1,64 @@
+# Productbeschrijvingen genereren via Shopify API
+
+Het eerste waardegebied, meteen het grootste: elke productpagina een unieke, verkopende beschrijving. De basis-pipeline ken je uit de content-agent-cursus — vandaag til je hem naar Expert-niveau: merkstem-management, varianten, en de kwaliteitslat van een winkel die er echt van leeft.
+
+## De opfrisser in één alinea
+
+Custom app met `read_products`/`write_products`-scopes, batch-loop met rate-limit-respect (2/sec), briefing per product uit de bestaande data (titel, type, tags, prijs), nooit specificaties verzinnen, backup vóór overschrijven, droogloop eerst. Staat dit niet scherp, doe dan les 6-7 van de Content Publishing Agent-cursus — wij bouwen er nu bovenop.
+
+## Expert-laag 1: de merkstem als levend document
+
+Op schaal is consistentie moeilijker dan kwaliteit. De oplossing: een **merkstem-document** dat élke generatie meegaat — geen drie losse voorbeeldjes, maar een gecureerd stijlkompas:
+
+```
+merkstem.md
+- Wie we zijn in één zin + voor wie
+- Toon: [3 bijvoeglijke naamwoorden] — en 3 die we NOOIT zijn
+- 5 voorbeeldbeschrijvingen (de beste ooit, handgekozen)
+- Woordenlijst: zo noemen wij [product/materiaal/doelgroep]
+- Verboden: [de AI-tics + branchespecifieke clichés]
+- Per categorie een accentverschil (bijv. cadeau-artikelen
+  emotioneler, gereedschap zakelijker)
+```
+
+Dat categorie-accent is de Expert-nuance: één stem, meerdere registers. En het document leeft — elke keer dat je een gegenereerde tekst handmatig verbetert, vraag je: welk kompas-onderdeel had dit voorkomen?
+
+## Expert-laag 2: varianten en structuur
+
+Echte catalogi zijn rommelig: producten met 12 kleurvarianten, sets versus losse items, seizoenscollecties. De regels:
+
+- **Varianten delen één beschrijving** (kleur/maat noem je generiek: "verkrijgbaar in zes kleuren") — behalve als de variant functioneel verschilt (dan is het eigenlijk een ander product, en verdient het een eigen pagina)
+- **Structuur in de HTML:** opening, alinea's, specificatie-bullets — maar check hoe jouw thema het rendert. Sommige thema's tonen alleen de eerste alinea in grids; zorg dat die alinea zelfstandig verkoopt
+- **Metafields:** professionele shops zetten gestructureerde data (materiaal, afmetingen, onderhoud) in Shopify-metafields in plaats van in de lopende tekst. Laat je pipeline beide vullen — de tekst verkoopt, de metafields voeden filters en Google Shopping
+
+## Expert-laag 3: de keurmeester met winkel-criteria
+
+De generieke keurmeester ken je; de e-commerce-versie keurt op wat hier pijn doet:
+
+```
+Beoordeel per tekst (1-10 + toelichting):
+1. FEITEN: elke claim herleidbaar tot de productdata (kritiek!)
+2. KOOPARGUMENT: opent de eerste zin met waarom-dit-product?
+3. MERKSTEM: past hij bij merkstem.md, inclusief categorie-accent?
+4. VINDBAARHEID: producttype + kernwoord natuurlijk verwerkt?
+5. VARIATIE: lijkt de opening op de vorige 10 in deze categorie?
+Oordeel: LIVE / HERSCHRIJVEN / MENS
+```
+
+Criterium 5 is het schaal-criterium: honderd producten in dezelfde categorie verleiden het model tot honderd keer dezelfde opening. De keurmeester die de vorige tien openingen meekrijgt, vangt het af.
+
+## De uitrol: gefaseerd zoals een pro
+
+Niet: 800 producten in één nacht overschrijven. Wel: **één categorie per week**, beginnend bij de categorie met het meeste verkeer maar de zwakste teksten (je Shopify-analytics weten welke). Per fase: genereren → keuren → steekproef met eigen ogen → live → één week de cijfers kijken (conversie, tijd-op-pagina) → volgende categorie. Na drie categorieën ken je het patroon en versnel je; de eerste drie zijn je kalibratie.
+
+> **Pro tip:** bewaar per product de conversie vóór en na de nieuwe tekst (Shopify-analytics per productpagina). Na een maand heb je iets unieks in handen: bewijs. "Nieuwe beschrijvingen: +18% conversie in categorie X" is voor je eigen motivatie goud en — als je dit als dienst doet — de enige verkoopslide die je ooit nodig hebt. Content-effect meetbaar maken is zeldzaam; e-commerce is de plek waar het kan.
+
+## Samenvatting
+
+- Bouw op de content-agent-basis met drie Expert-lagen: een levend merkstem-document met categorie-accenten, varianten/metafields-beleid, en een keurmeester die ook op onderlinge variatie let
+- Structuur telt: de eerste alinea moet zelfstandig verkopen, gestructureerde data hoort in metafields
+- Rol gefaseerd uit per categorie, meet conversie vóór/na — dat bewijs is je motivatie én je verkoopmateriaal
+
+## Opdracht
+
+Schrijf het merkstem-document voor je oefenwinkel en genereer de eerste categorie (minimaal 20 producten) door de volledige keten: briefing → generatie → keurmeester → eigen steekproef → live. Noteer de conversie-nulmeting van die categorie. De rest van de catalogus rolt de komende weken mee — één categorie per week, zoals een pro.

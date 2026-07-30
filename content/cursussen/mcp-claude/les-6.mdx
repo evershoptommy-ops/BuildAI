@@ -1,0 +1,69 @@
+# Een externe API integreren via MCP
+
+Tot nu toe verzon je server zijn antwoorden zelf. De echte waarde ontstaat als hij een extern systeem ontsluit. In deze les bouw je een server die een echte API aanspreekt — het patroon dat je voor elke klantopdracht herhaalt.
+
+## De casus: een weer-server
+
+We gebruiken Open-Meteo (gratis, geen sleutel nodig) om het patroon te leren. Daarna vervang je "weer" door elk systeem dat je wilt: boekhouding, CRM, kassasysteem.
+
+```
+Bouw in mijn MCP-server een tool "weer_opvragen":
+- parameters: plaats (string), dagen (number 1-7, default 3)
+- zoek eerst de coördinaten op via de Open-Meteo geocoding API
+- haal dan de verwachting op via de forecast API
+- geef per dag: datum, min/max temperatuur, neerslagkans
+- als de plaats niet gevonden wordt: een nette melding, geen fout
+```
+
+## Het integratiepatroon (dit onthoud je)
+
+Elke externe integratie heeft dezelfde vier lagen in de handler:
+
+```typescript
+async ({ plaats, dagen }) => {
+  // 1. VERTALEN: gebruikersinvoer → wat de API nodig heeft
+  const coords = await zoekCoordinaten(plaats)
+  if (!coords) {
+    return { content: [{ type: "text", text: `Plaats "${plaats}" niet gevonden. Probeer een grotere plaatsnaam.` }] }
+  }
+
+  // 2. OPHALEN: de daadwerkelijke API-call, met timeout
+  const data = await haalVerwachting(coords, dagen)
+
+  // 3. FILTEREN: alleen wat relevant is — nooit de ruwe respons
+  const perDag = data.daily.time.map((datum, i) => ({
+    datum,
+    min: data.daily.temperature_2m_min[i],
+    max: data.daily.temperature_2m_max[i],
+    neerslag: data.daily.precipitation_probability_max[i],
+  }))
+
+  // 4. PRESENTEREN: compact en leesbaar voor Claude
+  const regels = perDag.map(d =>
+    `${d.datum}: ${d.min}–${d.max}°C, ${d.neerslag}% neerslagkans`
+  ).join("\n")
+  return { content: [{ type: "text", text: `Verwachting ${plaats}:\n${regels}` }] }
+}
+```
+
+**Vertalen → ophalen → filteren → presenteren.** Schrijf het op een briefje; dit is elke integratie die je ooit bouwt.
+
+## Waarom filteren zo belangrijk is
+
+De ruwe respons van Open-Meteo is duizenden regels JSON. Stuur je die integraal naar Claude, dan betaal je ervoor in tokens én in kwaliteit — het model moet het relevante er zelf uitvissen. Jouw server is de plek waar je van ruwe data betekenisvolle informatie maakt. Vuistregel: **de tool-output moet passen op één beeldscherm.**
+
+## Authenticatie bij echte API's
+
+Open-Meteo is sleutelloos; je klant-API's niet. Het patroon ken je uit les 5: sleutel via het `env`-blok van de client-configuratie, vroege controle bij de start. Nieuw is deze regel: **laat de sleutel nooit in tool-output of foutmeldingen lekken**. Een fout als `401 bij https://api.x.nl?key=sk-geheim` gaat rechtstreeks Claude's context in — filter zulke URL's uit je meldingen.
+
+> **Pro tip:** zet een timeout van 10 seconden op elke externe call (AbortController). Zonder timeout laat een hangende API jouw hele server — en daarmee het gesprek van je gebruiker — bevriezen. Liever "de weerdienst reageert niet, probeer het zo nog eens" dan een oneindige wachtcursor.
+
+## Samenvatting
+
+- Elke integratie volgt hetzelfde patroon: vertalen → ophalen → filteren → presenteren
+- Filter agressief: de tool-output moet op één scherm passen, nooit de ruwe API-respons doorsturen
+- Timeouts op elke call en API-sleutels die nooit in output of foutmeldingen kunnen lekken
+
+## Opdracht
+
+Bouw de weer-tool en test hem met een bestaande plaats, een typefout ("Amsterdm") en een niet-bestaande plaats. Vervang daarna Open-Meteo door een API uit jouw les-1-lijstje en bouw dezelfde vier lagen. Dat is je eerste échte MCP-integratie.

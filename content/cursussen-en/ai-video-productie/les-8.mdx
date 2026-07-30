@@ -1,0 +1,55 @@
+# Automatically editing videos with CapCut templates
+
+Editing is where the individual pieces — avatar video, captions, b-roll — come together into one whole. In this lesson you'll build a fixed editing structure: first as a CapCut template for manual work, then as an ffmpeg script for the fully automated route.
+
+## The editing formula for short videos
+
+Good shorts editing is surprisingly formulaic:
+
+1. **Opening (0-3s):** avatar full-frame, hook text large, sharp from the first frame — no fade-in (every fade costs you viewers)
+2. **Rhythm:** a cut every 4-7 seconds — b-roll layered on top, a zoom step on the avatar (105-115%), or a text accent
+3. **B-roll as a layer:** the avatar audio keeps running underneath the b-roll; clips of 2-4 seconds, never longer
+4. **Zoom steps:** subtle digital zooms on emphasis moments (your [DIRECTION] layer already marked them)
+5. **Closing:** back to the avatar for the CTA, ending on a still, readable frame
+
+This is exactly what your DIRECTION layer from lesson 4 describes — the editing executes it.
+
+## Route 1: the CapCut template (manual work, but fast manual work)
+
+Build your master project in CapCut once: import a finished video, edit it completely according to the formula (captions preset from lesson 6, your style, your zoom moments), and save the project as a template. For every subsequent video: duplicate the project, replace the avatar video and the b-roll clips, and shift the cuts to the correct moments from the DIRECTION layer. Once you've got the hang of it, this takes 10-15 minutes per video — fine for 2-3 videos a week, too much for ten.
+
+## Route 2: ffmpeg editing (the pipeline route)
+
+For volume, you automate the formula with ffmpeg — the tool captions.py already uses:
+
+```
+Build montage.py with Claude Code:
+- Input: avatar video, broll-manifest.json (lesson 7), captions .ass (lesson 6),
+  and the DIRECTION layer with timestamps
+- Editing with ffmpeg:
+  1. B-roll clips as an overlay at the timestamps from the manifest
+     (avatar audio keeps running), each 2-4 sec, with a 2-frame crossfade
+  2. Zoom steps at the [zoom] markers from the DIRECTION layer
+     (scale 1.0 → 1.1 over 8 frames)
+  3. Burn in captions (.ass style)
+  4. Output: 1080x1920, H.264, suitable for TikTok/Reels upload
+- CLI and batch mode (entire videos/ folder), resumable via the production log
+```
+
+Expect an afternoon of iterating with Claude Code — ffmpeg filter chains are powerful but finicky. Test after every build step with a single video and judge it on your phone (not your monitor): that's where it needs to work.
+
+## Which route is right for you
+
+Honest advice: start with the CapCut template, even if automation is your end goal. In five videos you'll learn your own editing taste — which rhythm, how much zoom, which b-roll duration — and you'll then feed those parameters into montage.py. Automating something you've never done by hand produces a pipeline that reflects someone else's taste.
+
+> **Pro tip:** turn your first three ffmpeg videos and three CapCut videos into a blind test: shuffle them and have someone (or yourself, a week later) guess which ones are automated. Every time the automated version gets spotted, dig deeper: what gave it away? That answer ("the zooms feel mechanical," "b-roll transitions are too abrupt") is literally your next parameter for montage.py. After two or three rounds of this, the difference disappears — and that's the moment your pipeline is truly finished.
+
+## Recap
+
+- The editing formula: a tight opening with no fade, a cut every 4-7 seconds, b-roll as a 2-4s overlay, zoom steps on emphasis, a still closing frame
+- CapCut template for the learning phase (10-15 min/video), ffmpeg script for volume — both execute the same DIRECTION layer
+- First learn your taste by hand, then automate; the blind test tells you when the pipeline is ready
+
+## Assignment
+
+Build your CapCut master template and use it to fully edit one video. Then build montage.py with Claude Code and have it edit the same video. Run the blind comparison and note at least two parameters the automated version needs to adopt from your manual work.

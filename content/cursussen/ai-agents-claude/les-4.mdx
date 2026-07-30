@@ -1,0 +1,70 @@
+# Claude als orchestrator: system prompts opbouwen
+
+De orchestrator is het brein van je agent: hij leest de directive, ziet de situatie en beslist welk script draait. In deze les bouw je hem — inclusief de system prompt die hem in het gareel houdt.
+
+## Hoe de orchestrator-loop werkt
+
+De kern van elke agent is een verrassend eenvoudige lus:
+
+1. Verzamel de situatie (directive + beschikbare scripts + laatste resultaten)
+2. Vraag Claude: wat is de volgende actie?
+3. Voer die actie uit (draai het script dat Claude kiest)
+4. Geef het resultaat terug aan Claude
+5. Herhaal tot Claude zegt: klaar
+
+## De system prompt van de orchestrator
+
+De system prompt bepaalt hoe strak je agent zich gedraagt. Dit is een bewezen basis:
+
+```
+Je bent de orchestrator van een geautomatiseerd systeem.
+
+Je taak: voer de directive uit die de gebruiker meestuurt.
+
+Regels:
+- Je kunt UITSLUITEND handelen door één van de beschikbare scripts
+  aan te roepen. Je voert nooit zelf taken uit.
+- Antwoord altijd met precies één JSON-object:
+  {"actie": "script_naam", "parameters": {...}, "reden": "..."}
+  of {"actie": "klaar", "samenvatting": "..."}
+- Houd je strikt aan de regels in de directive.
+- Bij situaties die de directive niet dekt: kies {"actie": "klaar"}
+  met een uitleg. Improviseer nooit.
+
+Beschikbare scripts:
+{scripts_lijst}
+```
+
+## Waarom JSON-output?
+
+Je Python-loop moet het antwoord van Claude kunnen *parsen*. Vrije tekst ("Ik ga nu eerst even het nieuws ophalen!") is onbruikbaar; `{"actie": "haal_nieuws", ...}` kun je rechtstreeks uitvoeren. Het veld `"reden"` is er voor jou: dat wordt je logboek, en het is onbetaalbaar bij het debuggen.
+
+## De loop in Python
+
+Vraag Claude Code:
+
+```
+Schrijf agent.py: een loop die (1) de directive en scriptlijst inleest,
+(2) de Claude API aanroept met bovenstaande system prompt, (3) het
+JSON-antwoord parset, (4) het gekozen script uitvoert via subprocess,
+(5) de output terugstuurt naar Claude, en (6) stopt bij actie "klaar"
+of na maximaal 15 rondes.
+```
+
+Die laatste voorwaarde — **maximaal 15 rondes** — is je noodrem. Een agent die in een kringetje redeneert, brandt anders je API-tegoed op.
+
+## Testen zonder risico
+
+Draai de eerste versies met een `--droog` vlag: de loop print welk script hij zóu draaien, zonder het echt te doen. Zo zie je de beslissingen van je orchestrator voordat er ook maar één e-mail vertrekt.
+
+> **Pro tip:** geef de orchestrator per ronde alleen de informatie die hij voor dié beslissing nodig heeft. De verleiding is om alle eerdere output mee te blijven sturen "voor de context" — maar een overvolle context maakt beslissingen slechter én duurder. Vat afgeronde stappen samen in één regel: "stap 1 gelukt, 12 artikelen opgehaald".
+
+## Samenvatting
+
+- De orchestrator is een lus: situatie → Claude beslist in JSON → script draait → resultaat terug → herhaal
+- De system prompt dwingt af: alleen scripts aanroepen, altijd JSON, nooit improviseren, en een harde rondelimiet
+- Test met een droogloop-vlag zodat je beslissingen ziet voordat er echte acties gebeuren
+
+## Opdracht
+
+Bouw agent.py met Claude Code en draai hem in droogloop-modus op jouw directive uit les 3. Lees de "reden"-velden van elke beslissing: kiest de orchestrator de stappen die jij verwachtte? Zo nee — is het gat in je directive of in je system prompt?

@@ -1,0 +1,68 @@
+# Contentgap-analyse bouwen
+
+De vraag die elke klant stelt: "waar laten wij kansen liggen?" De contentgap-analyse geeft het antwoord met data: zoekwoorden waar concurrenten op scoren en jij niet. Dit is het meest verkochte SEO-product — en jouw agent maakt het in minuten.
+
+## Wat een contentgap is
+
+Drie concurrenten scoren alle drie in de top 10 op "boekhouding uitbesteden kosten" — jouw klant staat nergens. Dat is een gap: bewezen vraag (concurrenten investeren erin én scoren), maar geen eigen antwoord. Een lijst van zulke gaps, gesorteerd op waarde, is een kant-en-klare contentkalender.
+
+## Stap 1: ranked keywords per domein
+
+Het endpoint `ranked_keywords` uit les 2 geeft alle zoekwoorden waar een domein op scoort:
+
+```
+Schrijf ranked.py met dfs_client:
+- input: --domein concurrent.nl --limit 1000
+- haal ranked keywords op: keyword, positie, zoekvolume, url
+- filter: positie <= 20, volume >= 30
+- output: ranked_[domein].json
+```
+
+## Stap 2: de vergelijking
+
+```
+Schrijf gap.py:
+- input: --eigen klant.nl --concurrenten a.nl,b.nl,c.nl
+- draai ranked.py voor alle vier de domeinen
+- bereken: zoekwoorden waar >= 2 concurrenten in de top 20 staan
+  en het eigen domein niet in de top 50
+- verrijk elk gap-keyword met: welke concurrenten, hun beste positie,
+  het zoekvolume
+- output: gaps.json, gesorteerd op volume
+```
+
+De regel "minimaal 2 concurrenten" is belangrijk: één concurrent met een goede positie kan toeval zijn of een uithoek van hun business — twee of drie betekent dat het onderwerp structureel bij de markt hoort.
+
+## Stap 3: Claude prioriteert
+
+Een lijst van 400 gaps is nog steeds werk. Claude maakt er een plan van:
+
+```
+Hier zijn de contentgaps van [klant] t.o.v. drie concurrenten,
+plus een omschrijving van wat [klant] doet en verkoopt.
+
+1. Verwijder gaps die niet bij de business passen (leg per stuk
+   kort uit waarom)
+2. Cluster de rest per onderwerp (zelfde aanpak als eerder)
+3. Prioriteer de clusters op: commerciële waarde × volume × haalbaarheid
+4. Geef een top 10 met per item: welke pagina bouwen, welke
+   zoekwoorden die dekt, en het gezamenlijke volume
+```
+
+Die eerste stap — irrelevante gaps schrappen mét reden — is wat het rapport professioneel maakt. Een concurrent kan scoren op "vacature boekhouder" terwijl jouw klant helemaal niet werft; een domme gap-lijst zet dat er gewoon in.
+
+## Van analyse naar contentkalender
+
+De top 10 uit stap 3 ís de contentkalender voor de komende maanden: tien pagina's, elk met onderbouwing (wie scoort er al, hoeveel zoekvolume, waarom past het). Combineer per item met de SERP-analyse uit les 4 en je weet ook nog *hoe* elke pagina eruit moet zien.
+
+> **Pro tip:** de keuze van concurrenten bepaalt de kwaliteit van de hele analyse. Vraag de klant niet alleen "wie zijn je concurrenten" — check het met data. Draai ranked.py voor het eigen domein, pak de top 20 zoekwoorden en kijk wíé daar werkelijk boven ze staat. De echte SEO-concurrent is vaak een vergelijkingssite of vakblad dat de klant zelf nooit zou noemen.
+
+## Samenvatting
+
+- Een gap = bewezen vraag (≥2 concurrenten in top 20) zonder eigen antwoord (zelf niet in top 50)
+- Scripts rekenen de gaps uit; Claude schrapt wat niet bij de business past en prioriteert de rest
+- De output is een onderbouwde contentkalender — het best verkopende SEO-product dat er is
+
+## Opdracht
+
+Draai de volledige gap-analyse voor een echte site (je eigen, of een lokale ondernemer die je kent) tegen drie datagedreven gekozen concurrenten. Presenteer de top 10 aan iemand die de business kent en vraag: "welke drie zou jij als eerste bouwen?" — hun antwoord leert je hoe klanten naar deze rapporten kijken.

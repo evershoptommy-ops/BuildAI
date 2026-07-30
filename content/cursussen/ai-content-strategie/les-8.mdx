@@ -1,0 +1,61 @@
+# Een content-ideeën agent bouwen die wekelijks levert
+
+Tot nu toe open je Claude als jíj eraan denkt. In deze les draai je dat om: je bouwt een agent die élke maandag vanzelf tien verse contentideeën in je mailbox legt — afgestemd op je strategie, zonder dat je erom hoeft te vragen.
+
+## Wat de agent gaat doen
+
+Elke week, automatisch:
+
+1. Je strategiedocumenten inlezen (persona's, tone of voice, pijlers)
+2. Bijhouden welke onderwerpen de afgelopen weken al behandeld zijn
+3. Tien nieuwe ideeën genereren, verdeeld volgens je pijler-verhouding
+4. Het resultaat naar je mailen als kant-en-klare lijst
+
+Dit is een klassieke agent-opzet uit de cursus AI Agents (Track 1): een script verzamelt en verstuurt (deterministisch), Claude bedenkt en beoordeelt (creatief). Heb je die cursus niet gedaan — geen probleem, je bouwt alles hieronder stap voor stap met Claude Code.
+
+## De projectstructuur
+
+Vraag Claude Code:
+
+```
+Maak een project ideeen-agent met:
+- strategie/ map met mijn drie documenten (personas.md, tone-of-voice.md,
+  contentpijlers.md)
+- historie.json: lijst van eerder gegenereerde onderwerpen
+- agent.py dat:
+  1. de strategiedocumenten en historie inleest
+  2. de Claude API aanroept (model: claude-sonnet-5) met de opdracht:
+     10 contentideeën volgens de pijler-verhouding, GEEN overlap met
+     de historie, per idee: pijler, hook, kernboodschap, platform
+  3. de nieuwe onderwerpen toevoegt aan historie.json
+  4. het resultaat mailt via Resend (API-key uit environment variable)
+- API-keys via environment variables, nooit in de code
+```
+
+Test eerst los: `python agent.py` moet een mail opleveren met tien ideeën. Werkt dat, dan is de agent klaar — nu nog het ritme.
+
+## Wekelijks laten draaien
+
+De eenvoudigste opties, van simpel naar robuust:
+
+- **Windows Taakplanner / macOS launchd:** draait op je eigen computer, elke maandag 08:00. Gratis, maar je computer moet aanstaan
+- **GitHub Actions:** gratis cron in de cloud — zet het project in een (private) repo met een workflow op schedule `0 7 * * 1`
+- **VPS of Raspberry Pi:** als je die al hebt draaien uit eerdere cursussen, is een cronjob één regel
+
+Voor de meesten is GitHub Actions de sweet spot: geen server nodig, draait altijd, en je API-keys staan veilig in de repository secrets.
+
+## De historie is het geheim
+
+Zonder historie genereert de agent elke week dezelfde tien voor de hand liggende ideeën. Mét historie dwingt hij zichzelf steeds dieper in je pijlers. Na drie maanden zit er een lijst van 120+ behandelde onderwerpen in — en worden de nieuwe ideeën juist orgineler in plaats van uitgeputter, omdat het makkelijke laaghangende fruit op is.
+
+> **Pro tip:** laat de agent per idee een "verwachting" meegeven (bereik / engagement / leads, met één zin waarom) en bewaar die in de historie. Over een paar weken, als je in les 9 prestaties gaat analyseren, kun je Claude's verwachtingen naast de werkelijke cijfers leggen. Dat traint niet alleen jouw gevoel voor wat werkt — je kunt de leerpunten ook terugvoeren in de agent-prompt, waardoor de ideeën elke maand beter worden.
+
+## Samenvatting
+
+- De ideeën-agent leest je strategiedocumenten, vermijdt herhaling via een historie-bestand en mailt wekelijks tien ideeën
+- Script (verzamelen, mailen) en Claude (bedenken) hebben elk hun rol — de klassieke agent-architectuur
+- GitHub Actions is de simpelste gratis manier om hem écht elke week te laten draaien; de historie maakt ideeën beter naarmate de lijst groeit
+
+## Opdracht
+
+Bouw de ideeën-agent, test hem lokaal, en zet hem op een wekelijks schema (Taakplanner of GitHub Actions). Bewijs dat hij werkt: laat hem twee keer draaien en controleer dat de tweede run géén onderwerpen uit de eerste herhaalt.

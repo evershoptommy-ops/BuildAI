@@ -1,0 +1,59 @@
+# Shopify Admin API koppelen
+
+Naast WordPress is er een tweede wereld waar content geld waard is: webshops. In deze les koppel je je agent aan Shopify — de opstap naar productbeschrijvingen op schaal (les 7).
+
+## Hoe Shopify's API-toegang werkt
+
+Shopify regelt API-toegang via **custom apps** per winkel:
+
+1. Shopify-admin → **Instellingen → Apps en verkoopkanalen → Apps ontwikkelen**
+2. **App maken** → naam: `content-agent`
+3. Bij **Configuration** kies je de API-scopes — de rechten van je agent:
+   - `read_products` en `write_products` (productteksten)
+   - `read_content` en `write_content` (blogartikelen)
+4. **Install app** → kopieer het **Admin API access token** (begint met `shpat_`)
+
+Dat token is je sleutel; het hoort — je kent het ritueel — in een environment variable, nooit in code.
+
+## De Admin API: REST met een versienummer
+
+Shopify's endpoints hebben een versie in de URL:
+
+```
+https://jouw-winkel.myshopify.com/admin/api/2026-01/products.json
+```
+
+Authenticatie is één header: `X-Shopify-Access-Token: shpat_...`. Verder is het gewone REST — na WordPress voelt dit meteen vertrouwd.
+
+```
+Schrijf shopify_client.py:
+- winkel-URL en token uit environment variables (SHOP_URL, SHOP_TOKEN)
+- get_products(limit): id, titel, huidige beschrijving (body_html), tags
+- update_product(id, body_html): werk de beschrijving bij
+- get_blogs() en maak_blogpost(blog_id, titel, html): voor de blogkant
+- respecteer de rate limit: max 2 verzoeken per seconde (zie headers)
+```
+
+## De rate limit serieus nemen
+
+Shopify hanteert een leaky bucket: standaard 2 verzoeken per seconde. De respons-header `X-Shopify-Shop-Api-Call-Limit` toont je stand (`32/40`). Bij overschrijding krijg je 429 met een `Retry-After`-header. Bouw dit gedrag standaard in je client: even wachten bij hoge stand, netjes opvolgen bij 429. Bij bulkruns (les 8) is dit het verschil tussen soepel draaien en halverwege geblokkeerd worden.
+
+## Testen: development store
+
+Net als bij WordPress: niet oefenen op de winkel van een klant. Maak via een (gratis) Shopify Partners-account een **development store** aan — een volledige winkel zonder kosten, met testproducten. Alles in les 7 en 8 draait daar eerst.
+
+## Waar zit hier het geld?
+
+Even de zakelijke bril op: een webshop met 800 producten heeft 800 beschrijvingen nodig — uniek (duplicate content schaadt SEO), verkopend, en in de merkstem. Handmatig is dat maanden werk dat dus vrijwel nooit gebeurt: de helft van de Nederlandse webshops draait op fabrikantteksten die op dertig andere shops staan. Jouw agent lost dat op in een nacht. Onthoud dit — les 7 bouwt het, en het is een van de best verkopende diensten uit deze hele track.
+
+> **Pro tip:** haal bij get_products altijd ook het veld tags en product_type op. Die metadata is straks goud voor je briefings: een product met tag "duurzaam" en type "kinderspeelgoed" krijgt een heel andere tekst dan tag "sale" en type "gereedschap". De beste productteksten komen uit de data die de winkel al heeft.
+
+## Samenvatting
+
+- Toegang via een custom app per winkel met minimale scopes; het shpat_-token is je sleutel
+- De Admin API is versioned REST met een strikte rate limit (2/sec) — bouw het wachten in je client
+- Oefen op een gratis development store; de commerciële kans is unieke productteksten op schaal
+
+## Opdracht
+
+Maak een development store met tien testproducten (Shopify kan voorbeelddata genereren), zet de custom app op en bouw shopify_client.py. Haal de producten op en werk er één beschrijving handmatig bij via de API. Volgende les doet Claude dat — voor allemaal tegelijk.

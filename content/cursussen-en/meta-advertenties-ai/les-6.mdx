@@ -1,0 +1,60 @@
+# Generating headlines and descriptions at scale
+
+After the image, the headline is the most-viewed element of your ad — and it gets less than a second, on average. In this lesson, you'll build a headline machine: dozens of variants per ad, systematically generated, filtered on a single criterion: does this stop a thumb?
+
+## What a headline should do (and what a description may do)
+
+**The headline** (max ~40 characters before truncation on mobile) has one job: compress the core promise. No subordinate clauses, no nuance — just the essence. "Never worry about VAT again" does more work than "We help freelancers with their quarterly tax filing."
+
+**The description** (the gray line underneath, not always shown) is for the supporting fact: "€1,400 back on average · 4.9★ (127 reviews)." Never count on it being read; it may reinforce, but should never carry anything essential.
+
+## The five headline archetypes
+
+1. **The result:** "€1,400 back on average" — the endpoint, concrete
+2. **The promise-without-pain:** "Bookkeeping without the hassle" — result + removed friction
+3. **The question:** "Paying too much tax?" — triggers self-check
+4. **The customer phrase:** taken literally from your audience.md — "I finally understand my numbers"
+5. **The offer:** "Free intro call, this week" — conversion-stage only
+
+## Generating and filtering at scale
+
+```
+Offer: [description] — Stage: [x] — Audience document: [paste]
+
+Generate 25 headlines: 5 per archetype (result, promise-without-pain,
+question, customer phrase, offer).
+
+Rules:
+- Maximum 40 characters per headline (count them, note the number after)
+- Concrete beats clever: a number or specific result wins over
+  a play on words
+- For archetype 4: use only wording taken from the audience document
+
+Then rank your own top 8 with one sentence of reasoning per headline.
+```
+
+Let Claude rank them, but decide for yourself — and use the filter question: *would this headline work if it were the only thing someone saw?* The headline needs to be able to stand on its own, because in some placements, that's literally the case.
+
+## Combining headlines and primary texts
+
+Meta lets you enter multiple headlines and texts per ad (multi-text) and combines them itself per viewer. The rule here: every headline must work with *every* primary text you provide. Test this explicitly:
+
+```
+Here are my 3 primary texts and 5 headlines: [paste]
+Check every combination (15 total): which combinations clash
+(double messaging, tone mismatch, repeating the same phrase)?
+```
+
+Any clashing combination ("Never worry about VAT again" over a text that opens with a joke about VAT stress) gets removed before it goes live.
+
+> **Pro tip:** the description line is the perfect spot for your "risk reverser" — the element that removes doubt at the decision moment: "14-day money-back guarantee," "Cancel anytime, monthly," "No credit card required." While everyone else ignores the description or crams in yet another promise, yours has exactly the sentence that clears the last hesitation — invisible work that shows up very visibly in the numbers.
+
+## Recap
+
+- The headline compresses the core promise into max 40 characters; the description supports with a fact but never carries anything essential
+- Generate 25 headlines using the five archetypes and filter with: "does it work if it's the only thing someone sees?"
+- With multi-text, every headline must fit every text — have Claude check the combinations for clashes
+
+## Assignment
+
+Generate your 25 headlines, pick your top 5, and write a matching description with a risk reverser for each one. Then run the combination check with your primary texts from lesson 5. Your ad copy set is now complete: 3 texts × 5 headlines × 5 descriptions, ready to build in lesson 7.

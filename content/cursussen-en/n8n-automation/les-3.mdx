@@ -1,0 +1,57 @@
+# Building your first workflow
+
+Time to get to know the canvas. Today you'll build a complete workflow — small but real — and learn the four concepts that everything in n8n revolves around: triggers, nodes, items, and executions.
+
+## The anatomy of a workflow
+
+- **Trigger:** the starting shot. A schedule, an incoming webhook, a new email
+- **Nodes:** the steps. Each node receives data, does something with it, passes data on
+- **Items:** the data itself. n8n always works with a *list* of items — even if there's only one. Every node runs once per item
+- **Execution:** one complete run from trigger to finish, with all intermediate results saved
+
+That third point — everything is a list — is *the* key n8n insight. Fetch five emails, and five items flow through your workflow, with every subsequent node doing its work five times. Understand this, and you understand n8n.
+
+## Building: the daily weather report
+
+Simple enough to follow, real enough to keep using:
+
+**1. The trigger.** New workflow → add a **Schedule Trigger** → every day at 7:30 AM.
+
+**2. Fetching data.** Add an **HTTP Request** node:
+
+```
+GET https://api.open-meteo.com/v1/forecast?latitude=52.37&longitude=4.89&daily=temperature_2m_max,precipitation_probability_max&timezone=Europe/Amsterdam
+```
+
+Click **Execute step** and check the output: there's your JSON, neatly packaged as an item.
+
+**3. Shaping the data.** Add an **Edit Fields (Set)** node and create two fields: `max_temp` and `rain_chance`. Here you'll get to know expressions — the mustache mechanism you use to pull data from previous nodes:
+
+```
+{{ $json.daily.temperature_2m_max[0] }}
+{{ $json.daily.precipitation_probability_max[0] }}
+```
+
+**4. Sending it.** Add a **Gmail** node (Send Message). n8n will ask for credentials — follow the OAuth flow. Subject line: `Weather report: {{ $json.max_temp }}°C, {{ $json.rain_chance }}% chance of rain`.
+
+**5. Activating.** First test the whole chain with **Execute workflow**. Does it work? Then flip the switch to **Active**. Tomorrow at 7:30 AM: your first automatic email.
+
+## Reviewing executions: your best teacher
+
+Click **Executions** on the left. Every run is listed there, and — this is the gold — you can click on any past execution and see exactly what went in and out per node. Debugging in n8n isn't guesswork, it's looking back. Make it a habit right away: after every run, open the execution and follow the data flow.
+
+## The thinking step that makes the difference
+
+You now have the universal pattern down: **trigger → fetch → transform → deliver**. Nearly every workflow you'll ever build — including the ones with Claude in them — is this pattern with different building blocks. Complexity in n8n is never a new theory; it's just more building blocks in the same pattern.
+
+> **Pro tip:** give every node a descriptive name right away (double-click the title): "Fetch weather," "Make readable," "Email myself." Three months from now — or when handing a workflow over to a client — a canvas full of "HTTP Request1" and "Set3" is unreadable. Clean names cost ten seconds and are the first thing that sets a professional workflow apart from a hobby project.
+
+## Recap
+
+- Four core concepts: trigger (start), nodes (steps), items (data as a list!), executions (saved runs)
+- Expressions ({{ $json.field }}) pull data from previous nodes — this is how you connect everything to everything
+- The universal pattern is trigger → fetch → transform → deliver; reviewing executions is your debugging method
+
+## Assignment
+
+Build and activate the weather report. Then extend it on your own with an If node: only send the email if the chance of rain is above 40% (otherwise, send nothing). This gives you your first branch — and introduces you to the If node, which shows up in every serious workflow.

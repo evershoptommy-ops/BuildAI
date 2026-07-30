@@ -1,6 +1,8 @@
-import { auth, currentUser } from '@clerk/nextjs/server'
+import { auth } from '@clerk/nextjs/server'
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { bundels } from '@/data/cursussen'
+import { getIsAdmin } from '@/lib/isAdmin'
 
 function adminClient() {
   return createClient(
@@ -10,24 +12,22 @@ function adminClient() {
   )
 }
 
-const ADMIN_EMAILS = (process.env.ADMIN_EMAILS ?? '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean)
+// "Premium" = geen upsell meer tonen in de sidebar. Naast legacy premium en
+// alles-in-één tellen ook de track-bundels mee — consistent met
+// getCursusToegang (audit 1C.3: een track-bundel-koper bleef anders "Upgraden" zien).
+const PREMIUM_PRODUCTEN = ['premium', ...bundels.map(b => b.id)]
 
 export async function GET() {
   const { userId } = await auth()
   if (!userId) return NextResponse.json({ premium: false, admin: false })
 
-  const user = await currentUser()
-  const email = user?.emailAddresses?.[0]?.emailAddress?.toLowerCase() ?? ''
-  const isAdmin = ADMIN_EMAILS.includes(email)
-
-  if (isAdmin) return NextResponse.json({ premium: true, admin: true })
+  if (await getIsAdmin()) return NextResponse.json({ premium: true, admin: true })
 
   const { data } = await adminClient()
     .from('user_purchases')
     .select('product')
     .eq('user_id', userId)
-    .eq('product', 'premium')
-    .single()
+    .in('product', PREMIUM_PRODUCTEN)
 
-  return NextResponse.json({ premium: !!data, admin: false })
+  return NextResponse.json({ premium: (data?.length ?? 0) > 0, admin: false })
 }

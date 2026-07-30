@@ -1,0 +1,73 @@
+# Connecting Claude as an AI node in n8n
+
+Today your workflow machine gets a brain. After this lesson, every workflow you build will be able to read, evaluate, summarize, and write — and that changes what "automation" actually means.
+
+## What AI adds to workflows
+
+Without AI, you only automate the predictable: if X, then Y. With Claude in the mix, you also automate the judgment work: *is this email a complaint or a question? Is this message urgent? What would a good reply look like?* That's precisely the work that, until now, "had to be done by a human" — and therefore the work where most of the time goes.
+
+## Setting up the connection
+
+**1. API key.** Create one at console.anthropic.com (or reuse one from earlier courses).
+
+**2. Credential in n8n.** Add a node and search for **Anthropic Chat Model** — or use the broader **Basic LLM Chain** node. In the credential field: **Create new credential**, then paste your key. Set it up once, and every workflow can use it.
+
+**3. Choose a model.** Pick a current Sonnet model — the best balance of quality and cost for workflow tasks.
+
+## Your first AI workflow: the email summarizer
+
+Upgrade the pattern from lesson 3:
+
+```
+Gmail Trigger (new email)
+  → Basic LLM Chain (Claude)
+  → Gmail (send summary to yourself)
+```
+
+The prompt in the LLM node — and this is where your prompt craftsmanship comes in:
+
+```
+Summarize this email for a busy business owner.
+
+<email>
+From: {{ $json.from }}
+Subject: {{ $json.subject }}
+{{ $json.text }}
+</email>
+
+Format:
+- Core point: one sentence
+- Action needed: yes/no + what
+- Urgency: high/normal/low
+```
+
+See what's happening? n8n's expressions (`{{ $json.text }}`) inject the workflow data directly into your prompt. n8n builds the context, Claude thinks, the workflow acts.
+
+## Structured output: AI that steers the workflow
+
+The summary is nice; the real work begins when Claude's answer **drives decisions**. Ask for JSON:
+
+```
+Respond with JSON only:
+{"category": "complaint|question|invoice|spam", "urgency": "high|normal|low"}
+```
+
+Follow that with an **If** or **Switch** node on `{{ $json.category }}`: complaints go to the #urgent Slack channel, invoices go to the admin folder, spam goes to the archive. This is the core pattern behind everything that follows: **Claude classifies, n8n routes.**
+
+In the LLM Chain node, use the structured output option (or an Output Parser) so n8n immediately makes the JSON response available as fields — no text parsing needed.
+
+## Costs: let's do the math
+
+Classifying an email costs roughly a thousand tokens — a fraction of a cent. A thousand emails a month: less than one euro. Compare that to the time it replaces, and you'll understand why this is the best-returning automation for small and mid-sized businesses. But as always: set a spending limit in the Anthropic console before you activate your workflows.
+
+> **Pro tip:** keep prompts in n8n short and move the intelligence into the node's system instruction (or a fixed block of text at the top of the prompt). The temptation is to cram long prompts into tiny fields for every workflow — messy and impossible to reuse. Better: copy your proven prompts from your prompt library, and in n8n only inject the variable parts using expressions. Library + n8n = every workflow starts at a professional level.
+
+## Recap
+
+- Claude in n8n = automating judgment work: classifying, summarizing, writing — via the Anthropic/LLM nodes
+- Expressions inject workflow data into your prompts; structured output turns Claude's answer into a control signal for If/Switch nodes
+- The core pattern: Claude classifies, n8n routes — for less than a cent per decision
+
+## Assignment
+
+Build the email classifier: new emails → Claude determines category + urgency (JSON) → a Switch node routes them (for example: urgent items to your phone via Telegram, the rest to a daily summary email). Let it run for a day on your real inbox and count how often it got it right — you'll tune that percentage up in lesson 5.

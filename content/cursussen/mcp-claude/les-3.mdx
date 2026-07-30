@@ -1,0 +1,76 @@
+# Je eerste MCP-server in TypeScript
+
+Vandaag gaat hij draaien: een werkende MCP-server die je in Claude Code aansluit. We beginnen bewust klein — één tool — zodat je de hele keten één keer volledig ziet.
+
+## Project opzetten
+
+Maak een nieuwe map en laat Claude Code het project inrichten:
+
+```
+Zet een TypeScript-project op voor een MCP-server:
+- npm project met typescript en @modelcontextprotocol/sdk
+- tsconfig voor Node, ES modules
+- src/index.ts als entrypoint
+- npm scripts: build en start
+```
+
+De SDK `@modelcontextprotocol/sdk` is het officiële pakket van Anthropic — die regelt al het protocolwerk uit les 2.
+
+## De minimale server
+
+Dit is een complete MCP-server met één tool:
+
+```typescript
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
+import { z } from "zod"
+
+const server = new McpServer({
+  name: "mijn-eerste-server",
+  version: "1.0.0",
+})
+
+server.tool(
+  "begroet",
+  "Begroet een persoon bij naam in het Nederlands",
+  { naam: z.string().describe("De naam van de persoon") },
+  async ({ naam }) => ({
+    content: [{ type: "text", text: `Hallo ${naam}, je MCP-server werkt!` }],
+  })
+)
+
+const transport = new StdioServerTransport()
+await server.connect(transport)
+```
+
+Lees hem van boven naar beneden: server aanmaken → tool registreren (naam, beschrijving, parameters, uitvoering) → verbinden via stdio. Dat is het hele skelet; elke server die je ooit bouwt is dit skelet met meer tools.
+
+## Aansluiten op Claude Code
+
+Bouw eerst (`npm run build`), en registreer de server dan:
+
+```
+claude mcp add mijn-eerste-server -- node /pad/naar/project/dist/index.js
+```
+
+Start een nieuwe Claude Code sessie en vraag: *"Begroet Tommy eens."* Claude herkent je tool, roept hem aan, en je ziet je eigen tekst terugkomen. Dat moment — Claude die jóúw code aanroept — is waar dit protocol om draait.
+
+## Als het niet werkt
+
+De drie klassiekers, in volgorde van waarschijnlijkheid:
+
+1. **Pad klopt niet** — gebruik het absolute pad naar `dist/index.js`, niet het relatieve
+2. **Niet gebouwd** — TypeScript moet eerst naar JavaScript (`npm run build`) na élke wijziging
+3. **console.log in je code** — stdio is het communicatiekanaal! Alles wat je naar stdout print, verstoort het protocol. Loggen doe je naar stderr: `console.error(...)`
+
+> **Pro tip:** die derde klassieker verdient een gouden lijst aan de muur. De meest verwarrende MCP-bugs ("server verbindt maar doet niets") komen door één achtergebleven console.log. Maak er een gewoonte van: in MCP-servers bestaat alleen console.error.
+
+## Samenvatting
+
+- Een MCP-server is een klein Node-programma: server aanmaken, tools registreren, verbinden via stdio
+- De officiële SDK plus zod regelen protocol en validatie — jij schrijft alleen de tool-logica
+- Registreren in Claude Code met claude mcp add; loggen mag uitsluitend naar stderr
+
+## Opdracht
+
+Bouw en registreer de begroet-server. Voeg daarna zélf een tweede tool toe: `reken_btw` die een bedrag aanneemt en het bedrag inclusief 21% btw teruggeeft. Test beide tools in één gesprek met Claude Code.

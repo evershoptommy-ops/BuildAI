@@ -1,0 +1,47 @@
+# TikTok Ads Manager: account instellen en structuur begrijpen
+
+Voordat er iets te adverteren valt, moet het fundament staan: een Business Center, een Ads Manager-account en de pixel. Deze les zet alles in één keer goed — en legt de campagnestructuur uit die je in de rest van de cursus vult.
+
+## De accountlagen
+
+TikTok organiseert zakelijke accounts in drie lagen, vergelijkbaar met Meta:
+
+1. **Business Center** (business.tiktok.com) — de overkoepelende organisatie: hier beheer je accounts, gebruikers en betaalmethoden. Ook als eenpitter wil je deze laag: hij maakt later klanten- of teamtoegang mogelijk zonder wachtwoorden te delen
+2. **Ads Manager-account** — de advertentieomgeving zelf, gekoppeld aan één adverteerder/merk
+3. **TikTok-account (organisch)** — je gewone profiel; koppel hem aan het Business Center, want Spark Ads (les 3) draaien op die koppeling
+
+Aanmaken duurt tien minuten: registreer het Business Center met je zakelijke mail, maak binnen dat center een Ads Manager-account aan (land, valuta — die kun je later niet wijzigen!), vul bedrijfs- en btw-gegevens in en koppel een betaalmethode.
+
+## De campagnestructuur: drie lagen, netter dan Meta
+
+```
+CAMPAGNE      → doel (bereik, verkeer, community-interactie, leads,
+                website-conversies)
+└─ ADVERTENTIEGROEP → doelgroep, plaatsing, budget, bod, planning,
+                      optimalisatiedoel
+   └─ ADVERTENTIE   → de video + tekst + CTA
+```
+
+Het werkt zoals Meta's campagne/adset/ad — met twee eigenaardigheden. Ten eerste: het **optimalisatiedoel** in de advertentiegroep (klikken vs. conversies bijvoorbeeld) heeft meer invloed dan het campagnedoel; kies conversies zodra je pixel data heeft. Ten tweede: TikTok adviseert een **minimaal dagbudget** per advertentiegroep (±€20-30) om de leerfase te doorlopen — met €5 per groep leert het algoritme te traag om ooit uit de testfase te komen.
+
+## De pixel: meten vanaf dag één
+
+De TikTok-pixel werkt zoals je van Meta kent: een script op je site dat gebeurtenissen (paginabezoek, lead, aankoop) terugstuurt. Instellen via Ads Manager → Middelen → Gebeurtenissen: kies "TikTok-pixel", installeer via je platform-integratie (Shopify, WordPress) of handmatig, en definieer je gebeurtenissen. Check de werking met de TikTok Pixel Helper (Chrome-extensie).
+
+Waarom dit vóór je eerste campagne moet: het algoritme optimaliseert op gebeurtenissen, en elke week pixel-data die je nu verzamelt maakt je latere conversie-campagnes goedkoper. Pixel vandaag, adverteren volgende week — die volgorde.
+
+## Wegwijs in het dashboard
+
+Drie plekken die je vaste haltes worden: **Campagne-overzicht** (de cijfers, kolommen aanpasbaar — bouw meteen een eigen weergave met CPM/CTR/CPC/conversies/frequentie), **Middelen** (pixel, doelgroepen, creaties — alles wat campagnes overleeft) en **Rapportage** (exports voor je Claude-analyses straks, zelfde ritme als je van de Meta-cursus kent).
+
+> **Pro tip:** vul bij het aanmaken van je Ads Manager-account de bedrijfsverificatie meteen volledig in (KvK-uittreksel uploaden), ook al is het optioneel. Niet-geverifieerde accounts lopen tegen lagere bestedingslimieten en strengere, tragere advertentie-beoordelingen aan — en je ontdekt dat pas op het moment dat je wilt opschalen en het niet kan. Tien minuten administratie nu voorkomt de klassieke "mijn account zit op slot"-frustratie op het slechtst denkbare moment.
+
+## Samenvatting
+
+- Drie accountlagen: Business Center (organisatie) → Ads Manager (adverteren) → gekoppeld organisch account (nodig voor Spark Ads)
+- De structuur is campagne → advertentiegroep → advertentie; het optimalisatiedoel per groep weegt zwaar en het dagbudget per groep moet ±€20-30 zijn om te kunnen leren
+- Pixel vóór campagnes: elke week data maakt conversie-optimalisatie later goedkoper — check hem met de Pixel Helper
+
+## Opdracht
+
+Zet de volledige stack op: Business Center, Ads Manager-account (met verificatie), koppeling met je organische TikTok-account en een werkende pixel op je site — bevestigd met de Pixel Helper. Bouw tot slot je eigen kolomweergave in het campagne-overzicht.

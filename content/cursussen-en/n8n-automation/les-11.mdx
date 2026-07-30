@@ -1,0 +1,51 @@
+# Debugging and Monitoring Workflows
+
+Workflows that stumble when you're testing them are annoying; workflows that grind to a halt at a client's site are a problem. This lesson gives you the professional tools: finding errors, catching errors, and *knowing* that everything is running.
+
+## Debugging: execution archaeology
+
+You already know the Executions list; now for the system. For every failing workflow:
+
+1. **Open the failed execution.** The red node is the crime scene; the error message is right there.
+2. **Check the input of the red node.** Nine times out of ten, the problem isn't the node itself, but unexpected data from an earlier step: an empty field, a missing key, a list where a single item was expected.
+3. **Pin the data and replay.** This is n8n's superpower: click on the input data of the red node and choose **pin**. Now you can adjust the node and rerun it with exactly the same data — without waiting for a new trigger. No "let me send another test email"; just replay until it works.
+
+The classics you'll run into: an expression pointing to a field that sometimes doesn't exist (`{{ $json.customer.name }}` while customer can be empty), date format mismatches, and items-versus-single-item confusion.
+
+## Error handling: the Error Workflow
+
+By default, a workflow fails silently — the execution turns red and nobody notices. The solution is called an **Error Workflow**:
+
+1. Create a new workflow with the **Error Trigger** node as its trigger
+2. Follow it with a Telegram/Slack message containing the workflow name, error message, and a link to the execution
+3. Set this on *all* your workflows (Settings → Error workflow): use this one
+
+Build it once, connect it everywhere. From now on, every crash reaches you within a minute — instead of three days later via a client asking why no emails are being answered anymore.
+
+## Inside the workflow itself: deliberate error paths
+
+For steps that are *allowed* to fail (an external API that occasionally hiccups), you don't want a crash — you want a plan B. Every node has two tools under Settings:
+
+- **Retry on Fail:** try 2-3 times with intervals in between — this quietly resolves most temporary API hiccups
+- **On Error: continue (using error output):** the node gets a second output for the error case, which you connect to an alternative path (skip, use a default value, send a notification)
+
+Recognize the philosophy? Temporary = retry, structural = notify and continue with what still works. Same recovery mindset as with the Python agents, different buttons.
+
+## Monitoring: knowing it's running
+
+Catching errors is half the job; the other half is noticing when *nothing is happening at all* (trigger broken, credential expired, service down). Two safety nets:
+
+- **The heartbeat:** a separate mini-workflow that checks daily whether your core workflows have had recent executions (via the n8n API, or simply by checking the log Sheet for fresh rows) and raises an alarm if not
+- **The weekly report:** every Friday, an automatic summary — number of executions per workflow, number of errors, anything notable — summarized by Claude in three sentences. For you now, and later as a monthly value demonstration for clients
+
+> **Pro tip:** expired credentials are cause of death number one for production workflows — OAuth tokens from Google and Meta sometimes expire after password changes or security events on the client's end. Build a weekly "credential check" into your heartbeat workflow: one minimal call per connected service (read one row, fetch one profile). If one fails, you'll know on Friday — not the client on Monday.
+
+## Recap
+
+- Debug via executions: check the input of the red node, pin the data, and replay until it works
+- One central Error Workflow reports every crash immediately; per-node Retry and error outputs handle the expected hiccups
+- Monitoring also means detecting silence: a heartbeat on fresh executions and a weekly credential check
+
+## Assignment
+
+Build the Error Workflow and connect it to all your existing workflows. Then sabotage your email workflow (rename a Sheet column) and confirm that you get a notification within a minute. Finally, build the heartbeat. From now on, you're running production — and starting from lesson 12, you can use that word on your invoices too.

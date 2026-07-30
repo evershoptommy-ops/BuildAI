@@ -1,0 +1,68 @@
+# Monitoring engagement: tracking likes, comments, and shares
+
+Publishing is broadcasting; growing is listening. In this lesson you'll expand the metrics layer into a full-fledged monitoring system: not just collecting numbers, but distilling signals from them — which post is exploding *right now*, which comment deserves immediate attention, and what does this week mean compared to last week?
+
+## From numbers to signals
+
+You already have raw metrics (meters.py, lesson 7). What's still missing is interpretation on three timescales:
+
+1. **Real-time (hourly):** is something special happening? A post growing 5x faster than your median deserves action now (answering comments, aligning your next post with it) — not next week in a report
+2. **Per post (48 hours):** the final result versus expectation — fuel for the self-learning part (lesson 11)
+3. **Per week:** the trend line — is the account growing, which pillar is driving that growth, what does the comparison with last week tell you?
+
+```
+Expand meters.py into monitor.py:
+
+- Every hour: metrics for all posts < 72 hours old + follower growth per platform
+- Signal detection (deterministic, no AI needed):
+  - OUTLIER: reach growth rate > 3x the median for that pillar
+  - STALLED: post performing < 25% of the median after 24 hours
+  - COMMENT SPIKE: more than X new comments in one hour
+- Signals → memory/signals.json + immediate alert for outliers
+```
+
+Note: the detection is deliberately dumb (thresholds, no AI). Signals need to be cheap and reliable; the interpretation — what does this mean and what do we do about it — is Claude's job in the weekly analysis and lessons 10-11.
+
+## Collecting comments: the second gold mine
+
+Comments are both an obligation (responding, lesson 10) and raw material (topics, language, objections — you know the principle from the scripts course). The collector:
+
+```
+Add to monitor.py:
+- Every hour: fetch new comments for posts < 7 days old
+  (all three platform clients have endpoints for this;
+  Instagram/Facebook: instagram_manage_comments permission)
+- Store per comment: post ID, text, author (hashed — privacy!),
+  timestamp, own like count
+- Hourly classification batch by Claude (haiku is sufficient — cheap and
+  fast for this work): QUESTION / COMPLIMENT / OBJECTION / SPAM / OTHER
+  → memory/comments.json with label
+```
+
+That classification is the groundwork for lesson 10 (automated replies) — and the QUESTION category feeds directly into your topic queue: every frequently asked question is a validated content idea.
+
+## The weekly report: making the numbers talk
+
+```
+Weekly (Monday morning, before your coffee moment):
+Claude analyzes performance.json + signals.json + comments.json:
+1. The week in 3 sentences (growth, outliers, notable events)
+2. Best and worst post per platform — with a hypothesis for why
+3. What the comments say: top 3 questions, emerging objections, sentiment
+4. Concrete next steps: 2-3 recommendations for the day plan
+   (automatically fed into the orchestrator)
+```
+
+Point 4 closes the first learning loop: the weekly report isn't reading material but input — Tuesday's orchestrator knows what Monday's analysis concluded.
+
+> **Pro tip:** also monitor the "silent metric": the number of profile visits and click-throughs to your website/bio link per week (all platforms report this in their insights). Likes and reach are the show; profile visits are purchase intent. A post with modest reach but many profile visits is commercially your best post of the week — and without this metric in your weekly report, you'd have written it off as a loser. Have the weekly analysis explicitly rank on **both** axes: attention and intent.
+
+## Recap
+
+- Three timescales: real-time signals (dumb thresholds, immediate alerts), 48-hour final results (learning fuel), and the weekly trend (report)
+- Comments are collected every hour and classified by Claude — questions are validated content ideas, objections are advertising raw material
+- The weekly report ends in recommendations that automatically feed into the orchestrator — analysis becomes action without an extra step
+
+## Assignment
+
+Build monitor.py with signal detection and comment classification, and let it run for a week alongside your publishing agent. Read the first weekly report critically: do the hypotheses about best/worst post match your gut feeling? Wherever it doesn't quite fit, refine the analysis prompt.

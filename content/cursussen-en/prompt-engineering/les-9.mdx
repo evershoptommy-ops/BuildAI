@@ -1,0 +1,58 @@
+# Testing and Iterating on Prompts
+
+"It worked fine yesterday" — without testing, every prompt change is a gamble. In this lesson, you'll build the habit (and the mini-tooling) to improve prompts the way you improve code: with evidence.
+
+## Why your gut feeling isn't enough
+
+Tweaking a prompt based on one good response is training on chance. Language models vary; a single result tells you very little. What you need is small but formal: a **test set** and a **fixed measurement method**. Sounds heavy, but it isn't — twenty cases and an afternoon of setup.
+
+## Step 1: the test set
+
+Collect 15-25 realistic input cases for your task, spread across three categories:
+
+- **Standard (60%):** the everyday cases that come up regularly
+- **Edge cases (30%):** empty input, extremely long input, missing information, unusual characters
+- **Pitfalls (10%):** cases where the prompt previously went wrong — every production incident becomes a test case
+
+Store them as JSON, with the input and (where possible) the expected result or requirements for each case.
+
+## Step 2: the test loop
+
+```
+Write prompt_test.py:
+- input: a prompt file + the test set
+- run every case (low temperature, 2x per case)
+- evaluate each result:
+  a) hard checks in code: does it parse as JSON? are the
+     required fields present? is the length within limits?
+  b) soft checks via a judge prompt: quality score 1-10
+     on the criteria relevant to this task
+- output: a score breakdown per case and a total
+```
+
+Recognize (b)? That's your quality inspector from the content pipeline, now deployed as a testing tool. Hard checks catch format errors, the judge catches quality decay.
+
+## Step 3: iterating with discipline
+
+The rules of professional prompt tuning:
+
+1. **One change per round.** Change three things at once and the score goes up, and you still don't know why.
+2. **Run the entire set.** The classic trap: a fix for edge case 17 that wrecks the score on ten standard cases. Only the full run reveals that.
+3. **Log every version.** Prompt version (git!), test score, date. After ten rounds, you want to be able to say: version 7 was the best, revert to that.
+4. **Stop in time.** Going from 6.2 to 8.5 is an afternoon's work; going from 8.5 to 9.0 costs a week and is rarely worth it. Know what's good enough for the application.
+
+## The forgotten half: testing when things change from the outside
+
+Your prompt can stay the same while the world around it changes: a new Claude model, different input data, a client with unusual material. So run your test set: with every model switch, with every new client on the same pipeline, and periodically (monthly) in production. Your test set isn't a one-time project — it's your tool's insurance policy.
+
+> **Pro tip:** alongside your test set, keep a small "golden answers" file: for five standard cases, the answer you consider perfect. Have the judge compare new results against these ("does this meaningfully deviate from the golden answer?"). Absolute scores drift — comparison against a fixed anchor doesn't. This is the cheapest stability mechanism there is.
+
+## Recap
+
+- Test set of 15-25 cases (standard + edge cases + past pitfalls); every incident becomes a test case
+- Measure with hard checks in code plus a judge prompt; iterate with one change per round across the full set
+- Test even without prompt changes: at model switches, new clients, and periodically — with golden answers as a fixed anchor
+
+## Assignment
+
+Build a test set of fifteen cases for your most important prompt and run the test loop on the current version — that's your baseline. Then do three improvement rounds following the discipline (one change, full set, logging). How many points do you gain in three rounds? Most people: more than from three months of random tweaking.

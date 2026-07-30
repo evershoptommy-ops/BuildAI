@@ -1,0 +1,58 @@
+# How Chrome extensions work: manifest.json explained
+
+Every Chrome extension — from ad blockers to password managers — is built from the same three building blocks. Once you see them, an extension suddenly stops being magic.
+
+## The three building blocks
+
+1. **manifest.json** — your extension's passport: name, version, and which permissions it needs
+2. **The popup** — the little window that opens when you click the icon (just HTML and CSS)
+3. **Content scripts** — code that runs on the web page itself, for example to read selected text
+
+## The manifest for your extension
+
+Ask Claude Code:
+
+```
+Create a manifest.json for a Chrome extension called "Summarizer"
+with a popup, and permission to read the active tab. Manifest version 3.
+```
+
+The result:
+
+```json
+{
+  "manifest_version": 3,
+  "name": "Summarizer",
+  "version": "1.0",
+  "description": "Summarizes selected text into 3 bullet points",
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "permissions": ["activeTab", "scripting", "storage"]
+}
+```
+
+## What do these lines mean?
+
+- `manifest_version: 3` — Chrome's current extension format; version 2 is no longer accepted
+- `action.default_popup` — which HTML file opens when the icon is clicked
+- `permissions` — what your extension is allowed to do. **Only ask for what you actually need**: `activeTab` (read the current page after a click), `scripting` (run code on the page), and `storage` (save settings like your API key)
+
+## Loading your extension for the first time
+
+1. Open Chrome and go to `chrome://extensions`
+2. Turn on **Developer mode** in the top right
+3. Click **Load unpacked** and select your project folder
+4. Your extension appears in the list — with an error about the missing popup.html, and that's expected: you'll build that in the next lesson
+
+> **Pro tip:** the fewer permissions you ask for, the faster Google approves your extension, and the more users will feel comfortable installing it. An extension that requests "read all websites" when it only needs the active tab loses half its installs.
+
+## Recap
+
+- Every Chrome extension = manifest.json + popup + (optional) content scripts
+- The manifest describes name, version, and permissions — only ask for what you actually need
+- Using chrome://extensions with Developer mode, you can load your extension locally, without the Web Store
+
+## Assignment
+
+Load your extension in Chrome using developer mode. Then check your two favorite installed extensions to see which permissions they request (click Details in chrome://extensions). Can you now recognize what they're doing?

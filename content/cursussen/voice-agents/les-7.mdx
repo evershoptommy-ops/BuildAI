@@ -1,0 +1,45 @@
+# De agent testen en verfijnen
+
+Jij weet hoe je agent bedoeld is — en daarom ben jij zijn slechtste tester. Deze les geeft je het testprotocol waarmee je een voice agent klaar maakt voor échte bellers, plus de meetlat om "goed genoeg" objectief te maken.
+
+## Het drietraps-testprotocol
+
+**Trap 1: het scriptboek (jij).** Bel je agent en werk systematisch je scenario-lijst af — inmiddels: de vijf gesprekken uit les 1, de vier randgevallen uit les 5, de faal-scenario's uit les 6. Elke run na élke wijziging. Saai? Ja. Maar een voice agent heeft geen "even snel in de browser checken" — bellen ís je testomgeving.
+
+**Trap 2: vreemde oren (5-8 mensen).** Vraag mensen die de agent niet kennen om te bellen met een simpele opdracht ("maak een afspraak voor knippen, volgende week"). Geef verder níéts mee. Luister de opnames terug en let op wat jij nooit meer hoort: waar aarzelen ze, waar praten ze door de agent heen, welke woorden gebruiken ze die jij niet had voorzien ("kan ik ook gewoon morgen langskomen ofzo?").
+
+**Trap 3: de schaduwperiode (bij een echte klant).** De agent draait parallel: hij neemt alleen op buiten openingstijden, of na de zesde rinkel als niemand opneemt. Laag risico, echte bellers, echte data. Twee weken schaduwdraaien levert meer verbeterpunten dan een maand zelf testen — en het is precies de pilot-vorm die je in les 8 verkoopt.
+
+## De meetlat: vier getallen
+
+Definieer "goed genoeg" vóór je live gaat, en meet per week:
+
+1. **Taakvoltooiing:** % gesprekken waarin de beller kreeg waarvoor hij belde (afspraak geboekt, vraag beantwoord, terugbelverzoek genoteerd). Streef: >80%
+2. **Escalatie-kwaliteit:** % gesprekken dat correct werd doorverbonden/teruggebeld wanneer dat moest. Streef: 100% — dit is de heilige uitweg
+3. **Ophangers:** % bellers dat afhaakt vóór het doel. Onder de 10% is sterk
+4. **Gespreksduur:** een afspraakgesprek hoort in 1,5–2,5 minuut te kunnen; structureel langer betekent dat de flow ergens rondzingt
+
+De transcripten en audio uit de Conversation History geven je alle grondstof; een wekelijks half uurtje luisteren en turven volstaat op deze schaal.
+
+## De verfijn-lus
+
+Zelfde discipline als bij prompt-testen, met de voice-twist:
+
+1. Verzamel een week aan gesprekken
+2. Markeer elk haper-moment en categoriseer: **flow** (verkeerde vraag/volgorde), **kennis** (antwoord ontbrak), **verstaan** (naam/tijd fout gehoord), **stem** (uitspraak, tempo)
+3. Fix per categorie op de juiste plek: flow → system prompt, kennis → kennisbank/tools, verstaan → bevestigingsregels aanscherpen, stem → les 3-schuiven
+4. Draai trap 1 opnieuw, dan pas live
+
+Eén categorie verdient extra aandacht: **verstaan**. Namen en telefoonnummers zijn de foutgevoeligste momenten van elk gesprek. De remedie is altijd dezelfde: terugherhalen en laten bevestigen ("Ik noteer nul-zes, twaalf, drie-vier-vijf... klopt dat?"). Kost drie seconden, voorkomt de fout die een no-show én een boze klant oplevert.
+
+> **Pro tip:** bewaar je beste en je slechtste gespreksopname van elke week (geanonimiseerd, met toestemming van de zaak). De slechtste is je werkvoorraad; de beste is je demo-materiaal voor les 8 — niets overtuigt een prospect zo hard als het beluisteren van een echt gesprek waarin een echte beller om 21:40 een afspraak boekt. Verkoop-goud dat je testproces gratis produceert.
+
+## Samenvatting
+
+- Drie testtrappen: zelf het scriptboek, vreemde oren zonder briefing, en twee weken schaduwdraaien bij een echte zaak
+- Vier metrics maken kwaliteit objectief: taakvoltooiing >80%, escalatie 100%, ophangers <10%, duur 1,5-2,5 min
+- Categoriseer haperingen (flow/kennis/verstaan/stem) en fix op de juiste plek; namen en nummers altijd terugherhalen
+
+## Opdracht
+
+Voer trap 1 en 2 volledig uit (minimaal vijf vreemde bellers) en bereken je vier metrics. Maak de top-vijf haperlijst, fix ze via de categorie-aanpak en meet opnieuw. Haal je de streefwaarden? Dan is je agent klaar voor een schaduwperiode — en jij voor het verkoopgesprek van les 8.

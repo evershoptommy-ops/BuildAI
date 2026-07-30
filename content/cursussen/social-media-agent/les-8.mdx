@@ -1,0 +1,70 @@
+# Automatisch publiceren naar alle drie platformen
+
+Alle onderdelen bestaan — nu de verbindende laag die er één systeem van maakt: de publicatie-motor die de wachtrij bewaakt, op de juiste momenten naar de juiste platformen publiceert, en netjes rapporteert wat er gebeurd is. Na deze les draait de kerncyclus van je agent end-to-end.
+
+## De wachtrij als hart van het systeem
+
+Alles komt samen in `geheugen/wachtrij.json` — elke post doorloopt dezelfde statussen:
+
+```
+gepland → geproduceerd → wacht_op_goedkeuring → goedgekeurd
+→ gepubliceerd (of: afgewezen / vastgelopen / verlopen)
+```
+
+De publicatie-motor is een bewaker van die wachtrij:
+
+```
+Bouw publicist.py met Claude Code:
+
+- Draait elke 10 minuten (cron):
+  1. Pak alle posts met status "goedgekeurd" waarvan het geplande
+     tijdstip is aangebroken
+  2. Routeer naar de juiste client: tiktok_client / instagram_client /
+     facebook_client, met de platform-specifieke caption uit de post
+  3. Bij succes: status → "gepubliceerd", post-id en werkelijk tijdstip
+     in post_historie.json
+  4. Bij falen: éénmaal retry na 5 minuten; daarna status → "vastgelopen"
+     met foutdetails, en een melding naar mij
+- Grondwet-checks vóór élke publicatie: STOP-bestand afwezig?
+  daglimiet per platform niet bereikt? goedkeuring niet ouder dan 48u?
+- Verlopen content: goedgekeurde trend-posts ouder dan hun
+  houdbaarheid (veld in de post) → status "verlopen", nooit publiceren
+```
+
+Die laatste regel voorkomt het pijnlijkste agent-falen: een inhaker op een trend van vorige week die alsnog live gaat omdat hij nog in de wachtrij stond.
+
+## Volgorde en afhankelijkheden tussen platformen
+
+Soms wil je regie over de volgorde: de TikTok eerst (organische test), de Instagram-versie een dag later alleen als de TikTok goed liep. Dat kan declaratief in de wachtrij: een post krijgt een optioneel veld `wacht_op: {post_id, voorwaarde: "bereik > 1000", timeout_uren: 48}`. De publicist checkt de voorwaarde via prestaties.json en publiceert, laat vervallen, of publiceert bij timeout alsnog (jouw keuze per post). Hiermee bouw je de vliegwiel-strategie uit de TikTok Ads-cursus — organisch testen, dan verspreiden — als geautomatiseerd gedrag in.
+
+## Het dagverslag: vertrouwen door transparantie
+
+Een autonoom systeem verdient vertrouwen door te laten zien wat het doet:
+
+```
+Dagelijks om 22:00 (onderdeel van publicist.py of apart):
+Claude schrijft het dagverslag uit de logs:
+- Gepubliceerd vandaag: per platform, met link
+- Wachtend op mijn goedkeuring: aantal + oudste
+- Vastgelopen of verlopen: wat en waarom
+- Morgen gepland: het dagplan in twee zinnen
+→ via mail of Telegram, maximaal 10 regels
+```
+
+Tien regels per dag lezen is de hele beheerlast van een systeem dat drie platformen vult. Als het verslag drie dagen achter elkaar saai is, werkt alles.
+
+## De eerste volledige week
+
+Draai het complete systeem nu een week op halve kracht (één post per platform per dag) vóór je opschaalt. Waar je op let: kloppen de geplande tijdstippen met wat werkelijk gepubliceerd werd (wachtrij-vertraging?), zijn er vastlopers en waaróm (meestal: token-verversing of media-formaat), en voelt de goedkeuringsronde als controle of als corvee? Dat laatste bepaalt je klep-instelling: wie elke dag alles goedkeurt zonder te lezen, kan de klep beter op steekproef zetten (bijvoorbeeld: video's altijd, tekstposts automatisch na 4 uur).
+
+> **Pro tip:** geef elke gepubliceerde post een "vingerafdruk" in post_historie.json: een hash van de content plus het onderwerpen-veld. Laat de publicist vóór elke publicatie checken of een vrijwel identieke vingerafdruk de afgelopen 60 dagen al gepubliceerd is — over álle platformen heen. Dit vangt de subtielste dubbelganger-fout: het dagplan dat na drie weken hetzelfde onderwerp opnieuw kiest met nét andere woorden, wat je publiek wél opvalt maar je onderwerp-check van les 5 (die op exacte titels matcht) niet.
+
+## Samenvatting
+
+- De wachtrij met statussen is het hart; de publicist bewaakt hem elke 10 minuten met grondwet-checks, retry-logica en houdbaarheids-bewaking
+- Afhankelijkheden tussen posts (organisch testen → dan verspreiden) zijn declaratieve wachtrij-velden, geen handwerk
+- Het dagverslag van tien regels is je hele beheerlast — en de klep mag naar steekproef zodra goedkeuren corvee wordt
+
+## Opdracht
+
+Bouw publicist.py met de volledige status-cyclus en het dagverslag, en draai het complete systeem één week op halve kracht. Verzamel de vastlopers en los de top-oorzaak structureel op. Na deze week heb je een agent die dagelijks autonoom naar drie platformen publiceert — de rest van de cursus maakt hem slimmer.

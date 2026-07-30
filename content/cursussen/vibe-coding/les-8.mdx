@@ -1,0 +1,58 @@
+# Deployen op Vercel
+
+Je app werkt, de kassa rinkelt in testmodus — tijd voor een echt adres op het echte internet. Deployen is tegenwoordig de makkelijkste stap van het hele traject, mits je de vijf details kent die het verschil maken tussen "live" en "goed live".
+
+## De route: GitHub → Vercel
+
+Dankzij je les 4-brug is de zwaarste stap al gezet — je code staat in GitHub. Vercel (het hostingplatform van de makers van Next.js, met een gratis tier die voor een micro-SaaS lang volstaat) koppelt daar rechtstreeks op:
+
+1. Account op **vercel.com** (log in met GitHub)
+2. **Add New Project** → kies je repository → Vercel herkent het framework automatisch
+3. **Environment variables:** dít is de stap die aandacht vraagt — zo meteen apart
+4. **Deploy** → twee minuten later heb je een werkende URL
+
+Vanaf nu geldt: elke push naar GitHub = automatisch een nieuwe deployment. Jouw Lovable-wijzigingen én je Claude Code-commits gaan dus vanzelf live. (Lovable kan zelf ook hosten — prima om mee te beginnen; Vercel geeft je meer controle en het professionelere groeipad.)
+
+## Environment variables: de sleutels verhuizen mee
+
+Je app praat met Supabase en Stripe via sleutels die (terecht) niet in de code staan. Die moet je productie-omgeving apart krijgen: Vercel → Project → Settings → Environment Variables. De checklist:
+
+- Supabase URL + anon key
+- Stripe publishable + secret key — **de live-sleutels, niet de test!**
+- De Stripe webhook-secret (zie hieronder)
+
+Vergeten sleutels zijn dé oorzaak van "lokaal werkt het wel": de app bouwt prima en crasht bij de eerste database-aanraking.
+
+## De domein- en verwijzings-rondgang
+
+Een echt product verdient een echt domein (~€10/jaar, koppelen in Vercel → Domains). Maar met een nieuw adres moeten drie diensten wéten waar je woont — de rondgang die iedereen half vergeet:
+
+1. **Supabase:** Site URL en redirect-URL's naar je domein (anders breken de verificatie- en resetmails — de les 6-klassieker)
+2. **Stripe:** de webhook-endpoint aanmaken op `https://jouwdomein.nl/api/webhook` (live-modus!) en de nieuwe webhook-secret in Vercel zetten
+3. **Google OAuth:** je domein toevoegen aan de toegestane redirect-URL's in de Cloud Console
+
+## De lanceer-checklist
+
+Voor je het adres deelt, één rondje productie-verificatie — alles wat je al kunt, nu op het echte adres:
+
+- Registreren met een vers e-mailadres (komt de mail aan? juiste links?)
+- De kernflow op mobiel én desktop
+- Eén echte betaling + check in het Stripe-dashboard (live-modus)
+- De RLS-tweeaccountstest, één laatste keer
+- Een 404 (verzonnen URL) — krijg je een nette pagina?
+
+## Iets van monitoring (klein maar echt)
+
+Je wilt weten dat het draait zónder er dagelijks naar te kijken. Minimaal: Vercel's ingebouwde analytics aan (één klik) en een gratis uptime-monitor (UptimeRobot: elke 5 minuten een check, mail bij downtime). Herken je de heartbeat-filosofie uit de andere cursussen? Zelfde principe, kleinste vorm.
+
+> **Pro tip:** maak van je Vercel-preview-deployments een gewoonte: elke branch/PR krijgt automatisch zijn eigen test-URL naast productie. Grotere wijziging op komst? Laat Claude Code op een branch werken, bekijk het resultaat op de preview-URL — desnoods op je telefoon vanaf de bank — en merge pas als het bevalt. Productie blijft heilig, en jij experimenteert zonder zenuwen. Dit is de goedkoopste professionaliteit die Vercel je cadeau doet.
+
+## Samenvatting
+
+- GitHub → Vercel = automatische deployments bij elke push; environment variables (mét live-Stripe-sleutels) zijn de kritieke stap
+- De verwijzings-rondgang na het domein: Supabase Site URL, Stripe webhook + secret, Google OAuth redirects
+- Lanceer-checklist op het echte adres, uptime-monitor erbij, en preview-deployments voor experimenten zonder zenuwen
+
+## Opdracht
+
+Deploy naar Vercel, koppel je domein en voer de volledige verwijzings-rondgang plus lanceer-checklist uit. Zet de uptime-monitor aan. Stuur daarna het adres naar precies één persoon die je vertrouwt met de vraag "maak een account en probeer het" — hun ervaring is je laatste generale voor les 9: echte gebruikers werven.

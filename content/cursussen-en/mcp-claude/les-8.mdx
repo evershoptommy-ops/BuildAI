@@ -1,0 +1,52 @@
+# Integrating MCP into Claude Code
+
+For you as a builder, Claude Code is the most powerful MCP client available: it combines your tools with file management, terminal, and code. In this lesson, you'll learn to put MCP servers to work in real Claude Code workflows.
+
+## Why MCP + Claude Code is so powerful
+
+In Claude Desktop, your server answers questions. In Claude Code, it becomes part of a **workflow**. Example with an accounting server:
+
+```
+Find all outstanding invoices older than 30 days, create a reminder
+email per client in the reminders/ folder, and put a summary
+in overdue.md
+```
+
+Claude Code then combines your MCP tool (finding invoices) with its own tools (writing files) into one smooth task. Your server delivers the data; Claude Code does something with it. That's a whole category more useful than simple question-and-answer.
+
+## Scopes: where does each server belong?
+
+Claude Code has three registration levels:
+
+- **Project** (default, stored in `.mcp.json` in your project folder) — for servers tied to a single project, like the database server for that specific project. Bonus: this file can be committed to git, so your entire team gets the server automatically.
+- **User** (`--scope user`) — for servers you want everywhere: your notes, your task list.
+- **Local** (`--scope local`) — just for you, only in this project; for example, with your personal API key.
+
+That `.mcp.json` in git is an underrated superpower: a new teammate runs `git clone`, opens Claude Code, and instantly has all the project tools.
+
+## Developing your server with Claude Code
+
+The best loop: you use Claude Code to build your MCP server, and also to test it:
+
+1. Ask Claude Code to add a new tool to your server
+2. `npm run build`
+3. Start a new session (servers are loaded at startup) and test the tool in conversation
+4. Something not working? Paste the behavior back into Claude Code and have it fixed
+
+Remember step 3: **a new session after every build**. A running session doesn't see your changes — this is the #1 source of "it's still not doing it" frustration.
+
+## MCP in your agent workflows
+
+Have you taken the AI Agents course? Then you'll see the connection: Claude Code can act as an orchestrator with your MCP tools as extra hands. A directive like "check inventory every week and create orders" becomes executable as soon as there's an MCP server that exposes the point-of-sale system. MCP servers are reusable building blocks for every agent you'll go on to build.
+
+> **Pro tip:** give your MCP tools names that don't clash with what Claude Code can already do. A tool called "read_file" causes confusion — Claude Code already has file access. Prefix your tools with your domain if needed: accounting_find_invoice, inventory_count_product. Clear boundaries mean better tool selection.
+
+## Recap
+
+- In Claude Code, your MCP tools become part of complete workflows, combined with files and terminal
+- Three scopes: project (.mcp.json, shareable via git), user (everywhere), and local (just you, this project)
+- Start a new session after every rebuild, and choose tool names that don't clash with built-in capabilities
+
+## Assignment
+
+Register your server at the project level so `.mcp.json` ends up in git. Then come up with one workflow instruction that combines your MCP tool with at least two built-in Claude Code actions (writing a file, looking something up, editing code) and run it. That result is what you'll show clients next.

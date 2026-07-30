@@ -23,6 +23,8 @@ export default function Beacon() {
       fetch('/api/beacon', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        // user_id sturen we bewust NIET mee: de server leest dat uit de sessie,
+        // zodat niemand pageviews aan een ander account kan toeschrijven.
         body: JSON.stringify({ session_id: sessionId, path: pathname }),
         keepalive: true,
       }).catch(() => {})

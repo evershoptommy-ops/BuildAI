@@ -1,0 +1,67 @@
+# Automatically generating videos via the HeyGen API
+
+Up to now, you've been clicking around in the HeyGen interface. From this lesson onward, that's over: you'll build a script with Claude Code that calls the HeyGen API — script in, video out. This is the pivot point of the course: from here on, every step is programmable.
+
+## How the HeyGen API works
+
+The pattern is simple and asynchronous:
+
+1. **POST** to the generate endpoint with your script, avatar ID, and voice ID → you get back a `video_id`
+2. **Poll:** periodically check the status (`processing` → `completed`)
+3. **Download:** once `completed`, you get a video URL — fetch it and save it locally
+
+Generation takes a few minutes depending on the length; your script waits patiently until it's done. API costs run through credits — check your balance in the dashboard and do the math: one credit bundle is usually more than enough for dozens of short videos per month.
+
+## Building the generator with Claude Code
+
+```
+Build heygen_generator.py:
+
+- Configuration from .env: HEYGEN_API_KEY, default avatar_id and voice_id
+  (my fixed cast from the casting session)
+- Function generate_video(script_text, output_path):
+  1. POST to the HeyGen video generate API (v2): script as input_text,
+     dimension 1080x1920 (9:16), my avatar and voice
+  2. Poll the status every 30 seconds, log progress, timeout after 20 min
+  3. Download the video on completed to output_path
+  4. Return a dict: {status, video_path, duration, credits_used}
+- Error handling: clear messages for invalid key, insufficient credits,
+  content rejection; retry with backoff on network errors
+- CLI: python heygen_generator.py script.txt output.mp4
+```
+
+Have Claude Code follow the current API documentation (docs.heygen.com) — endpoints and field names change from time to time, and Claude Code can pull up the docs while it builds. Test with the SPEAK layer of your golden script from lesson 4.
+
+## From one to many: the batch generator
+
+The real work is bulk. Extend it:
+
+```
+Add batch mode to heygen_generator.py:
+- Input: a scripts/ folder with .txt files (SPEAK layer per video)
+- Generate them one by one (HeyGen processes limited parallel jobs),
+  output to videos/[scriptname].mp4
+- Save the metadata for each video to a production log (JSON):
+  scriptname, video_id, duration, status, date
+- Skip scripts that already have a completed video in the log
+  (resumable, like we always do)
+- Final report: X generated, Y skipped, Z failed + reason
+```
+
+Recognize the pattern from the translation and agent scripts of earlier courses: idempotent, logged, resumable. Ten scripts in the folder, one command, go grab a coffee — ten videos in the output folder.
+
+## The chain so far
+
+Combining lessons 4 and 5, you already have half a pipeline running: Claude writes scripts (via chat, or via the API later in lesson 10) → `scripts/` folder → batch generator → `videos/` folder. The upcoming lessons will build out the back end further: adding captions, adding b-roll, and publishing.
+
+> **Pro tip:** save the actual script text in your production log too, not just the file name. A month from now, you'll want to answer questions like "which scripts produced the videos that performed well?" — and for that, script and video need to be inseparably linked. This one JSON field now is the difference between data and anecdotes in lesson 11 (quality control) and in your later performance analyses.
+
+## Recap
+
+- The HeyGen API works asynchronously: generate → poll → download; Claude Code builds the wrapper in an afternoon
+- Batch mode with a production log (idempotent, resumable) makes bulk production possible: a folder of scripts in, a folder of videos out
+- Link script text and video in the log — that link is your future analytics gold
+
+## Assignment
+
+Build the generator with Claude Code and test it with one golden script. Then fill the scripts folder with the three scripts from lesson 4 and run the batch. Check the production log: does it contain all the metadata and the script texts?

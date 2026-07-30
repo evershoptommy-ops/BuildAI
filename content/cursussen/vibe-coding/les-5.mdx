@@ -1,0 +1,61 @@
+# Database koppelen met Supabase
+
+Tot nu toe leeft je app op nep-data die verdwijnt bij elke refresh. Vandaag krijgt hij een geheugen: een echte database waarin het werk van je gebruikers veilig staat. En je leert de twee begrippen die het verschil maken tussen een veilige en een lekke app.
+
+## Supabase in het kort
+
+Supabase is een complete backend als dienst, gebouwd op PostgreSQL: database, login-systeem (les 6), bestandsopslag en API's — met een gratis tier die je eerste honderden gebruikers dekt. Lovable heeft een native integratie, en cruciaal (les 2!): het Supabase-project staat onder **jouw** account. Jouw data, jouw eigendom, meeneembaar.
+
+## De koppeling en het datamodel
+
+Verbind in Lovable je Supabase-account (Integrations → Supabase → verbind je project). Beschrijf daarna je datamodel — in gedrag, niet in databasetermen:
+
+```
+Vervang de nep-data door echte opslag in Supabase:
+- Een gebruiker heeft projecten (naam, omschrijving, status,
+  aangemaakt-datum)
+- Elk project heeft taken (titel, klaar ja/nee, deadline)
+- Gebruikers zien en bewerken UITSLUITEND hun eigen projecten
+  en taken
+```
+
+Lovable genereert de tabellen, de koppelingen én — let op — de beveiligingsregels. Over die laatste gaan we het hebben, want daar staat of valt alles.
+
+## Row Level Security: het begrip dat je móét kennen
+
+Eén stukje techniek dat je als vibe-coder echt moet snappen. Je database is via internet bereikbaar (zo werkt Supabase). Wat houdt gebruiker A tegen om de projecten van gebruiker B op te vragen? **Row Level Security (RLS):** regels op de database zelf die per rij bepalen wie hem mag zien of bewerken ("een rij is alleen zichtbaar voor de gebruiker wiens id in de eigenaar-kolom staat").
+
+Waarom dit jouw aandacht verdient: het beruchtste faalpatroon van vibe-coded apps is een database zonder (of met te ruime) RLS — alle gebruikersdata leesbaar voor wie de API weet te vinden. Er zijn pijnlijke publieke voorbeelden. De controle kost je twee prompts:
+
+```
+1. "Staat Row Level Security aan op alle tabellen? Toon me per
+   tabel welke policies er gelden, uitgelegd in gewone taal."
+2. "Schrijf een test die als gebruiker A probeert de data van
+   gebruiker B te lezen en te bewerken. Wat gebeurt er?"
+```
+
+Elke tabel zonder RLS of met een "iedereen mag alles"-policy: direct laten repareren. Dit ritueel herhaal je na elke wijziging aan het datamodel — het is jouw beveiligingsgordel.
+
+## Testen met echte data
+
+Nu de nep-data weg is, test je opnieuw — met het oog op de nieuwe foutcategorieën:
+
+- **De lege staat:** een verse gebruiker heeft nul projecten — toont de app dan de vriendelijke uitleg (les 3) of een kale foutmelding?
+- **Volharding:** maak data aan, ververs, log uit en in — staat alles er nog?
+- **De verboden deur:** maak twee testaccounts en probeer via account B bij de data van A (de RLS-test hierboven, maar dan met de hand)
+
+## Kijken in je eigen database
+
+Open het Supabase-dashboard → Table Editor: daar staan je tabellen, met de echte rijen die je app zojuist schreef. Maak er een gewoonte van hier af en toe te kijken — het ontmystificeert "de database" en je ziet meteen of er rommel in sluipt (dubbele rijen, lege velden). Het is jouw data; ken je voorraadkast.
+
+> **Pro tip:** vraag Lovable of Claude Code om een "verwijder mijn account en al mijn data"-functie, nú, terwijl de app nog klein is. Twee redenen: de AVG geeft gebruikers dat recht (en jij wilt geen handmatige verwijderverzoeken afhandelen), en het dwingt het datamodel netjes te zijn — álles wat aan een gebruiker hangt moet vindbaar en wisbaar zijn. Er later aan beginnen is archeologie; nu is het één prompt.
+
+## Samenvatting
+
+- Supabase onder je eigen account geeft je app een echte database; beschrijf het datamodel in gedrag, niet in techniek
+- Row Level Security is het éne technische begrip dat je moet kennen: controleer na elke modelwijziging dat elke tabel dichte policies heeft
+- Test de nieuwe categorieën: lege staat, volharding, en de verboden deur tussen twee accounts
+
+## Opdracht
+
+Koppel Supabase, vervang de nep-data en voer het volledige RLS-ritueel uit (beide prompts plus de handmatige twee-accounts-test). Bouw daarna de account-verwijderfunctie. Maak tot slot vijf echte records aan en vind ze terug in de Table Editor — je app heeft nu een geheugen, en jij weet waar het woont.

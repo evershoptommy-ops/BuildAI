@@ -1,0 +1,59 @@
+# Automatisch reageren op comments met Claude
+
+Een account dat reageert, groeit sneller: het algoritme leest gesprek als relevantie, en kijkers die antwoord krijgen komen terug. Maar honderd comments per dag handmatig beantwoorden schaalt niet. In deze les bouw je de reactie-laag — met de zorgvuldigheid die geautomatiseerd communiceren namens jouw merk vereist.
+
+## Eerst de principes, dan de code
+
+Automatisch reageren is het gevoeligste onderdeel van de hele agent: hier spreekt de machine rechtstreeks met échte mensen, publiek, namens jou. Drie principes uit de grondwet:
+
+1. **Niet elke comment verdient een reactie.** Spam negeer je, haat rapporteer/verwijder je, en een simpele "🔥" heeft genoeg aan een like. Reageren op alles oogt robotisch — precies wat je wilt vermijden
+2. **Sommige comments verdienen alléén een mens.** Klachten, persoonlijke verhalen, juridisch getinte vragen, boze klanten: die gaan naar jouw wachtrij, altijd. De schade van één misplaatste AI-reactie op een gevoelig moment is groter dan de winst van duizend geautomatiseerde antwoorden
+3. **Wees niet stiekem.** De reacties zijn kort, behulpzaam en in jouw stem — maar doe niet alsof er een team van tien man klaarzit. Authenticiteit is het doel, niet de illusie van aanwezigheid
+
+## De reactie-router
+
+De classificatie uit les 9 (VRAAG / COMPLIMENT / BEZWAAR / SPAM / OVERIG) wordt nu een beslisboom:
+
+```
+Bouw reageerder.py:
+
+Per nieuw geclassificeerd comment:
+- SPAM → negeren (nooit reageren, voedt alleen meer spam)
+- COMPLIMENT kort ("top!", emoji's) → like via de API, geen tekstreactie
+- COMPLIMENT met inhoud → korte, warme reactie (Claude, direct publiceren)
+- VRAAG, feitelijk over content/product → Claude-antwoord MET
+  kennisbank-check (zie hieronder) → direct of via steekproef-klep
+- BEZWAAR, zakelijk → Claude-conceptantwoord → ALTIJD jouw wachtrij
+- Alles met emotie, klacht, persoonlijk verhaal → jouw wachtrij,
+  met Claude-concept klaar om aan te passen
+- Twijfel over de classificatie zelf → jouw wachtrij
+```
+
+## Reacties in jouw stem, met jouw kennis
+
+De reactie-prompt leunt op twee documenten: je tone of voice (kort! comments zijn geen essays) en een **kennisbank** — `strategie/antwoorden.md` met de feiten waar reacties op mogen bouwen: je prijzen, je werkwijze, links die je mag delen, en de standaard-doorverwijzing ("stuur ons een DM voor je specifieke situatie"). De harde regel in de prompt: **staat het antwoord niet in de kennisbank, dan geen feitelijke claim** — dan wordt het een doorverwijzing. Een agent die prijzen verzint in je comments is geen assistent maar een aansprakelijkheid.
+
+```
+Reactie-prompt (kern):
+"Schrijf een reactie op deze comment namens [merk]. Toon: [tone of voice,
+comment-variant: korter, warmer]. Kennisbank: [antwoorden.md].
+Regels: max 2 zinnen. Geen feiten buiten de kennisbank — bij ontbrekende
+info: vriendelijke doorverwijzing naar DM. Geen emoji-stapels.
+Als de comment een contentidee suggereert: beantwoord én noteer het idee."
+```
+
+## Timing en dosering
+
+Reageer als een mens zou reageren: binnen het uur op verse posts (daar is de algoritme-impact het grootst), verspreid en niet in machinegeweer-tempo (de publicist-discipline geldt ook hier), en met een dagmaximum in de grondwet. En het snelle antwoord op de comment ónder je eigen verse post is er één om te koesteren: de eerste vijf comments bepalen mede de eerste algoritme-test — daar mag de reageerder prioriteit geven.
+
+> **Pro tip:** log élke geautomatiseerde reactie met zijn context en check wekelijks de vervolg-reacties: kreeg het AI-antwoord een like van de vrager, een vervolgvraag, of stilte? Die drie uitkomsten zijn je kwaliteitsmeting — veel stilte na reacties betekent dat ze technisch kloppen maar niet landen (te generiek, te snel, te glad). Ook hier geldt de kalibratie-discipline: de eerste twee weken lees je álle reacties na, daarna alleen de steekproef. Vertrouwen in een sprekende agent bouw je in dezelfde stappen op als bij een nieuwe medewerker.
+
+## Samenvatting
+
+- De router beslist per comment-type: negeren, liken, direct reageren, of naar jouw wachtrij — emotie en klachten gaan áltijd naar een mens
+- Reacties bouwen alleen op de kennisbank; buiten de kennisbank wordt elk antwoord een vriendelijke doorverwijzing — nooit verzonnen feiten
+- Reageer menselijk: snel op verse posts, gedoseerd, met dagmaximum — en meet de vervolg-reacties als kwaliteitssignaal
+
+## Opdracht
+
+Schrijf strategie/antwoorden.md (prijzen, werkwijze, links, doorverwijzingen) en bouw reageerder.py met de volledige router. Draai twee weken in kalibratie-modus: elke AI-reactie eerst langs jou. Meet daarna: welk percentage kon je ongewijzigd doorlaten? Boven de 90% mag de klep naar steekproef.

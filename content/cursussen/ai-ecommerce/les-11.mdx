@@ -1,0 +1,72 @@
+# Seizoensgebonden contentcalender automatiseren
+
+E-commerce leeft op een golfslag van momenten: Valentijn, Moederdag, back-to-school, Black Friday, kerst. Wie zijn content dán maakt, is te laat; wie in augustus aan kerst denkt, wint. Vandaag automatiseer je het vooruitdenken zelf.
+
+## Het probleem: seizoenswerk is altijd-te-laat-werk
+
+Elke winkeleigenaar kent de cyclus: "we moeten iets met Black Friday" — twee weken van tevoren, in paniek, half werk. Niet uit domheid maar omdat seizoenswerk **belangrijk-niet-urgent** is tot het ineens urgent-en-te-laat is. Systemen verslaan discipline: je bouwt een kalender die zichzelf vooruit denkt en het werk klaarzet vóór iemand eraan hoefde te denken.
+
+## Stap 1: de momenten-kalender als data
+
+```
+momenten.json — per moment:
+- naam, datum(bereik), relevantie voor deze winkel (1-5)
+- aanlooptijd per kanaal: Pinterest 60 dagen, SEO-content 90,
+  e-mail 14, social 7, advertenties 21
+- welke categorieën/producten passen erbij
+- wat we vorig jaar deden + wat het opleverde (groeit vanzelf)
+```
+
+Vul hem eenmalig met Claude ("genereer de Nederlandse e-commerce-momentenkalender voor een winkel in [niche], met relevantie-scores en onderbouwing") en cureer met de hand — jij weet dat Moederdag voor jouw niche een 5 is en Halloween een 1. De aanlooptijden per kanaal zijn de kern: zij maken van een datum een **werkschema**.
+
+## Stap 2: de vooruitkijk-agent
+
+Een wekelijkse cron die het rekenwerk doet:
+
+```
+Elke maandag:
+- welke momenten vallen binnen de aanlooptijd van welk kanaal?
+  (kerst - 60 dagen = eind oktober → Pinterest-werk NU)
+- genereer per actief moment × kanaal de werkorders:
+  → Pinterest: seizoenspins voor [passende producten] (les 4-pipeline)
+  → SEO: cadeaugidsen en seizoensartikelen (les 3 + content-cursus)
+  → e-mail: campagne-concepten voor de eigenaar
+  → advertenties: seizoenshoeken (les 9-generator)
+  → on-site: banner-teksten en collectie-intro's
+- zet alles als items in de bestaande wachtrijen — de pipelines
+  die het werk uitvoeren HEB je al
+```
+
+Dit is het architectuur-inzicht van deze les: de seizoens-agent bouwt geen nieuwe machines — hij is de **dirigent** die je bestaande machines (content, pins, ads) op het juiste moment de juiste opdrachten geeft. Laag 1-denken: de kalender is een directive die werkorders genereert.
+
+## Stap 3: seizoens-content die niet inwisselbaar is
+
+Het gevaar van geautomatiseerde seizoenscontent: hij klinkt als iedereen ("De feestdagen komen eraan! 🎄"). De remedie zit in de briefing:
+
+```
+Verplicht in elke seizoens-werkorder:
+- de connectie product ↔ moment concreet maken ("een plaid is
+  het cadeau voor mensen die 'doe maar iets kleins' zeggen")
+- minstens één stuk eigen data ("onze bestseller van vorig
+  december", "de meest gestelde vraag rond kerst: levertijd")
+- de praktische winkel-info die klanten écht zoeken: uiterste
+  besteldata, cadeauverpakking, retourregels rond feestdagen
+```
+
+Vooral dat laatste: de "uiterste besteldatum voor kerst"-pagina is elk jaar een van de best converterende pagina's van elke winkel — en bijna niemand maakt hem op tijd.
+
+## Stap 4: het draaiboek groeit vanzelf
+
+Na elk moment schrijft de agent de evaluatie terug in momenten.json: wat draaide, wat leverde het op (omzet-uplift, best presterende content), wat leerden we. Volgend jaar begint het moment niet bij nul maar bij "vorig jaar werkte X, dit jaar doen we X+". Na twee jaar is dat bestand het waardevolste marketingdocument van de winkel — en als je dit als dienst doet: onvervangbaar voor de klantrelatie.
+
+> **Pro tip:** plan óók de after-sales-momenten in de kalender: de week ná de feestdagen (retouren piekt — je les 7-pipeline schaalt op), januari (cadeaubon-inwisselaars: content "wat koop je van je bon"), en de stille periodes (dé bouwtijd voor alles uit deze cursus). Een kalender die alleen piek-momenten kent, plant de helft van het jaar niet — de winst van het systeem zit juist in dat het ook de dalen benut.
+
+## Samenvatting
+
+- Seizoenswerk faalt op timing, niet op kunde: een momenten-kalender met aanlooptijden per kanaal maakt van datums werkschema's
+- De vooruitkijk-agent is een dirigent: hij genereert werkorders voor de pipelines die je al hebt (pins, content, ads, e-mail)
+- Eigen data en praktische info (besteldata!) maken seizoenscontent onderscheidend, en elke evaluatie maakt volgend jaar sterker
+
+## Opdracht
+
+Bouw momenten.json voor je oefenwinkel (minimaal 10 momenten met relevantie en aanlooptijden) en de wekelijkse vooruitkijk-run. Draai hem en controleer: genereert hij voor het eerstvolgende relevante moment de juiste werkorders in de juiste wachtrijen? Maak tot slot de uiterste-besteldatum-pagina voor het komende feestmoment — de best renderende pagina die bijna niemand maakt.

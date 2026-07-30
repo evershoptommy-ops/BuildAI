@@ -1,0 +1,55 @@
+# Video's automatisch bewerken met CapCut templates
+
+Montage is waar de losse onderdelen — avatar-video, captions, b-roll — één geheel worden. In deze les bouw je een vaste montagestructuur: eerst als CapCut-template voor het handwerk, daarna als ffmpeg-script voor de volledig geautomatiseerde route.
+
+## De montageformule voor korte video's
+
+Goede shorts-montage is verrassend formulematig:
+
+1. **Opening (0-3s):** avatar vol in beeld, hook-tekst groot, direct scherp — geen fade-in (elke fade kost kijkers)
+2. **Ritme:** elke 4-7 seconden een wissel — b-roll erover, zoom-stap op de avatar (105-115%), of tekst-accent
+3. **B-roll als laag:** de avatar-audio loopt dóór onder de b-roll; fragmenten van 2-4 seconden, nooit langer
+4. **Zoom-stappen:** subtiele digitale zooms op nadruk-momenten (je [REGIE]-laag markeerde ze al)
+5. **Afsluiting:** terug naar de avatar voor de CTA, eindigen op een stilstaand, leesbaar frame
+
+Dit is precies wat je REGIE-laag uit les 4 beschrijft — de montage voert hem uit.
+
+## Route 1: de CapCut-template (handwerk, maar snel handwerk)
+
+Bouw één keer je master-project in CapCut: importeer een afgewerkte video, monteer hem volledig volgens de formule (captions-preset uit les 6, je stijl, je zoom-momenten), en sla het project op als sjabloon. Voor elke volgende video: dupliceer het project, vervang de avatar-video en de b-roll-fragmenten, schuif de wissels naar de juiste momenten uit de REGIE-laag. Geoefend kost dit 10-15 minuten per video — prima voor 2-3 video's per week, te veel voor tien.
+
+## Route 2: ffmpeg-montage (de pipeline-route)
+
+Voor volume automatiseer je de formule met ffmpeg — het gereedschap dat captions.py al gebruikt:
+
+```
+Bouw montage.py met Claude Code:
+- Input: avatar-video, broll-manifest.json (les 7), captions .ass (les 6),
+  en de REGIE-laag met tijdstippen
+- Montage met ffmpeg:
+  1. B-roll-fragmenten als overlay op de tijdstippen uit het manifest
+     (avatar-audio loopt door), elk 2-4 sec, met 2-frame crossfade
+  2. Zoom-stappen op de [zoom]-markeringen uit de REGIE-laag
+     (scale 1.0 → 1.1 over 8 frames)
+  3. Captions inbranden (.ass-stijl)
+  4. Output: 1080x1920, H.264, geschikt voor TikTok/Reels-upload
+- CLI én batch-modus (hele videos/-map), hervatbaar via het productie-log
+```
+
+Verwacht een middag itereren met Claude Code — ffmpeg-filterketens zijn krachtig maar kieskeurig. Test na elke bouwstap met één video en beoordeel op je telefoon (niet je monitor): dáár moet het werken.
+
+## Welke route voor wie
+
+Eerlijk advies: begin met de CapCut-template, ook als automatisering je einddoel is. Je leert er in vijf video's je eigen montagesmaak kennen — welk ritme, hoeveel zoom, welke b-roll-duur — en dié parameters geef je daarna aan montage.py. Automatiseren wat je nog nooit handmatig deed, levert een pipeline op die andermans smaak produceert.
+
+> **Pro tip:** maak van je eerste drie ffmpeg-video's en drie CapCut-video's een blinde test: zet ze door elkaar en laat iemand (of jezelf, een week later) raden welke geautomatiseerd zijn. Elke keer dat de geautomatiseerde versie herkend wordt, vraag dóór: waaraan zag je het? Dat antwoord ("de zooms voelen mechanisch", "b-roll-overgangen te abrupt") is letterlijk je volgende parameter voor montage.py. Na twee of drie van die rondes is het verschil weg — en dat is het moment waarop je pipeline echt af is.
+
+## Samenvatting
+
+- De montageformule: strakke opening zonder fade, elke 4-7 seconden een wissel, b-roll als 2-4s overlay, zoom-stappen op nadruk, stilstaand eindframe
+- CapCut-template voor de leerfase (10-15 min/video), ffmpeg-script voor volume — beide voeren dezelfde REGIE-laag uit
+- Eerst handmatig je smaak leren kennen, dán automatiseren; de blinde test vertelt je wanneer de pipeline klaar is
+
+## Opdracht
+
+Bouw je CapCut-master-template en monteer er één video volledig mee. Bouw daarna montage.py met Claude Code en laat hem dezelfde video monteren. Doe de blinde vergelijking en noteer minimaal twee parameters die de automatische versie moet overnemen van jouw handwerk.

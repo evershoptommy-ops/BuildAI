@@ -1,0 +1,58 @@
+# Deploying to Raspberry Pi or VPS
+
+Your agent now runs on your own computer — the one you shut down at night. Time for a machine that's always on. In this lesson, you'll set up your agent on a Raspberry Pi or a VPS.
+
+## Pi or VPS: making the choice
+
+**Raspberry Pi (~€60 one-time).** Sits at your home, no monthly costs, full control. Great for personal agents and learning projects. Downsides: your power and internet connection are the reliability, and with a client you don't want "the agent lives in Tommy's attic."
+
+**VPS (~€4–6 per month).** A virtual server from Hetzner, DigitalOcean, or TransIP. Professional uptime, accessible from anywhere, and transferable to a client. For paid agents, this is the standard.
+
+Rule of thumb: learning and personal use → Pi; selling → VPS.
+
+## Deployment in five steps
+
+Both machines run Linux, so the steps are identical. Let Claude Code guide you:
+
+**1. Connect.** Via SSH: `ssh user@your-server-ip`
+
+**2. Install Python and git.**
+
+```
+sudo apt update && sudo apt install -y python3 python3-pip git
+```
+
+**3. Get your agent onto the server.** Put your project folder in a (private) GitHub repository and clone it onto the server. From now on, updating means: `git pull`.
+
+**4. Set up secrets.** Your API keys go into a `.env` file on the server — which is *not* in git:
+
+```
+ANTHROPIC_API_KEY=sk-ant-...
+MAIL_PASSWORD=...
+```
+
+**5. Schedule it with cron.** Open `crontab -e` and add:
+
+```
+0 7 * * * cd /home/user/my-agent && python3 agent.py >> logs/cron.log 2>&1
+```
+
+Every morning at 7:00, your agent runs. The `>> logs/cron.log 2>&1` catches anything that goes wrong outside your own logging.
+
+## The first week: pay extra attention
+
+For the first few days, run your agent in parallel: on the server *and* (manually) on your own machine. Compare the reports. Server environments differ just enough from your laptop — a missing timezone setting, or a path with different capitalization — that you want to discover this under controlled conditions rather than through a complaint.
+
+Typical differences to check: timezone (`timedatectl set-timezone Europe/Amsterdam`), absolute paths instead of relative ones, and file permissions on the logs and memory folders.
+
+> **Pro tip:** document your server in a `SERVER.md` file in your repository: which machine, which cron rules, where the .env lives, how to restart it. Not for you today — for you eight months from now, at 11 PM, when something's broken. The best deployment is one you can fix while half asleep.
+
+## Recap
+
+- Pi for personal use (~€60 one-time), VPS for clients (~€5/month, professional uptime)
+- Deployment = SSH + git clone + .env for secrets + cron for scheduling
+- Run in parallel with your laptop for the first week and document the server configuration in SERVER.md
+
+## Assignment
+
+Deploy your agent to a Pi or VPS, set up the cron job, and let it run independently for three days. Use your heartbeat from lesson 10 to confirm all three runs succeeded — without logging into the server yourself.

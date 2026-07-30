@@ -1,0 +1,50 @@
+# Stripe Checkout integreren
+
+Een landingspagina zonder betaalmogelijkheid is een folder. Vandaag hang je de kassa eraan — in de vorm die bij jóúw prijsmodel (les 1) past, en in de beloofde dertig minuten voor het eenvoudige geval.
+
+## Welke Stripe-vorm past bij jouw model?
+
+Stripe heeft voor elk les-1-model een passende vorm — kies de lichtste die werkt:
+
+- **Payment Links (eenmalig of abonnement, zonder code!):** in het Stripe-dashboard maak je een product + prijs aan en krijgt een deelbare link. Die link zét je achter de knop op je landingspagina. Klaar. Voor een eerste product is dit serieus de juiste keuze — geen API, geen webhook, geen onderhoud
+- **Checkout via een API-route (zoals in de vibe-coding-les):** nodig zodra de betaling iets in een systeem moet ontgrendelen (een account wordt Pro, toegang tot een portaal). Dan heb je de webhook-machinerie nodig die je uit die les kent
+- **Facturen (Stripe Invoicing):** voor trajecten en licenties (€1.500+) betaalt niemand met een kaartje op een webpagina — daar stuur je een professionele factuur, en Stripe Invoicing doet dat mét betaallink, herinneringen en btw netjes geregeld
+
+De beslisregel: **product onder de €500 = Payment Link op de pagina; dienst of traject = gesprek eerst, factuur daarna.** De knop op je landingspagina is in dat tweede geval dus "Plan een gesprek", niet "Koop nu" — en dat is geen zwakte maar afstemming op hoe je klant koopt.
+
+## De dertig-minuten-setup (Payment Link)
+
+1. Stripe-account (activering met KVK/bank had je al lopen — les 1-tip uit de tracks: begin die vandaag als hij er nog niet is)
+2. Dashboard → Products → product aanmaken met je prijs (eenmalig of maandelijks)
+3. Payment Link genereren; opties aanvinken: promotiecodes toestaan (handig voor je eerste-klanten-korting), en btw automatisch berekenen via Stripe Tax
+4. De link achter je landingspagina-knop, en de bedank-pagina instellen (redirect na betaling naar jouwdomein.nl/bedankt)
+
+Test met de testmodus-kaart (4242...), zet live, en doe de rituele €1-testbetaling met je eigen kaart.
+
+## De onderschatte helft: wat er ná de betaling gebeurt
+
+Een betaling zonder soepele levering is een terugboeking in wording. Regel per model:
+
+- **Digitaal product/tool:** automatische levering via de bedank-pagina + mail (de Payment Link kan doorsturen met sessie-info; voor toegang-verlening bouw je alsnog de webhook — het vibe-coding-recept)
+- **Dienst/traject:** de betaling of aanbetaling triggert je onboarding: een mail met wat je van de klant nodig hebt (toegangen, documenten, een intake-afspraak). Automatiseer die mail — de eerste indruk ná de koop bepaalt de samenwerking
+- **Altijd:** een menselijk bedankje binnen 24 uur. Bij jouw schaal is elke klant een gebeurtenis; laat dat merken
+
+## De zakelijke randjes (Nederland-editie)
+
+Drie dingen die elke starter een keer verkeerd doet, nu in één keer goed:
+
+- **Btw:** zet Stripe Tax aan — het rekent de juiste btw per land/klanttype en scheelt je boekhouder-gedoe. Jouw prijzen op de pagina: vermeld "excl. btw" bij B2B
+- **Voorwaarden:** één A4 algemene voorwaarden (laat Claude een eerste versie schrijven en een jurist er één keer naar kijken) gelinkt in je footer en aangevinkt bij Checkout
+- **De aanbetaling bij trajecten:** 50% vooraf is normaal en gezond — het filtert niet-serieuze klanten en financiert je bouwtijd. Stripe Invoicing kan gesplitste facturen aan
+
+> **Pro tip:** maak van je bedank-pagina een tweede verkooppagina. Iemand die net betaald heeft, is op zijn meest enthousiaste moment — vraag er precies één ding: "Ken je iemand die dit ook nodig heeft? Stuur ze deze link — jullie krijgen allebei [kleine beloning]." Een verwijzing op het betaalmoment converteert veelvoudig beter dan dezelfde vraag drie maanden later, en het kost je één alinea op een pagina die anders alleen 'bedankt' zegt.
+
+## Samenvatting
+
+- Kies de lichtste Stripe-vorm: Payment Link voor producten onder €500, gesprek + Invoicing voor trajecten, webhook-machinerie alleen als betaling toegang moet ontgrendelen
+- De levering ná betaling is de halve klantervaring: automatiseer de onboarding-trigger en stuur binnen 24 uur een menselijk bedankje
+- Regel de randjes in één keer: Stripe Tax, één A4 voorwaarden, 50% aanbetaling bij trajecten — en maak de bedank-pagina een verwijzingsmachine
+
+## Opdracht
+
+Zet de betaalflow op die bij jouw model past (Payment Link of Invoicing-sjabloon), inclusief bedank-pagina met verwijzingsvraag en de onboarding-mail. Doe de testbetaling en de €1-livebetaling. Je hebt nu een pagina die verkoopt en een kassa die werkt — de komende lessen sturen er klanten heen.

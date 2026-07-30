@@ -1,0 +1,74 @@
+# Zoekwoordenonderzoek automatiseren
+
+Handmatig zoekwoordenonderzoek kost een specialist een halve dag: suggesties verzamelen, volumes opzoeken, filteren, clusteren. Jouw agent gaat het in twee minuten doen — en beter gestructureerd.
+
+## De pipeline in vier stappen
+
+```
+seed-zoekwoord → suggesties ophalen → volumes + moeilijkheid → clusteren met Claude
+```
+
+Precies de 3-laags gedachte: DataForSEO-scripts halen deterministisch data op (laag 3), Claude doet het denkwerk — clusteren en beoordelen (laag 2).
+
+## Stap 1 & 2: van seed naar longlist
+
+Vraag Claude Code:
+
+```
+Schrijf zoekwoorden.py met dfs_client:
+- input: --seed "boekhoudsoftware" --min-volume 50
+- haal keyword_suggestions op (limit 300)
+- filter: zoekvolume >= min-volume
+- output: JSON-lijst met keyword, volume, cpc, competition
+```
+
+Van één seed-woord krijg je zo een longlist van tientallen tot honderden zoekwoorden met cijfers erbij. Dat is het makkelijke deel — het wordt pas waardevol in stap 3.
+
+## Stap 3: clusteren met Claude
+
+Een longlist van 200 woorden is onbruikbaar voor een klant. De waarde zit in **clusters**: groepen zoekwoorden die dezelfde intentie delen en samen één pagina rechtvaardigen. Dit is bij uitstek Claude-werk:
+
+```
+Hier is een JSON-lijst met zoekwoorden en volumes. Groepeer ze in
+clusters met dezelfde zoekintentie. Geef per cluster:
+- naam van het cluster
+- de zoekintentie: informatie / vergelijking / koop
+- de zoekwoorden met hun volume
+- totaalvolume van het cluster
+- één contentsuggestie (welk type pagina wint dit cluster?)
+Antwoord als JSON.
+```
+
+Uit "boekhoudsoftware" rolt dan bijvoorbeeld: het koop-cluster ("boekhoudsoftware kopen", "boekhoudprogramma prijs"), het vergelijk-cluster ("moneybird vs e-boekhouden") en het zzp-cluster ("boekhouding zzp zelf doen") — elk met een concrete pagina-suggestie.
+
+## Stap 4: alles aan elkaar
+
+```
+Schrijf onderzoek.py dat zoekwoorden.py aanroept, het resultaat door
+de Claude API laat clusteren (met bovenstaande prompt als template),
+en het eindresultaat wegschrijft als onderzoek_[seed]_[datum].json
+```
+
+Test de hele keten:
+
+```
+python onderzoek.py --seed "tandarts amsterdam" --min-volume 30
+```
+
+Twee minuten later heb je wat een bureau als "zoekwoordenonderzoek" voor €500–€1.500 verkoopt.
+
+## De kwaliteitscheck die het verschil maakt
+
+Laat Claude bij het clusteren ook een veld `"twijfel"` vullen: zoekwoorden waarvan de intentie onduidelijk is of die nergens in passen. Die lijst kijk jij (of je klant) handmatig na. Een agent die zijn eigen onzekerheid markeert, levert professioneler werk dan één die alles vol zelfvertrouwen wegschrijft.
+
+> **Pro tip:** draai het onderzoek altijd met twee of drie verschillende seeds voor hetzelfde onderwerp ("boekhoudsoftware", "boekhoudprogramma", "administratie zzp") en ontdubbel de resultaten. Eén seed mist systematisch de synoniemen-hoek van de markt — drie seeds vangen samen vrijwel het hele speelveld.
+
+## Samenvatting
+
+- De pipeline: seed → suggesties (DataForSEO) → filteren op volume → clusteren op intentie (Claude)
+- Clusters met zoekintentie en contentsuggestie zijn het verkoopbare product, niet de kale lijst
+- Laat Claude twijfelgevallen expliciet markeren en gebruik meerdere seeds tegen blinde vlekken
+
+## Opdracht
+
+Bouw de volledige pipeline en draai hem voor een branche die je kent, met drie seeds. Beoordeel de clusters zelf: kloppen de intenties? Zou jij per cluster dezelfde pagina voorstellen? Noteer waar Claude ernaast zat — die observaties worden prompt-verbeteringen.

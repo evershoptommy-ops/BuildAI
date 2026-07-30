@@ -1,0 +1,51 @@
+# Embeddings explained: how text becomes numbers
+
+Embeddings are the foundation of RAG — and of pretty much every modern search feature. After this lesson, you won't just understand what they are; you'll have actually worked with them yourself.
+
+## Meaning as a location in space
+
+An embedding model reads a piece of text and produces a fixed list of numbers — say, 1,536 of them. That list is a **coordinate in a meaning space**: texts about the same topic get coordinates close together; texts about completely different things end up far apart.
+
+- "The dog ran through the park" and "A labrador was playing outside" → close together
+- "The dog ran through the park" and "Quarterly results fell short" → miles apart
+
+The model learned this from enormous amounts of text: words and sentences that appear in similar contexts move closer to each other. No one wrote rules for this; the structure of language itself shaped the map.
+
+## Measuring distance: cosine similarity
+
+How "close" two embeddings are is measured using **cosine similarity**: a number between -1 and 1, where higher means more related. In practice, good matches tend to score above ~0.8, while noise tends to score below ~0.5 — though exact values vary by model. Retrieval is therefore literally: *embed the query, calculate the similarity with all chunks, take the highest scores*.
+
+## Feel it for yourself (mini-lab)
+
+Theory sticks when you get hands-on. Ask Claude Code:
+
+```
+Write embed_lab.py:
+- use the OpenAI embeddings API (model text-embedding-3-small)
+- embed these six sentences: [three about return policy, two
+  about delivery times, one about the weather]
+- calculate the cosine similarity between all pairs (numpy)
+- print a table, sorted from most to least related
+```
+
+You'll see the entire promise of RAG in a single table: the return-policy sentences cluster together, while the weather sentence trails at the bottom against everything else. (We use OpenAI embeddings because Anthropic doesn't offer its own embedding API — the combination of OpenAI embeddings plus Claude for generation is the standard stack.)
+
+## The choices you'll make later
+
+**Which model?** `text-embedding-3-small` is the workhorse choice: cheap (cents per million tokens), fast, and multilingual enough for most purposes. The `-large` variant is slightly more precise for about 6× the price; start small and only upgrade if your measurements (the lesson 1 questions!) call for it.
+
+**What do you embed?** Chunks — not entire documents (too many meanings mixed together → a vague coordinate) and not isolated sentences (too little context). The art of chunking is covered in lesson 4.
+
+**One unbreakable rule:** the query and the documents must be embedded by the **same model**. Coordinates from different models live in different spaces — comparing them is meaningless. If you ever switch models, you have to re-embed everything.
+
+> **Pro tip:** embeddings are valuable beyond RAG too, and you now have the tools for it: detecting duplicate customer questions (clustering support tickets), "related articles" under blog posts, products that resemble each other. Same three lines of code — embed, compare, sort. If you're already setting up embeddings for a client's chatbot, these are free upsells.
+
+## Recap
+
+- An embedding is a coordinate in a meaning space; related texts sit close together
+- Retrieval = embed the query, calculate cosine similarity, take the highest scores
+- Pick one embedding model (text-embedding-3-small as the default) and use it consistently for everything
+
+## Assignment
+
+Run the mini-lab with your own sentences: take six sentences from your own document set (lesson 1) plus two that have nothing to do with it. First predict on paper which pairs will score high, then run the script. Wherever your prediction differs from the actual scores, you'll learn how the model weighs meaning differently than you do — exactly the insight you'll need when debugging retrieval.

@@ -1,0 +1,55 @@
+# Een RAG-chatbot bouwen met geheugen
+
+Losse vragen beantwoorden kan je systeem al; een gesprek voeren nog niet. "En hoe zit dat bij bedrijven?" is voor jouw flow nu betekenisloos — de vraag verwijst naar iets dat in het geheugen van het gesprek zit. Vandaag bouw je dat geheugen, plus de API die er een echte chatbot van maakt.
+
+## Het probleem: vervolgvragen embedden slecht
+
+De vraag "en voor bedrijven?" heeft als embedding... vrijwel niets. De betekenis zit in de combinatie met de vorige beurt ("wat is het retourbeleid?"). Retrieval op de kale vervolgvraag vindt dus de verkeerde (of geen) chunks. De standaardoplossing heet **query-herformulering**:
+
+```
+Stap 0 (nieuw): geef Claude de laatste beurten + de nieuwe vraag:
+"Herformuleer de vraag tot een op zichzelf staande vraag.
+Gesprek: [laatste 4 beurten]
+Nieuwe vraag: {vraag}
+Zelfstandige vraag:"
+```
+
+"En voor bedrijven?" wordt "Wat is het retourbeleid voor zakelijke klanten?" — en dié embed en retrieve je. Een goedkope, snelle call die de gespreks-ervaring maakt of breekt.
+
+## De chatbot-architectuur
+
+```
+Bouw chat_api.py met FastAPI:
+- POST /chat: {sessie_id, bericht}
+- sessies-tabel in Supabase: sessie_id, rol, inhoud, timestamp
+- flow per bericht:
+  1. haal de laatste 6 beurten van deze sessie op
+  2. query-herformulering (alleen als er geschiedenis is)
+  3. retrieval op de zelfstandige vraag
+  4. generatie: RAG-prompt uit les 7 + de gespreksgeschiedenis
+     als aparte sectie
+  5. sla vraag + antwoord op in de sessies-tabel
+  6. return: antwoord + bronnen
+```
+
+Let op de scheiding in stap 4: geschiedenis en fragmenten zijn twéé aparte blokken in de prompt. De geschiedenis geeft conversationele context ("de klant heet Jan, het gaat over een bestelling van vorige week"); de fragmenten blijven de enige toegestane fééitenbron. Meng je ze, dan wordt een eerdere gok van de bot ineens "context" voor de volgende — en stapelen fouten.
+
+## Geheugen begrenzen
+
+Je kent het principe uit de multi-turn-les: geschiedenis groeit, context is eindig. Voor een chatbot volstaat bijna altijd: de laatste 6 beurten letterlijk, en bij langere gesprekken een samenvatting van het oudere deel (één Claude-call zodra een sessie 10+ beurten heeft, sla de samenvatting op bij de sessie). Meer dan dat is voor kennisbank-chat zelden nodig — mensen stellen zelden vraag 15 die afhangt van beurt 2.
+
+## Streaming: de beleefde chatbot
+
+Niemand kijkt graag acht seconden naar een spinner. De messages-API kan **streamen** — tokens verschijnen zodra ze gegenereerd worden. FastAPI geeft dat door met een StreamingResponse. Het antwoord is er niet sneller, maar het vóélt drie keer zo snel: de eerste woorden staan er binnen een seconde. Voor de widget in les 9 is dit het verschil tussen "traag ding" en "vlotte assistent".
+
+> **Pro tip:** sla bij elke beurt óók de opgehaalde bronnen en scores op in de sessies-tabel (een jsonb-kolom). Twee cadeaus: je kunt bij klachten exact reconstrueren wat de bot zag (les 7-principe, nu per gesprek), en je krijgt gratis analytics — welke documenten worden het meest geraadpleegd, welke vragen vinden níéts (dat zijn je kennisbank-gaten!). Die gaten-lijst is bij elke klant het eerste wat je maandelijks rapporteert.
+
+## Samenvatting
+
+- Vervolgvragen vereisen query-herformulering: maak er met de gespreksgeschiedenis een zelfstandige vraag van, en retrieve dáárop
+- Houd geschiedenis (conversationele context) en fragmenten (feitenbron) strikt gescheiden in de prompt
+- Beperk geheugen tot ~6 beurten + samenvatting, stream de antwoorden, en log bronnen per beurt voor diagnose én analytics
+
+## Opdracht
+
+Bouw de chat-API en voer het gesprek dat alles test: vraag 1 over een onderwerp, vraag 2 als vaag vervolg ("en de uitzonderingen?"), vraag 3 over iets totaal anders, vraag 4 als vervolg dáárop. Controleer in je logs dat de herformulering elke keer de juiste zelfstandige vraag maakte. Dit ene testgesprek vangt 90% van de gespreksbugs.

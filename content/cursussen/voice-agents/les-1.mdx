@@ -1,0 +1,44 @@
+# Voice agents uitgelegd: architectuur en mogelijkheden
+
+Een telefoon die zichzelf opneemt, klanten te woord staat en afspraken boekt — dat is geen sciencefiction meer maar een stapel API's die jij na deze cursus kunt aansluiten. Eerst: hoe zit zo'n systeem in elkaar, en wat kan het écht?
+
+## De keten van een telefoongesprek met AI
+
+Elk voice-gesprek doorloopt continu vier stappen, in een kring:
+
+1. **Telefonie** — het gesprek zelf: iemand belt een nummer, audio stroomt binnen (Twilio, les 4)
+2. **Speech-to-text** — de audio wordt live omgezet naar tekst (Deepgram of vergelijkbaar)
+3. **Het brein** — Claude leest de tekst, beslist wat er gezegd of gedaan moet worden (jouw vak inmiddels)
+4. **Text-to-speech** — het antwoord wordt een natuurlijke stem (ElevenLabs, les 2-3)
+
+En dat rondje moet **snel**: alles bij elkaar onder de ~1 seconde, anders voelt het gesprek als praten met een satellietverbinding. Die latency-eis is het grote verschil met alles wat je eerder bouwde — en de reden dat de architectuurkeuze in deze cursus zo belangrijk is.
+
+## Zelf bouwen of een platform?
+
+Je kunt de vier stappen zelf aan elkaar knopen (leerzaam, maximale controle, veel latency-getuning) — of een **conversational platform** gebruiken dat de keten al geoptimaliseerd heeft. ElevenLabs heeft er zelf één (Conversational AI), en die route nemen wij: jij configureert de stem, de kennis, de tools en de gespreksregels; het platform regelt de milliseconden. Zo besteed je je tijd aan wat het gesprek *doet* in plaats van aan audio-loodgieterij — en het eindresultaat is er professioneler door.
+
+Wat blijft er dan te bouwen over? Alles wat het gesprek waardevol maakt: de conversatieflow (les 5), de koppeling met agenda's (les 6) en de business-integratie. Het platform is de telefoniste; jij bouwt haar takenpakket.
+
+## Wat een voice agent vandaag goed kan
+
+Realistische verwachtingen verkopen beter dan hype:
+
+- **Sterk:** afspraken boeken en verzetten, veelgestelde vragen, openingstijden en beschikbaarheid, bestellingen aannemen volgens vast stramien, leads kwalificeren met een vragenlijstje, terugbelverzoeken aannemen
+- **Matig:** emotionele gesprekken, klachtenafhandeling, alles wat improvisatie buiten het script vraagt
+- **De gouden regel:** de agent moet perfect kunnen **doorverbinden of terugbelverzoek aannemen** — de menselijke uitweg is bij voice nóg belangrijker dan bij chat, want een beller die vastzit hangt op en belt de concurrent
+
+## Waarom dit commercieel interessant is
+
+Reken mee met een tandartspraktijk: de balie-assistente is 30-40% van haar dag kwijt aan de telefoon, grotendeels afspraakverkeer. Buiten openingstijden gaan gemiste oproepen rechtstreeks naar de voicemail — en 70% van de bellers spreekt niets in en belt een ander. Een voice agent die 24/7 opneemt en afspraken boekt, vult letterlijk de agenda terwijl de praktijk dicht is. Dezelfde som geldt voor kappers, restaurants (reserveringen!), garages en klusbedrijven. Les 8 rekent de prijskaartjes door.
+
+> **Pro tip:** begin deze cursus met bellen. Serieus — bel drie bedrijven in je omgeving buiten openingstijden en luister wat er gebeurt: voicemail, eindeloos overgaan, of een bandje "wij zijn bereikbaar op werkdagen". Elk van die drie gesprekken is een verkoopkans die je over acht lessen kunt invullen, en je weet meteen hoe de status quo klinkt waar jouw agent tegen concurreert.
+
+## Samenvatting
+
+- Voice = telefonie → speech-to-text → Claude → text-to-speech, in een kring van onder de seconde
+- Wij bouwen op een conversational platform (ElevenLabs) en steken de tijd in flow, tools en integraties — waar de waarde zit
+- Sterk in gestructureerde gesprekken (afspraken, FAQ, kwalificatie); de menselijke uitweg is heilig
+
+## Opdracht
+
+Doe de drie-telefoontjes-test buiten openingstijden en noteer per bedrijf wat er gebeurde. Kies daarna de branche voor jouw cursusproject (kapper, tandarts, restaurant — of iets uit jouw omgeving) en schrijf vijf telefoongesprekken uit die de agent moet aankunnen, inclusief één waarin de beller iets onverwachts wil. Die vijf scripts zijn je meetlat voor de hele cursus.

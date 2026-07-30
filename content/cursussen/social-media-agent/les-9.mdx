@@ -1,0 +1,68 @@
+# Engagement monitoren: likes, comments en shares bijhouden
+
+Publiceren is zenden; groeien is luisteren. In deze les breid je de meters-laag uit tot een volwaardig monitoringsysteem: niet alleen cijfers verzamelen, maar er signalen uit destilleren — welke post ontploft er nú, welke comment verdient direct aandacht, en wat betekent deze week vergeleken met vorige?
+
+## Van cijfers naar signalen
+
+Ruwe metrics heb je al (meters.py, les 7). Wat er nog mist is duiding op drie tijdschalen:
+
+1. **Realtime (per uur):** gebeurt er íéts bijzonders? Een post die 5x sneller groeit dan je mediaan verdient nu actie (comments beantwoorden, de volgende post erop afstemmen) — niet volgende week in een rapport
+2. **Per post (48 uur):** de eindstand tegen de verwachting — voer voor het zelflerende deel (les 11)
+3. **Per week:** de trendlijn — groeit het account, welke pijler drijft die groei, wat zegt de vergelijking met vorige week?
+
+```
+Breid meters.py uit tot monitor.py:
+
+- Elk uur: cijfers van alle posts < 72 uur oud + volgergroei per platform
+- Signaaldetectie (deterministisch, geen AI nodig):
+  - UITSCHIETER: bereik-groeisnelheid > 3x de mediaan van die pijler
+  - STILGEVALLEN: post presteert < 25% van de mediaan na 24 uur
+  - COMMENT-PIEK: meer dan X nieuwe comments in een uur
+- Signalen → geheugen/signalen.json + directe melding bij uitschieters
+```
+
+Merk op: de detectie is bewust dom (drempels, geen AI). Signalen moeten goedkoop en betrouwbaar zijn; de interpretatie — wat betekent dit en wat doen we — is Claude-werk in de weekanalyse en les 10-11.
+
+## Comments verzamelen: de tweede goudmijn
+
+Comments zijn zowel een verplichting (reageren, les 10) als grondstof (onderwerpen, taal, bezwaren — je kent het principe uit de scripts-cursus). De verzamelaar:
+
+```
+Voeg aan monitor.py toe:
+- Elk uur: nieuwe comments ophalen voor posts < 7 dagen
+  (alle drie de platform-clients hebben hiervoor endpoints;
+  Instagram/Facebook: instagram_manage_comments-permissie)
+- Per comment opslaan: post-id, tekst, auteur (gehasht — privacy!),
+  tijdstip, aantal eigen likes
+- Classificatie-batch per uur door Claude (haiku volstaat — goedkoop en
+  snel voor dit werk): VRAAG / COMPLIMENT / BEZWAAR / SPAM / OVERIG
+  → geheugen/comments.json met label
+```
+
+Die classificatie is de voorbereiding op les 10 (automatisch reageren) — en de VRAAG-categorie voedt rechtstreeks je onderwerpen-wachtrij: elke veelgestelde vraag is een gevalideerd contentidee.
+
+## Het weekrapport: de cijfers gaan praten
+
+```
+Wekelijks (maandagochtend, vóór jouw koffie-moment):
+Claude analyseert prestaties.json + signalen.json + comments.json:
+1. De week in 3 zinnen (groei, uitschieters, opvallendheden)
+2. Beste en slechtste post per platform — met hypothese waaróm
+3. Wat zeggen de comments: top-3 vragen, opkomende bezwaren, sentiment
+4. Concreet voor komende week: 2-3 aanbevelingen voor het dagplan
+   (worden automatisch meegegeven aan de orchestrator)
+```
+
+Punt 4 sluit de eerste leerloop: het weekrapport is geen leesvoer maar input — de orchestrator van dinsdag weet wat de analyse van maandag concludeerde.
+
+> **Pro tip:** monitor ook de "stille metric": het aantal profielbezoeken en doorkliks naar je website/bio-link per week (alle platformen rapporteren dit in hun insights). Likes en bereik zijn de show; profielbezoek is koopintentie. Een post met matig bereik maar veel profielbezoeken is commercieel je beste post van de week — en zonder deze metric in je weekrapport had je hem als verliezer afgeschreven. Laat de weekanalyse expliciet rangschikken op béíde assen: aandacht én intentie.
+
+## Samenvatting
+
+- Drie tijdschalen: realtime signalen (domme drempels, directe melding), 48-uurs eindstanden (leer-voer) en de weektrend (rapport)
+- Comments worden elk uur verzameld en door Claude geclassificeerd — vragen zijn gevalideerde contentideeën, bezwaren zijn advertentie-grondstof
+- Het weekrapport eindigt in aanbevelingen die automatisch de orchestrator in gaan — analyse wordt actie zonder tussenstap
+
+## Opdracht
+
+Bouw monitor.py met signaaldetectie en comment-classificatie, en laat hem een week draaien naast je publicerende agent. Lees het eerste weekrapport kritisch: kloppen de hypotheses bij beste/slechtste post met jouw gevoel? Waar het schuurt, scherp de analyse-prompt aan.

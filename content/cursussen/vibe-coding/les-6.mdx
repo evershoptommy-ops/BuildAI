@@ -1,0 +1,64 @@
+# Authenticatie toevoegen
+
+"Gebruikers zien alleen hun eigen data" veronderstelt dat de app wéét wie de gebruiker is. Vandaag bouw je de voordeur: registreren, inloggen, en de flows eromheen die bepalen of mensen je app binnenkomen of bij de drempel afhaken.
+
+## Wat Supabase Auth je geeft
+
+Het zware werk — wachtwoorden veilig opslaan, sessies beheren, e-mails verifiëren — is een opgelost probleem. Supabase Auth (al in je project!) levert het compleet; jij configureert en stylet:
+
+```
+Voeg authenticatie toe met Supabase Auth:
+- Registreren en inloggen met e-mail + wachtwoord
+- Registratie vraagt alléén e-mail en wachtwoord (naam kan later —
+  elke extra vraag kost aanmeldingen)
+- Wachtwoord-vergeten-flow
+- Uitloggen via het menu
+- Niet-ingelogde bezoekers zien alleen de landingspagina;
+  de app zelf vereist login
+- Alle schermen en mails in het Nederlands, in de stijl van de app
+```
+
+## Google-login: de conversie-knop
+
+"Doorgaan met Google" verlaagt de drempel meetbaar — geen nieuw wachtwoord onthouden, twee klikken en binnen. De setup vraagt een uitstapje naar de Google Cloud Console (OAuth-credentials aanmaken; Supabase's gids loodst je erdoor, en Lovable of Claude Code helpt bij elke stap). Advies: bied **beide** aan — e-mail voor wie Google wantrouwt, Google voor wie snelheid wil.
+
+## De e-mailkwestie (bespaar jezelf verwarring)
+
+Twee dingen die elke vibe-coder een keer leert, nu alvast:
+
+1. **Verificatiemails in spam:** Supabase verstuurt standaard vanaf een gedeeld adres — prima om te testen, matig voor echt. Voor de lancering (les 8) koppel je een eigen verzenddomein (Supabase → Auth → SMTP, bijvoorbeeld via Resend — en je kent de SPF/DKIM-les al als je Track 2 deed)
+2. **De redirect-URL:** na het klikken op de verificatielink moet de gebruiker terugkomen op jóúw app-adres, niet op localhost. Check de Site URL-instelling in Supabase zodra je een echt domein hebt — het klassieke "verificatie werkt niet"-mysterie is deze instelling
+
+## Test de voordeur zoals een vreemde
+
+De flows die je moet doorlopen (met een tweede e-mailadres of incognito-venster):
+
+- Registreren → verificatiemail → klikken → ingelogd op de juiste pagina?
+- Uitloggen → beschermde pagina direct benaderen (URL plakken) → netjes naar login gestuurd?
+- Wachtwoord vergeten → resetmail → nieuw wachtwoord → werkt?
+- Verkeerd wachtwoord, drie keer → vriendelijke foutmelding (geen technische)?
+- En de koppeling met les 5: twee accounts, elk eigen data, RLS-test nogmaals — nu met de échte voordeur
+
+## Onboarding: de eerste zestig seconden
+
+Auth is techniek; de eerste minuut ná het inloggen is product. Een verse gebruiker landt in een lege app (de lege staat uit les 5) — wat gebeurt er dan? Bouw een minimale onboarding:
+
+```
+Als een gebruiker voor het eerst inlogt: verwelkom hem met één
+scherm dat de kernfunctie in één zin uitlegt, en één knop die de
+eerste [project/taak/item] aanmaakt met een ingevuld voorbeeld.
+```
+
+Gebruikers die binnen de eerste minuut iets aanmaken, komen terug; gebruikers die een leeg scherm zien, zelden. Dit ene scherm doet meer voor je product dan tien features.
+
+> **Pro tip:** log vanaf nu zelf dagelijks in als gewone gebruiker — niet via het Supabase-dashboard maar door de voordeur, op je telefoon. Je voelt dan wat gebruikers voelen: de traagheid van de verificatiemail, de knop die net te klein is op mobiel, het formulier dat zoomt op iOS. De beste kwaliteitscontrole voor een klein product is een maker die zijn eigen voordeur gebruikt.
+
+## Samenvatting
+
+- Supabase Auth levert de complete voordeur; jij houdt registratie minimaal (alleen e-mail + wachtwoord) en voegt Google-login toe voor conversie
+- De twee klassiekers vooraf getackeld: eigen verzenddomein voor mails en de juiste redirect/Site-URL
+- Test als vreemde (incognito, tweede account, mobiel) en bouw de eerste-minuut-onboarding — die bepaalt of gebruikers terugkomen
+
+## Opdracht
+
+Bouw de volledige auth (e-mail + Google), doorloop alle vijf testflows incognito én op je telefoon, en bouw het onboarding-scherm. Vraag daarna iemand anders om zich te registreren terwijl jij zwijgend meekijkt: elke aarzeling is je verbeterlijst voor deze week. De voordeur staat — les 7 zet er een kassa naast.

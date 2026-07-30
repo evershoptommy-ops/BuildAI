@@ -1,0 +1,68 @@
+# Een contentkalender van 30 dagen genereren in één prompt
+
+Dit is de les waar alles samenkomt. Je drie strategiedocumenten worden input voor één grote prompt — en Claude levert een complete, ingevulde contentkalender voor dertig dagen. Wat een contentbureau in een dagdeel doet, doe jij vanaf nu in tien minuten.
+
+## De bouwstenen op een rij
+
+Check of je deze drie bestanden hebt uit les 2-4:
+
+- `personas.md` — voor wie je schrijft
+- `tone-of-voice.md` — hoe je klinkt
+- `contentpijlers.md` — waarover je praat, in welke verhouding
+
+Mis je er één, ga dan eerst terug. De kalender-prompt is zo goed als zijn zwakste input.
+
+## De kalender-prompt
+
+```
+Je bent mijn content-strateeg. Hieronder staan mijn strategiedocumenten:
+
+<personas>[plak personas.md]</personas>
+<tone_of_voice>[plak tone-of-voice.md]</tone_of_voice>
+<pijlers>[plak contentpijlers.md]</pijlers>
+
+Maak een contentkalender voor 30 dagen, [X] posts per week, voor
+[platformen]. Per post:
+
+| Dag | Platform | Pijler | Persona | Format | Onderwerp | Hook (eerste zin) | Kernboodschap | CTA |
+
+Regels:
+- Volg exact de pijler-verhouding uit mijn document
+- Wissel persona's af zodat beide doelgroepen bediend worden
+- Geen twee posts met dezelfde pijler direct na elkaar
+- Verkooppijler-posts altijd de dag ná een goed presterende waardepost
+- Elke hook moet op zichzelf nieuwsgierig maken
+
+Lever als tabel die ik in een spreadsheet kan plakken.
+```
+
+Merk op wat deze prompt doet: hij geeft context (documenten), structuur (de tabelkolommen) én spelregels (de verhoudingen). Die drie samen maken het verschil tussen een generiek lijstje en een uitvoerbare kalender.
+
+## Beoordelen en bijsturen
+
+De eerste versie is nooit de laatste. Loop de kalender door en stuur bij in het gesprek: "week 2 heeft te veel educatie", "dag 14 en 17 lijken te veel op elkaar", "maak de hooks van de verkoop-posts minder pusherig". Claude reviseert alleen wat je noemt en houdt de rest intact.
+
+Zet de definitieve versie in een spreadsheet (Google Sheets of Excel) met een extra kolom "status" (gepland / gemaakt / gepubliceerd). Dat wordt je productieoverzicht.
+
+## Van kalenderregel naar volledige post
+
+De kalender bevat per post een hook en kernboodschap — het uitschrijven is nu klein werk:
+
+```
+Schrijf post van dag 3 volledig uit volgens mijn tone of voice document.
+Platform: [X]. Houd de hook exact zoals in de kalender.
+```
+
+In de cursussen TikTok Scripts en Meta Advertenties (verderop in deze track) automatiseer je ook dit — voor nu is het belangrijkste dat elke post binnen je strategie valt.
+
+> **Pro tip:** genereer je kalender altijd voor 30 dagen, maar werk hem per week uit. De kalender geeft richting; de wereld verandert ondertussen (trends, nieuws, een klantvraag die een perfecte post oplevert). Plan zondagavond tien minuten om de komende week definitief te maken: vier posts uitschrijven, één kalenderplek inruilen voor iets actueels. Structuur mét ademruimte — dat houd je jaren vol.
+
+## Samenvatting
+
+- De kalender-prompt combineert je drie strategiedocumenten met een vaste tabelstructuur en spelregels (verhoudingen, afwisseling)
+- Beoordeel en stuur bij in het gesprek — Claude reviseert gericht; de spreadsheet met statuskolom wordt je productieoverzicht
+- Genereer voor 30 dagen, werk per week uit: structuur met ruimte voor actualiteit
+
+## Opdracht
+
+Genereer je 30-dagen kalender met de prompt uit deze les, stuur minimaal twee keer bij, en zet het eindresultaat in een spreadsheet. Schrijf daarna de eerste drie posts volledig uit en plan ze in. Deze kalender is de basis voor de rest van de cursus.

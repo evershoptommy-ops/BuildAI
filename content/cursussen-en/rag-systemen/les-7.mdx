@@ -1,0 +1,73 @@
+# Connecting Claude to your vector store
+
+Retrieval is dialed in; now for the G in RAG: generation. In this lesson, Claude writes answers based on your retrieved chunks — with the prompt discipline that makes the difference between a reliable assistant and a convincing fabricator.
+
+## The RAG flow in code
+
+```
+Write rag_answer.py:
+- input: a question (string)
+- embed the question (same model as the chunks!)
+- retrieve the top 5 chunks via search_hybrid
+- no chunks above the threshold? → return the standard
+  "not found" answer, WITHOUT calling Claude
+- otherwise: build the prompt (below) and let Claude answer
+- output: answer + sources used + scores
+```
+
+That third step deserves a moment: if retrieval finds nothing, you skip generation entirely. No context = every answer is a fabrication — better to give an honest "I can't find an answer to that."
+
+## The RAG prompt
+
+Everything you learned in the prompt engineering course comes together here:
+
+```
+You answer questions about [topic] for [company].
+
+Rules:
+- Answer EXCLUSIVELY based on the fragments below
+- If the answer isn't (fully) there, say honestly:
+  "I can't find that in the available information" — never guess
+- Cite the source for every fact: [source 2]
+- Feel free to combine multiple fragments into one answer
+- Short and direct, informal tone
+
+<fragments>
+[source 1: return-policy.pdf — Exceptions]
+{chunk 1}
+
+[source 2: ...]
+{chunk 2}
+...
+</fragments>
+
+Question: {question}
+```
+
+The numbered source labels do double duty: Claude can reference them, and you can verify afterward which fragment supported which part of the answer.
+
+## Hallucination: the enemy has a face
+
+The most dangerous RAG failure isn't "no answer" but the **mixed answer**: three facts from the fragments plus one smoothly generated "fact" from the model's own knowledge. It sounds seamless, and it's wrong. Your defense has three layers:
+
+1. **The prompt** (above): exclusively from fragments, with an explicit not-found escape route
+2. **Temperature 0–0.2:** factual work, no creativity (you know the table)
+3. **The attribution check:** a second, cheap verification call — "is every claim in this answer supported by the fragments? JSON: {covered: true/false, unsupported_claims: [...]}". If false: rewrite the answer or trigger the not-found route
+
+For an internal tool, layers 1+2 are enough; for a customer-facing chatbot, build all three. The extra call costs a fraction of a cent — one incorrectly forwarded return policy costs more.
+
+## Test against your benchmark
+
+Run your ten test questions through the full flow and now evaluate the **final answer** (you already measured retrieval in lesson 6): is it factually correct, is the source cited, and — importantly — does it say "not found" for the two trick questions you throw in (questions whose answer is *not* in your documents)? A RAG system is judged by what it refuses to answer just as much as by what it answers.
+
+> **Pro tip:** log the chunks used + scores with every answer (your output already has them). When a user later reports a wrong answer, you'll see at a glance whether retrieval delivered the wrong pieces (a chunking/search problem) or Claude got it wrong despite having the right pieces (a prompt problem). Without that log, every complaint is a reconstruction; with it, it's a thirty-second diagnosis.
+
+## Recap
+
+- The flow: embed question → retrieve chunks → no matches = no generation → otherwise Claude with a strict fragments-only prompt
+- Three-layer hallucination defense: fragments-only prompt, low temperature, and an attribution check for customer-facing use
+- Log chunks + scores with every answer: this makes every error report diagnosable
+
+## Assignment
+
+Build rag_answer.py with the three defense layers and test it against your ten questions plus two trick questions. Score: factually correct, source cited, trick questions properly declined? Above 90%? Then you have a working RAG brain — lesson 8 gives it a face and a memory.

@@ -1,0 +1,45 @@
+# Hoe Claude denkt: tokenisatie en context uitgelegd
+
+Wie begrijpt hoe een taalmodel tekst verwerkt, schrijft betere prompts — niet door trucjes, maar door te snappen wáárom sommige instructies werken en andere niet. Deze les legt het fundament in gewone taal.
+
+## Tokens: de bouwstenen
+
+Claude leest geen letters en geen woorden, maar **tokens**: stukjes tekst van gemiddeld ongeveer vier tekens. "Boekhoudprogramma" is meerdere tokens, "de" is er één. Waarom dit je iets kan schelen:
+
+- **Kosten en limieten** worden in tokens gerekend — je leert vanzelf denken in "hoeveel stuur ik mee"
+- **Getallen en vreemde tekens** worden soms raar opgeknipt — daarom is Claude beter in redeneren over tekst dan in cijferwerk tot op de komma
+
+## De context: alles wat Claude nu ziet
+
+De context is het werkgeheugen van één aanroep: je system prompt, het gesprek tot nu toe, meegestuurde documenten. Alles daarbinnen "ziet" Claude tegelijk; alles daarbuiten bestaat niet. Drie gevolgen die je elke dag merkt:
+
+1. **Claude onthoudt niets tussen aanroepen.** Elke API-call begint blanco. "Geheugen" is altijd iets wat jíj meestuurt.
+2. **De context is eindig.** Ruim, maar eindig. Wat je meestuurt moet het verdienen om er te staan.
+3. **Positie doet ertoe.** Instructies aan het begin (system prompt) wegen structureel zwaarder dan een opmerking ergens in het midden van een lange lap tekst.
+
+## Voorspellen, niet opzoeken
+
+Claude genereert antwoorden door telkens het meest passende volgende token te voorspellen, getraind op enorme hoeveelheden tekst. Dat verklaart twee dingen die elke gebruiker tegenkomt:
+
+- **Waarom voorbeelden zo goed werken:** je stuurt het voorspellingsproces met patronen ("zo ziet goed eruit") in plaats van met abstracte regels
+- **Waarom het model kan hallucineren:** het produceert wat *plausibel klinkt*. Zonder bronmateriaal in de context is "plausibel" niet hetzelfde als "waar" — daarom geef je Claude bij feitenwerk altijd de feiten mee
+
+## De praktische vertaalslag
+
+Uit deze mechanica volgen drie regels die je hele prompt-praktijk dragen:
+
+1. **Wees expliciet.** Claude kan niet raden wat je bedoelt, alleen voorspellen wat waarschijnlijk is bij wat je schreef
+2. **Geef grondstof.** Feiten die in de context staan, komen in het antwoord; feiten die je aanneemt "die weet hij wel", zijn een gok
+3. **Structuur helpt het model.** Duidelijke secties en labels in je prompt maken het voorspellen van het juiste antwoord makkelijker — dat is les 4 (XML-tags) in een notendop
+
+> **Pro tip:** wil je voelen hoe tokenisatie werkt, plak dan eens een lange tekst in de API met de vraag "hoeveel woorden is dit?" en tel na. Het antwoord zit er vaak naast — niet omdat Claude "dom" is, maar omdat hij tokens ziet, geen woorden. Dit soort mini-experimenten leert je sneller waar de grenzen liggen dan welke uitleg dan ook.
+
+## Samenvatting
+
+- Claude verwerkt tokens (± 4 tekens) binnen een eindige context — alles wat hij moet weten, moet jíj meesturen
+- Antwoorden zijn voorspellingen: voorbeelden sturen beter dan abstracte regels, en zonder bronmateriaal is plausibel niet hetzelfde als waar
+- Drie kernregels: wees expliciet, geef grondstof, gebruik structuur
+
+## Opdracht
+
+Doe drie mini-experimenten met dezelfde vraag uit jouw werkveld: (1) stel hem kaal, (2) stel hem met twee zinnen achtergrond over jouw situatie, (3) stel hem met achtergrond én een voorbeeld van het antwoordformaat dat je wilt. Bewaar de drie antwoorden naast elkaar — het verschil is deze hele cursus in één oogopslag.

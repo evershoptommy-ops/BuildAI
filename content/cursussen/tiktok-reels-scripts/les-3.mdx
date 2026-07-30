@@ -1,0 +1,66 @@
+# Claude trainen op jouw tone of voice voor video-scripts
+
+Een script dat perfect is voor een ander, is waardeloos voor jou als het niet klinkt zoals jij praat. Video is genadelozer dan tekst: de kijker hóórt meteen of woorden geleend zijn. In deze les bouw je een video-specifiek stemprofiel waarmee Claude scripts schrijft die jij zonder haperen kunt uitspreken.
+
+## Waarom geschreven tone of voice niet genoeg is
+
+Heb je de cursus AI Content Strategie gedaan, dan heb je al een tone of voice document. Voor video komt er een laag bij: **spreektaal is een andere taal.** Geschreven ben je misschien gestructureerd en volledig; sprekend gebruik je halve zinnen, tussenwerpsels, en dat ene stopwoord dat iedereen van je kent. Die spreektaal-laag ga je nu vangen.
+
+## Je spreekstijl opnemen en analyseren
+
+De beste bron is niet wat je schrijft, maar wat je zégt:
+
+1. Neem jezelf 3-5 minuten op (voice memo) terwijl je aan een vriend uitlegt wat je doet en voor wie — niet voorlezen, gewoon praten
+2. Transcribeer de opname (Whisper, of de dicteerfunctie van je telefoon)
+3. Geef het transcript aan Claude:
+
+```
+Dit is een transcript van hoe ik spontaan praat: [plak transcript]
+
+Analyseer mijn spreekstijl voor video-scripts:
+- Zinslengte en ritme (kort/lang, waar pauzeer ik)
+- Typische woorden, tussenwerpsels en stopwoorden
+- Hoe ik dingen uitleg (voorbeelden? metaforen? cijfers?)
+- Energie: rustig/druk, serieus/licht
+- 5 zinsconstructies die typisch ik zijn
+
+Maak er een "spreekprofiel" van dat een scriptschrijver zou kunnen
+gebruiken om mij na te doen.
+```
+
+Sla het resultaat op als `spreekprofiel.md`.
+
+## De duo-test
+
+Controleer of het profiel werkt door Claude hetzelfde script twee keer te laten schrijven:
+
+```
+Schrijf een 30-seconden script over [onderwerp]:
+Versie A: volgens dit spreekprofiel [plak spreekprofiel.md]
+Versie B: neutrale, verzorgde schrijfstijl
+```
+
+Lees beide hardop voor de spiegel of je camera. Versie A hoort te voelen als praten; versie B als voorlezen. Is het verschil klein? Dan mist je profiel de spreektaal-details — voeg letterlijke voorbeeldzinnen uit je transcript toe, dat zijn de sterkste ankers.
+
+## Onderhoud: het profiel groeit mee
+
+Elke keer dat je bij het opnemen een zin uit een script spontaan anders zegt — en jouw versie beter voelt — noteer je beide versies onderaan het profiel:
+
+```
+Script zei: "Dit levert je drie voordelen op"
+Ik zei: "En dit is waarom je dat wilt"
+```
+
+Tien van die paren maken je profiel scherper dan welke analyse dan ook: Claude leert van het verschil tussen wat geschreven werd en wat jij ervan maakte.
+
+> **Pro tip:** vraag Claude om scripts te formatteren met regieaanwijzingen in blokhaken — [pauze], [wijs naar tekst in beeld], [zoom in] — en je stopwoorden bewust te doseren: één keer per script voelt authentiek, drie keer wordt een tic. Een script met ingebouwde pauzes en gebaren lees je niet voor, dat vóér je uit — en dat verschil ziet de kijker direct terug in de kijktijd.
+
+## Samenvatting
+
+- Video vraagt een spreektaal-laag bovenop je tone of voice: vang hem door spontane spraak op te nemen en te laten analyseren
+- De duo-test (spreekprofiel vs. neutraal) bewijst of het profiel werkt; letterlijke voorbeeldzinnen zijn de sterkste ankers
+- Onderhoud het profiel met script-vs-gezegd-paren: Claude leert van wat jij ter plekke verbeterde
+
+## Opdracht
+
+Neem jezelf 3-5 minuten op, transcribeer en bouw je `spreekprofiel.md`. Doe de duo-test en neem versie A daadwerkelijk op camera op (alleen voor jezelf). Noteer elke zin die je spontaan anders zei — dat zijn je eerste profiel-verbeteringen.

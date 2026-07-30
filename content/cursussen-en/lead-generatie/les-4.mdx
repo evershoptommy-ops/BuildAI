@@ -1,0 +1,59 @@
+# Connecting the Apollo.io API for email verification
+
+You know *who* you want to reach — now you need an email address that actually lands in their inbox. Apollo.io is the contact database that's become the standard for this, and verification is the step that protects your domain reputation. Today you'll make the outreach phase possible.
+
+## What Apollo is
+
+Apollo.io combines a database of hundreds of millions of business contacts with enrichment and outreach tools. You'll use two pieces via the API:
+
+- **People/Organization enrichment:** provide a company domain + name or job title, get back the business email address and profile data
+- **Email status:** Apollo returns a status with every address (verified/guessed) — the difference between "this address exists" and "this is a pattern-based guess"
+
+Pricing: there's a free tier with limited credits; serious volumes require a paid plan (~$49+/month). For the 50-per-day machine, an entry-level plan is more than sufficient.
+
+## The enrichment flow
+
+```
+Write enrich_contact.py:
+- input: leads_enriched.jsonl (with domain + decision-maker name
+  or job title from lesson 3)
+- per lead: Apollo people match on domain + name; no name?
+  then search by job title ("owner", "founder", "director")
+  within the organization
+- save: email, email status, job title, LinkedIn URL
+- leads without a verified address: mark "no_contact" —
+  these do NOT get an email (but may get a call note)
+- track and log the credits counter (you know the pattern)
+```
+
+## Why verification is sacred
+
+This is where DIY-ers go wrong. Emails sent to non-existent addresses **bounce**, and mail providers track your bounce rate: above roughly 3%, your domain reputation drops, and your genuine emails — quotes, invoices — start landing in spam too. Everything you send.
+
+Hence the hard rules of every professional outreach operation:
+
+1. **Only email verified addresses.** "Guessed" addresses are for a second verification round (a service like NeverBounce/ZeroBounce as a double-check when in doubt), not for the send list
+2. **Never from your main domain.** Buy a variant (yourcompany-outreach.com) for outreach; if anything ever happens there, yourcompany.com stays clean. Lesson 7 covers the technical setup
+3. **Catch-all domains** (accept everything, impossible to verify) should be treated as "guessed": small volumes, extra caution
+
+## GDPR: the homework you do once
+
+You're now processing names + business email addresses of individuals — that's personal data processing. The required foundation (one evening of work, then reusable for every client):
+
+- **Legal basis:** legitimate interest — document the assessment (business offer, relevant to the role, minimal data, opt-out provided)
+- **Processing register:** what data, where from (Apollo, public sources), how long retained, how deleted
+- **In every email:** a clear sender and a working unsubscribe option; anyone who unsubscribes goes on a suppression list that's checked on *every* run
+
+If you sell this as a service (lesson 9), this homework is also a sales argument: you're the provider who's actually got it handled properly.
+
+> **Pro tip:** build the suppression list from day one, even before you've emailed anyone. One table (email, reason, date): unsubscribers, bounces, "do not contact" requests, and existing customers (you don't want to cold-email them!). Every send run starts with a check against this list. This ten-line script is the difference between a professional operation and the kind of sender that mail providers — and regulators — despise.
+
+## Recap
+
+- Apollo enriches domain + name/job title into a business email address with verification status
+- Only email verified addresses, always from a separate outreach domain — your bounce rate *is* your reputation
+- Do the GDPR homework once (legal basis, register, unsubscribe, suppression list) and reuse it for every client
+
+## Assignment
+
+Connect Apollo and enrich your top 50. Measure: what percentage got a verified address? (30-60% is normal — don't be disappointed.) Set up the suppression list check and write out your legitimate-interest assessment in ten sentences. Your machine can now find, enrich, *and* reach — lesson 5 teaches it to choose.

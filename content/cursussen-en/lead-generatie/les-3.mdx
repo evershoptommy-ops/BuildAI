@@ -1,0 +1,58 @@
+# Enriching LinkedIn Data via Apify
+
+A company name and a website aren't a lead yet — you need to know *who* to talk to and what's going on with them. For B2B, LinkedIn is the source: company profiles, employees, job titles, and job postings. Today you'll connect that source to your machine, the sensible way.
+
+## Let's be honest first: LinkedIn and scraping
+
+LinkedIn prohibits scraping in its terms of service and actively defends against it. Building your own scraper on your own account = losing your account. The workable routes are:
+
+- **Apify actors:** specialized scrapers on the Apify platform that fetch public LinkedIn data (company pages, profiles, job postings). They carry the technical and operational risk; you pay per result (~$1-5 per thousand, varies per actor)
+- **Official enrichment services** (lesson 4: Apollo) that deliver LinkedIn-like data from their own databases — no scraping, but licensed
+
+The etiquette rule still applies: small volumes, public data, and everything you store falls under your GDPR record-keeping (lesson 1). For the 50-per-day philosophy, this is entirely manageable.
+
+## Setting up Apify
+
+1. Create an account on **apify.com** (free starting credit)
+2. Search the Store for an actor for **LinkedIn company profiles** (and check out the profile and jobs variants right away)
+3. Every actor has a documentation page with input format and per-result pricing — actually read it for your actor
+4. API token: Settings → Integrations
+
+The Apify API follows a fixed pattern: start a run with input (a list of LinkedIn URLs), poll until it's done, then retrieve the dataset:
+
+```
+Write enrich_linkedin.py:
+- input: leads_raw.jsonl from lesson 2
+- step 1: find each company's LinkedIn company page
+  (search via the website URL or company name + location)
+- step 2: batch the found URLs to the Apify actor
+- collect per company: size (employees), industry, description,
+  recent posts (if available), job posting signals
+- merge everything back into leads_enriched.jsonl
+- skip anything already enriched (you know the pattern)
+```
+
+## Which LinkedIn data actually matters
+
+More data isn't the goal — better decisions are the goal. The fields with the highest predictive value:
+
+- **Company size:** 2-10 employees buys differently (owner decides, fast) than 200+ (procurement process). Filter for your sweet spot
+- **Job postings:** a business looking for a "receptionist/front desk staff" has an availability problem — for a voice-agent service, that's the strongest buying signal there is. A "marketing employee" posting = budget for marketing = a candidate for your content service
+- **Recent posts:** active on LinkedIn = digitally reachable, and the posts give you personalization ammunition for lesson 6
+- **The decision-maker:** at small companies, the company page often reveals the owner — a name and job title are enough; lesson 4 handles the email address
+
+## The matching challenge
+
+The hardest part of enrichment isn't fetching the data but **matching** it: is "Restaurant De Smaak" on Maps the same as "desmaak-eindhoven" on LinkedIn? Match on website domain where possible (most reliable), fall back to name+location similarity, and — importantly — attach a confidence flag to every match. You don't want uncertain matches fed to Claude as established fact in lesson 5.
+
+> **Pro tip:** enrich in stages, and only enrich what earns it. LinkedIn enrichment costs money per company; your Maps harvest also contains clear no's. So first run a rough pre-filter (lesson 2 criteria plus a quick Claude check on the website text, pennies per check) and only enrich the top half. This cheap-to-expensive order in your pipeline — filter before you enrich — cuts your costs in half without missing a single good lead.
+
+## Recap
+
+- Never scrape LinkedIn yourself; use Apify actors for public data or licensed services, in small, well-behaved volumes
+- The valuable fields: company size, job postings (buying signal number one!), recent posts, and the decision-maker's name
+- Match on domain with a confidence flag, and enrich in stages: filter cheap before enriching expensive
+
+## Assignment
+
+Set up Apify and enrich the best fifty leads from lesson 2. Manually review ten enriched leads: is the match correct (right company)? Which buying signal stands out? Mark the three leads for which you'd already know an opening line — that instinct is what you'll teach Claude in lesson 5.

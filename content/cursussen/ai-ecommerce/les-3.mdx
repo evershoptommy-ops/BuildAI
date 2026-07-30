@@ -1,0 +1,68 @@
+# SEO-geoptimaliseerde titels en meta-beschrijvingen
+
+De beschrijving verkoopt aan wie er al is; de titel en meta-beschrijving bepalen wíé er komt. Vandaag optimaliseer je de vitrines van je winkel: elk product en elke categorie een titel die rankt en een snippet die de klik wint.
+
+## De twee titels van elk product
+
+Verwar ze niet — Shopify heeft er twee, met verschillende banen:
+
+- **De producttitel:** wat bezoekers in de winkel zien ("Wollen plaid — Terracotta"). Kort, mooi, on-brand
+- **De SEO-titel** (title tag, in Shopify: het search engine listing-veld): wat Google toont, en waarop gerankt wordt. Hier hoort het zoekgedrag in: "Wollen plaid terracotta | 130x170 cm | [Merk]"
+
+Het patroon voor de SEO-titel: **[kernzoekwoord] | [onderscheidend detail] | [merk]**, binnen ~60 tekens (anders knipt Google). De meta-beschrijving (~155 tekens) rankt zelf niet, maar bepaalt de klik: koopargument + concreetheid + zachte aansporing.
+
+## Waar de zoekwoorden vandaan komen
+
+Expert-antwoord: uit je eigen data plus lichte research. Drie bronnen in volgorde van moeite:
+
+1. **Shopify's eigen zoekdata:** wat typen bezoekers in jouw winkel-zoekbalk? (Analytics → top online store searches) — letterlijk de taal van je klanten
+2. **Google Search Console:** op welke zoektermen wordt je winkel al gevonden (en waar sta je positie 8-15 — de verbeter-goudmijn)
+3. **Heb je de SEO Agent-cursus gedaan:** je zoekwoorden-pipeline draait ook voor producttermen — volume en concurrentie per term, geautomatiseerd
+
+Zonder die cursus volstaat 1+2 ruimschoots voor een winkel; de kern is dat je titels schrijft in woorden die aantoonbaar gezocht worden, niet in interne catalogustaal.
+
+## De batch-pipeline
+
+```
+Bouw seo_velden.py (op je les 2-fundament):
+- haal per product: titel, beschrijving, type, tags + (indien
+  beschikbaar) de zoektermen uit je databronnen
+- genereer per product: SEO-titel (max 60 tekens!) en
+  meta-beschrijving (max 155)
+- HARDE lengte-check in code — te lang = automatisch herschrijven
+- keurmeester: kernwoord aanwezig, geen clickbait, klopt met
+  het product, uniek t.o.v. de vorige 10
+- schrijf naar de search engine listing-velden via de API
+- backup + gefaseerde uitrol per categorie (je kent het ritme)
+```
+
+De lengte-checks in códe (niet alleen in de prompt) zijn het Expert-detail: het model doet zijn best, maar tekens tellen is deterministisch werk — laag 3, niet laag 2.
+
+## Categoriepagina's: de vergeten kampioenen
+
+Productpagina's vangen longtail; **categoriepagina's** ("collections") vangen de grote termen ("wollen plaids") — en bij de meeste shops zijn het kale gridpagina's zonder één regel tekst. De quick win van deze les:
+
+```
+Genereer per collectie een introductietekst (100-150 woorden,
+boven of onder het grid): waarvoor is deze categorie, voor wie,
+waarop letten bij het kiezen — mét het categorie-zoekwoord
+natuurlijk verwerkt. Plus SEO-titel en meta-beschrijving.
+```
+
+Tien collectiepagina's goed optimaliseren doet voor de vindbaarheid vaak meer dan honderd productpagina's — de moeite-waarde-verhouding van deze hele cursus op zijn best.
+
+## Meten: Search Console als scorebord
+
+SEO-effect komt traag (weken), dus richt het scorebord nu in: noteer per geoptimaliseerde categorie de huidige impressies, klikken en gemiddelde positie in Search Console. Herhaal maandelijks. De verwachting die je moet hebben (en aan klanten moet geven): eerst stijgen impressies, dan CTR — dankzij de betere snippets — en dan pas posities. Wie na twee weken oordeelt, oordeelt te vroeg.
+
+> **Pro tip:** raak nooit de URL's (handles) aan bij het optimaliseren — een hernoemde handle breekt de oude URL, en daarmee de opgebouwde ranking en elke externe link. Titels en meta's wijzigen is veilig en omkeerbaar; URL's wijzigen is chirurgie die redirects vereist. Als een handle écht slecht is, is dat een bewuste aparte operatie mét 301-redirect — nooit een bijvangst van je batch-pipeline. Zet er desnoods een regel in je script in die handles expliciet met rust laat.
+
+## Samenvatting
+
+- SEO-titel (≤60 tekens, zoekwoord voorop) en meta-beschrijving (≤155, klik-argument) zijn andere velden dan de winkel-titel — met harde lengte-checks in code
+- Zoekwoorden komen uit eigen data: winkel-zoekbalk en Search Console (posities 8-15 zijn de goudmijn)
+- Categoriepagina's mét introtekst zijn de grootste quick win; meet traag via Search Console en laat URL's met rust
+
+## Opdracht
+
+Optimaliseer alle collectiepagina's van je oefenwinkel (intro + SEO-velden) en draai de batch voor je eerste productcategorie. Richt het Search Console-scorebord in met de nulmeting. Zoek tot slot drie producten waar jouw winkel op positie 8-15 staat — herschrijf die drie titels handmatig extra scherp en volg ze de komende maand als je persoonlijke experiment.

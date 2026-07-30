@@ -1,0 +1,69 @@
+# Je eerste artikel publiceren via de API
+
+Vandaag het moment waarop het idee van deze cursus tastbaar wordt: een script publiceert een artikel op je site, zonder dat jij WordPress opent.
+
+## Het posts-endpoint
+
+Een artikel aanmaken is één POST naar `/wp-json/wp/v2/posts`:
+
+```json
+{
+  "title": "Mijn eerste automatische artikel",
+  "content": "<p>Dit artikel is gepubliceerd door een agent.</p>",
+  "status": "draft",
+  "categories": [3],
+  "excerpt": "Een korte samenvatting voor overzichtspagina's."
+}
+```
+
+De velden die je moet kennen:
+
+- `status`: **"draft"** (concept), "publish" (direct live), of "future" met een `date` (ingepland). Tijdens het bouwen werk je uitsluitend met draft.
+- `content`: HTML. WordPress accepteert nette HTML rechtstreeks — koppen als `<h2>`, alinea's als `<p>`.
+- `categories` / `tags`: arrays met ID's, geen namen. Die ID's haal je op via de bijbehorende endpoints.
+
+## Bouw de publiceer-functie
+
+```
+Breid wp_client.py uit met:
+- maak_post(titel, html, status="draft", categorie_ids=[], excerpt="")
+  → POST naar /posts, geef het nieuwe post-ID en de link terug
+- get_categorieen() → lijst van {id, naam}, en een helper die een
+  categorienaam vertaalt naar zijn ID (maak hem aan als hij niet bestaat)
+```
+
+Die naam-naar-ID-helper is typisch zo'n klein ding dat je agent later robuust maakt: de agent denkt in "categorie: Boekhoudtips", WordPress denkt in ID 7 — de vertaling hoort in je client, niet in je hoofd.
+
+## Test: van terminal naar site
+
+```python
+post = maak_post(
+    titel="Testartikel van de agent",
+    html="<h2>Het werkt</h2><p>Geschreven om " + datetime.now().isoformat() + "</p>",
+    status="draft",
+)
+print(post["link"])
+```
+
+Open nu je WordPress-admin → Berichten. Daar staat je concept, netjes met titel en opmaak. Publiceren via de API voelt de eerste keer als een goocheltruc — daarna is het gewoon je werkwijze.
+
+## Updaten en verwijderen
+
+Voor de volledigheid van je client:
+
+- **Bijwerken:** POST naar `/posts/{id}` met alleen de velden die veranderen
+- **Verwijderen:** DELETE naar `/posts/{id}` (gaat naar de prullenbak; met `?force=true` definitief)
+
+Bijwerken wordt belangrijk in les 9 (kwaliteitscontrole): de agent publiceert een draft, een controle-stap verbetert hem, en pas dan gaat de status naar publish.
+
+> **Pro tip:** sla van elk gepubliceerd artikel het post-ID op in een eigen logbestand (publicaties.json — je kent het patroon uit de agents-cursus). Het ID is je grip op alles wat volgt: bijwerken, status checken, of in noodgevallen alles van één run terugtrekken. Een agent die niet weet wát hij gepubliceerd heeft, is een agent die je niet durft te laten draaien.
+
+## Samenvatting
+
+- Eén POST naar /wp-json/wp/v2/posts maakt een artikel; status "draft" is je werkmodus tijdens het bouwen
+- Categorieën en tags gaan via ID's — bouw een naam-naar-ID-helper die ontbrekende categorieën aanmaakt
+- Log elk gepubliceerd post-ID; dat is je handvat voor bijwerken, controleren en terugdraaien
+
+## Opdracht
+
+Publiceer drie testconcepten via je script: één kaal, één met categorie + excerpt, en één ingepland in de toekomst (status "future"). Controleer alle drie in de admin, werk er daarna één bij via de API en verwijder er één. Je beheerst nu de volledige levenscyclus van een artikel — zonder de editor aan te raken.

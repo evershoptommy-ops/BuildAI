@@ -1,0 +1,55 @@
+# Analyzing results: which metrics really matter
+
+TikTok Ads Manager shows you thirty columns; you need to make three decisions: keep running, stop, or scale up. In this lesson, you'll build the TikTok version of your weekly analysis ritual — with the metrics that tell the story on this specific platform, and Claude as your analyst.
+
+## The TikTok yardstick: video first
+
+Where Meta analysis starts with CTR and cost, TikTok analysis starts with viewing behavior — because the algorithm decides how expensive your reach becomes based on exactly that:
+
+1. **3-second view rate** — the hook number (lesson 5): below ~25%, the opening is the problem, no matter what the rest of the numbers say
+2. **Average watch time / completion rate** — does the video carry its own length? A 30-second video with an 8-second average has a mid-section problem
+3. **CTR** — only relevant once 1 and 2 are healthy: a good viewer who doesn't click is a CTA or offer problem
+4. **Cost per result + on-page conversion rate** — the final verdict, and the check for whether the leak might be happening after the click
+5. **CPM and frequency** — context: is attention getting more expensive, is the audience becoming saturated?
+
+The diagnostic order is a funnel: hook → mid-section → click → page. Each number points to a different fix, and you always repair the topmost leak first.
+
+## The weekly Claude analysis
+
+Export at the ad level (Reporting → custom report → CSV, including video metrics columns) and use the standard ritual:
+
+```
+Weekly TikTok Ads analysis.
+Context: [structure, budget plan, and stop rules from lessons 7-8]
+Standards: [your "success" goals per campaign]
+Last week: [paste previous conclusions]
+
+Data: [paste CSV]
+
+1. Go through the diagnostic funnel for each creative: hook (3s rate) →
+   mid-section (watch time) → click (CTR) → page (conversion rate).
+   Identify the TOPMOST leak for each creative.
+2. Check against my stop rules: what should be cut?
+3. Which winner is ready for a scaling step (and which:
+   vertical or horizontal)?
+4. Creative assignments: for each leak found, give a concrete
+   rewrite instruction (new hook / shorter mid-section / different CTA)
+```
+
+Point 4 closes the loop: every leak immediately becomes a production assignment for your next round of creatives — the same cycle you know from the Meta methodology, but with video fixes instead of text fixes.
+
+## Reading Spark Ads separately
+
+Spark Ads (lesson 3) call for one extra look: the **organic bycatch**. Alongside the ad metrics, check follower growth, profile visits, and comment quality during the campaign. A Spark Ad that scores averagely on cost-per-click but brings in hundreds of followers and a lively comment section isn't a loser — it's building the asset (your account) that gives all your future content free reach. Factor that value deliberately into your stop decisions.
+
+> **Pro tip:** for any creative you're about to stop, spend the first 60 seconds watching the video itself alongside the retention graph (available per ad in the video analytics). The graph shows the exact second where viewers drop off — and nine times out of ten, you'll spot something identifiable at that moment: the brand reveal coming too early, a boring line, a scene change that comes too late. Those observations are gold for your rewrite instructions; "second 7 loses 30% — that's where the product pitch starts" is a far more precise brief for Claude than any cost figure could be.
+
+## Recap
+
+- Analyze it as a funnel: hook (3s rate) → mid-section (watch time) → click (CTR) → page — always repair the topmost leak first
+- The weekly Claude analysis ends in stop decisions, scaling steps, and concrete rewrite assignments per creative
+- Spark Ads carry double value: factor the organic bycatch (followers, comments, profile visits) into your judgment
+
+## Assignment
+
+After your first test week, run the analysis prompt on your real export. For your weakest creative, look at the retention graph next to the video and note the exact drop-off second plus your hypothesis for why. Actually carry out at least one rewrite assignment from point 4 for your next round.

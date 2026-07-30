@@ -1,0 +1,42 @@
+# What is MCP and why it matters
+
+Claude is smart, but by default it's disconnected from your world: your files, your database, your calendar. The Model Context Protocol (MCP) is the standard plug that fixes that. In this lesson you'll understand what it is, why it exists, and why it's an opportunity for you as a builder.
+
+## The problem before MCP
+
+If you wanted to give Claude access to, say, your CRM, you wrote custom code: your own calls to the CRM's API, your own descriptions of what's possible, your own error handling. For *every* tool again, different for *every* AI app. A thousand builders wrote the same integration a thousand times.
+
+## What MCP is
+
+MCP is an open protocol (started by Anthropic, now widely adopted) that standardizes how an AI model talks to external tools. One agreement, two sides:
+
+- **MCP server:** a small program that exposes a service — "these are my tools, this is how you call them". For example: a server that can query your database.
+- **MCP client:** the AI app that connects to servers. Claude Desktop, Claude Code and VS Code are clients.
+
+Build one MCP server for your accounting package and it instantly works in *all* MCP clients. Write once, use everywhere — that's the entire promise.
+
+## What an MCP server offers
+
+A server can expose three things:
+
+1. **Tools** — actions Claude can perform ("create an invoice", "search the database")
+2. **Resources** — data Claude can read (files, records, documentation)
+3. **Prompts** — ready-made instruction templates the user can pick from
+
+In this course we focus on tools — that's where the most value is for you as a builder.
+
+## Why this is an opportunity for you
+
+The demand side is exploding: every company that uses Claude wants to connect it to their own systems. The supply side is young: for thousands of software packages (accounting, planning, point-of-sale systems) there's *no* MCP server yet. If you learn to build MCP servers now, you can sell them as a product ("the MCP server for package X") or as custom work per client.
+
+> **Pro tip:** install an existing MCP server in Claude Desktop or Claude Code today (for example Anthropic's filesystem server) and use it for five minutes. Understanding the protocol goes ten times faster once you've *felt* what it does: Claude suddenly reading and editing real files on your disk.
+
+## Recap
+
+- MCP is the open standard that defines how AI models talk to external tools and data
+- One server works in all MCP clients (Claude Desktop, Claude Code, VS Code) — write once, use everywhere
+- The market for MCP servers is young: most business software doesn't have one yet — that's your opportunity
+
+## Assignment
+
+Install the official filesystem MCP server in Claude Desktop or Claude Code and have Claude organize a folder on your disk. Then write down three systems from your own environment (work, clients, your own business) where an MCP server would be valuable — you'll build one of them in this course.

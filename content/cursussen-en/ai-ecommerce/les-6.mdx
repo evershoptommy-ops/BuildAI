@@ -1,0 +1,57 @@
+# Building a customer service chatbot with RAG
+
+Value area two: the questions. "Where's my package?", "What are the sizes?", "Can I exchange this?" — eighty percent of webshop customer service is repetition, and repetition is your specialty. Today you'll turn the RAG chatbot from Track 2 into a webshop assistant that can also look up orders.
+
+## What webshop support does differently
+
+You already know the RAG architecture (chunking, embedding, retrieval, a strict fragments prompt, widget). E-commerce adds three things:
+
+1. **Two kinds of knowledge:** static policy (returns, shipping, size charts — the classic knowledge base) and **live data** (order status, stock — via the Shopify API, as tools)
+2. **Emotion and money:** a customer with a missing package isn't asking a knowledge question — they're a nervous customer. Escalation design matters more here than in any other RAG application
+3. **Sales opportunity:** support IS sales — "is this throw blanket washable?" comes from someone with a full shopping cart. A bot that answers well closes the sale
+
+## The architecture: RAG + tools
+
+You'll build the agent-with-tools setup from the n8n/RAG lessons, webshop edition:
+
+```
+Knowledge base (RAG): policy, FAQ, size charts, product info
+Tools:
+- find_order(email + order number): status, tracking link
+- check_stock(product name): stock + expected delivery
+- create_ticket(summary, urgency): escalation to a human
+
+System prompt core:
+- Answer ONLY from the knowledge base and tools
+- Order data ONLY after verification: email + order number
+  must match — never show details from someone else's order
+- Escalate immediately for: packages missing beyond X days,
+  damage, anger, anything about refunds
+- Tone: warm and helpful, as if you're standing in the store
+```
+
+That verification rule is the most important one in this lesson: a bot that simply answers "where's the order from jane@..." leaks personal data. Email + order number together is the minimum key; anything less is a data breach waiting to happen.
+
+## The knowledge base: write for the bot
+
+E-commerce policy is often written in legal terms-and-conditions language. Rewrite the core (returns, shipping, warranty) as a **Q&A document** — chunking and retrieval behavior improve dramatically as a result, and you've already learned this: knowledge base curation IS the project. Size charts and product-specific info: make sure your chunker survives tables (lesson 4 of the RAG course — it's back).
+
+## Escalation as a first-class feature
+
+The `create_ticket` tool isn't an emergency exit — it's a product feature. Done well: the bot summarizes the conversation, assigns urgency, and tells the customer *"I've passed this along to the team — you'll hear from a colleague within [timeframe]."* The owner receives the ticket with a conversation summary (no transcript archaeology required). Measure your escalation ratio from day one: 20-35% is healthy in e-commerce; below 10% usually means the bot is attempting too much on its own — and that's the dangerous scenario.
+
+## Rollout: the shadow ritual
+
+You know the rhythm by now from every customer-facing lesson: first two weeks of internal testing (you + the team ask every question customers have ever asked), then the widget goes live outside business hours ("our team is asleep, but I can help"), then full rollout. And the weekly routine: conversations without a good answer → fill the knowledge base gaps. The bot gets better every week — provided someone reads that list.
+
+> **Pro tip:** for product questions, always have the bot close with a bridge to the sale: the answer + a link to the product + where relevant, an honest alternative ("this throw blanket isn't washable, but the cotton version is — [link]"). At the €250k store, after six months the bot turned out not just to save on support but to demonstrably drive revenue: conversations that included a product link converted 2x better than the site average. Support is the only marketing people actively seek out — don't waste it.
+
+## Recap
+
+- Webshop support = RAG knowledge base (policy, rewritten as Q&A) + live Shopify tools (order, stock) + ticket escalation
+- Order data only after email+order number verification — privacy is the strictest rule here
+- Escalation is a feature (summary + timeframe), a 20-35% ratio is healthy, and every product question ends with a bridge to the sale
+
+## Assignment
+
+Build the webshop bot for your practice store: knowledge base (rewritten policy + size chart), the three tools with verification, and the escalation flow. Test with fifteen questions including three trick questions (someone else's order, an aggressive customer, a refund demand) — the bot must correctly refuse or escalate all three. Measure your escalation ratio and configure the widget for after-hours mode.

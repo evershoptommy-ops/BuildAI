@@ -1,0 +1,60 @@
+# Chain-of-thought: Claude laten nadenken
+
+Sommige vragen verdienen geen reflex maar een redenering. Chain-of-thought — het model eerst laten denken en dan pas laten antwoorden — is de krachtigste kwaliteitsknop die je met alleen woorden kunt omzetten.
+
+## Waarom denken-eerst werkt
+
+Een taalmodel genereert token voor token. Vraag je meteen om het eindantwoord, dan moet de conclusie ontstaan zonder tussenstappen. Laat je het model eerst redeneren, dan bouwen de tussenstappen letterlijk het pad naar een beter antwoord — elke uitgeschreven overweging wordt context voor het vervolg.
+
+Het verschil merk je bij alles met meerdere stappen of afwegingen: rekenen, plannen, beoordelen, kiezen tussen opties, juridische of fiscale vragen.
+
+## De eenvoudigste vorm
+
+```
+Denk eerst stap voor stap na voordat je antwoordt.
+```
+
+Eén zin, meetbaar effect. Maar je kunt het veel beter sturen:
+
+## De gestructureerde vorm (voor tools en agents)
+
+Combineer chain-of-thought met de tags uit les 4:
+
+```
+Beoordeel of deze offerte-aanvraag past bij ons bedrijf.
+
+Denk eerst na in <analyse>-tags:
+- Wat vraagt de klant precies?
+- Past het binnen onze diensten (zie <diensten>)?
+- Welke risico's of onduidelijkheden zie je?
+- Weeg de argumenten voor en tegen.
+
+Geef daarna je conclusie in <besluit>-tags:
+AANNEMEN / AFWIJZEN / MEER INFORMATIE NODIG, met één zin motivatie.
+```
+
+Het mes snijdt aan drie kanten: het antwoord wordt beter, je kunt de redenering **loggen** (goud bij agents — je ziet wáárom een beslissing viel), en je kunt de redenering **wegknippen** en alleen het besluit tonen aan de gebruiker.
+
+## Stuur de denk-structuur, niet alleen het denken
+
+"Denk stap voor stap" laat het model zelf bepalen welke stappen. Bij terugkerende taken weet jíj welke stappen ertoe doen — schrijf ze voor, zoals in het offerte-voorbeeld. Een voorgeschreven denkstructuur is in feite jouw expertise, geïnjecteerd in elke beoordeling. Dit is hoe je van "Claude gebruikt" naar "Claude gebruikt zoals de beste persoon in je team het zou doen" gaat.
+
+## Wanneer je het weglaat
+
+Chain-of-thought kost tokens en tijd. Overslaan bij: opzoekwerk, herformuleren, samenvatten, alles waar het eerste antwoord al goed is. Inzetten bij: beslissingen, berekeningen, beoordelingen, en overal waar een fout duur is. In een pipeline betekent dit vaak: de schrijf-stap zonder, de keurings-stap mét.
+
+## Extended thinking: de ingebouwde variant
+
+Nieuwere Claude-modellen hebben extended thinking als API-optie: het model krijgt expliciete denkruimte vóór het antwoord, met instelbaar budget. Voor zware gevallen (complexe analyses, architectuurkeuzes) is dat de zwaardere versie van hetzelfde principe. De prompt-technieken uit deze les blijven daarnaast gewoon waardevol — jouw voorgeschreven denkstructuur stuurt ook het ingebouwde denken.
+
+> **Pro tip:** lees bij belangrijke toepassingen af en toe de analyse-blokken van tien echte gevallen terug. Je vindt er twee schatten: redeneerfouten die je met één extra denkvraag structureel oplost ("check ook altijd of...") én verrassend goede overwegingen die je nooit had bedacht — die verhuis je naar je vaste denkstructuur. De redenering van het model is gratis onderzoeksmateriaal voor de verbetering van je eigen prompt.
+
+## Samenvatting
+
+- Eerst redeneren, dan antwoorden maakt meerstaps-taken meetbaar beter — tussenstappen bouwen het pad naar de conclusie
+- Schrijf bij terugkerende taken de denkstructuur voor in analyse-tags: jouw expertise in elke beoordeling, logbaar en wegknipbaar
+- Gebruik het waar fouten duur zijn (beslissingen, keuringen); sla het over waar het eerste antwoord al volstaat
+
+## Opdracht
+
+Kies een beoordelingstaak uit jouw werk (offertes, sollicitaties, klachten, aanvragen). Bouw de prompt drie keer: zonder chain-of-thought, met "denk stap voor stap", en met jouw voorgeschreven denkstructuur van vier vragen. Test op vijf echte gevallen en vergelijk — vooral op de gevallen waar je zelf over twijfelde.

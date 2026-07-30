@@ -1,0 +1,65 @@
+# Afbeeldingen automatisch voorzien van alt-tekst
+
+De kleinste les van deze cursus met de beste moeite-waarde-verhouding: alt-teksten voor al je productafbeeldingen. Drie winsten in één batch — toegankelijkheid, SEO en Google Shopping — en dankzij vision-modellen is het volledig automatiseerbaar.
+
+## Waarom alt-teksten er echt toe doen
+
+- **Toegankelijkheid:** bezoekers met een schermlezer "zien" je producten via de alt-tekst. Voor een winkel is dat geen vinkje maar omzet: een blinde bezoeker met een creditcard is een klant. (En de European Accessibility Act maakt toegankelijkheid voor veel webshops inmiddels een wettelijke plicht)
+- **SEO:** Google Afbeeldingen is een serieus verkeerskanaal voor producten, en alt-teksten zijn er de belangrijkste ranking-input
+- **De realiteit:** bij vrijwel elke shop zijn alt-teksten leeg, of gevuld met bestandsnamen ("IMG_4402_final2.jpg"). Jouw batch maakt het in één nacht beter dan 95% van de concurrentie
+
+## Vision: Claude kijkt naar je foto's
+
+Het nieuwe gereedschap van deze les: Claude's vision-mogelijkheden. Je stuurt de afbeelding mee in de API-call en het model beschrijft wat het zíét — geen gok op basis van de producttitel, maar een echte beschrijving van dié foto:
+
+```
+Bekijk deze productafbeelding. Product: [titel, type, kleur uit
+de productdata].
+
+Schrijf een alt-tekst (max 125 tekens) die beschrijft wat er
+werkelijk te zien is: het product, de kleur/materiaal, en de
+context (sfeerbeeld/detail/verpakking).
+
+Regels:
+- Begin met het product, niet met "Afbeelding van"
+- Verwerk het producttype natuurlijk (SEO), maar beschrijf éérst
+  eerlijk — geen zoekwoord-proppen
+- Detailfoto? Benoem het detail. Sfeerfoto? Benoem de setting.
+```
+
+Het onderscheid per fototype is waarom vision hier wint: de derde foto van een plaid is een close-up van de stof — "IMG_3" als alt-tekst is niets, "Close-up van de grofgebreide wolstructuur van de terracotta plaid" is toegankelijkheid én SEO.
+
+## De batch-pipeline
+
+```
+Bouw alt_teksten.py:
+- haal per product alle afbeeldingen op (Shopify: product images
+  met hun huidige alt-veld)
+- filter: alleen afbeeldingen zonder alt of met bestandsnaam-alt
+  (bestaande handgeschreven alts respecteren we!)
+- per afbeelding: download → resize naar max 1024px (vision-kosten
+  schalen met formaat, en voor beschrijven volstaat klein) →
+  vision-call → alt-tekst
+- harde checks in code: lengte ≤125, begint niet met "afbeelding/foto"
+- schrijf terug via de API, log per afbeelding
+- kosten-teller (vision-calls zijn duurder dan tekst — weet wat
+  een run kost)
+```
+
+Reken op enkele centen per afbeelding; een winkel met 3.000 afbeeldingen kost dus tientallen euro's — eenmalig, voor drie structurele verbeteringen. En de nieuwe-producten-flow: hang dit script achter je product-import, dan is het nooit meer een achterstand.
+
+## De steekproef (klein maar verplicht)
+
+Vision is goed maar niet onfeilbaar: het herkent een kleur nét anders, of beschrijft het verkeerde object op een drukke sfeerfoto. Bekijk 30 willekeurige resultaten naast hun foto. Klopt-percentage boven de 95%: uitrollen. Daaronder: kijk wat er misgaat — meestal helpt méér productcontext in de prompt (de kleurnaam uit de variant-data bijvoorbeeld: het model twijfelt tussen "terracotta" en "roestbruin", jouw data weet het).
+
+> **Pro tip:** dezelfde vision-batch kan méér vangen dan alt-teksten. Vraag in dezelfde call een tweede JSON-veld: kwaliteitsvlaggen — "onscherp", "verkeerde witbalans", "product nauwelijks zichtbaar", "watermerk aanwezig". Voor de kosten van nul extra calls krijg je een fotokwaliteits-audit van je hele catalogus cadeau. Bij de €250k-winkel kwamen er zo tientallen foto's boven die stilletjes conversie lekten — al jaren.
+
+## Samenvatting
+
+- Alt-teksten zijn drie winsten in één batch: toegankelijkheid (steeds vaker wettelijk), Google Afbeeldingen-verkeer en Shopping-kwaliteit
+- Vision beschrijft wat er écht op de foto staat, per fototype; harde lengte-checks en respect voor handgeschreven alts in code
+- Steekproef van 30 vóór de uitrol, en vraag gratis kwaliteitsvlaggen mee — de fotoaudit die niemand ooit doet
+
+## Opdracht
+
+Draai de pipeline op je oefenwinkel (met de kwaliteitsvlaggen!), doe de steekproef en rol uit. Bekijk daarna de vlaggenlijst: welke drie foto's zou je als eerste vervangen? Koppel het script tot slot aan je nieuwe-producten-flow — dit is er zo één die je bouwt en nooit meer aanraakt.

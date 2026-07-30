@@ -1,0 +1,60 @@
+# Resultaten analyseren met Claude: wat schaalt
+
+De cijfers stromen binnen — nu de vraag die adverteren winstgevend maakt: wat betekenen ze, en wat doe je eraan? In deze les bouw je een wekelijkse analyse-routine waarin Claude je Ads Manager-export omzet in beslissingen: opschalen, laten draaien, of stoppen.
+
+## De cijfers die tellen (en de rest)
+
+Ads Manager toont honderd kolommen; zes vertellen het verhaal:
+
+1. **CPM** (kosten per 1.000 vertoningen) — wat aandacht kost in jouw markt
+2. **CTR** (klikratio, link clicks) — stopt en overtuigt de creatie? Onder ~0,8% is er creatie-werk
+3. **CPC** (kosten per klik) — CPM en CTR samengevat
+4. **Kosten per resultaat** — de enige die je baas of klant boeit: wat kost een lead/verkoop
+5. **Frequentie** — hoe vaak dezelfde persoon je advertentie zag; boven de 3-4 slijt hij
+6. **ROAS** (bij verkopen) — omzet per advertentie-euro
+
+De valkuil: sturen op de verkeerde laag. Hoge CTR met dure leads = de advertentie belooft iets wat de pagina niet waarmaakt. Lage CTR met goedkope leads = prima, niks aan doen. Altijd redeneren van resultaat naar oorzaak, niet andersom.
+
+## De wekelijkse Claude-analyse
+
+Exporteer wekelijks je cijfers (Ads Manager → rapporten → exporteren als CSV, op advertentieniveau) en voer je vaste ritueel uit:
+
+```
+Wekelijkse advertentie-analyse. Context:
+- Mijn structuur en doelen: [startfoto uit les 10]
+- Mijn "geslaagd als"-normen: [plak]
+- Vorige week concludeerden we: [plak vorige analyse, vanaf week 2]
+
+Data: [plak CSV]
+
+Analyseer per campagne:
+1. Welke advertenties halen hun norm? Rangschik op kosten per resultaat
+2. Diagnose per achterblijver: is het de creatie (CTR laag), de
+   doelgroep (CPM hoog), of de landingspagina (CTR ok, conversie niet)?
+3. Frequentie-alarm: welke advertenties boven de 3?
+4. Advies in drie categorieën: OPSCHALEN / LATEN DRAAIEN / STOPPEN —
+   met per advies één zin onderbouwing en welk bedrag
+```
+
+De diagnose-vraag (punt 2) is waar Claude uitblinkt: de drie oorzaken vragen elk een andere ingreep, en het cijferpatroon verraadt welke het is.
+
+## Opschalen zonder het kapot te maken
+
+De winnaar gevonden — nu voorzichtig. Twee regels:
+
+1. **Verhoog budget met max 20-30% per keer**, en wacht dan 2-3 dagen. Grote sprongen resetten de leerfase en de winnaar van €10/dag is niet automatisch een winnaar op €100/dag
+2. **Horizontaal verslaat verticaal:** in plaats van één advertentie naar €50/dag te duwen, dupliceer je de winnende invalshoek naar nieuwe varianten (les 8) en een verse doelgroep. Vier keer €15 leert meer en slijt langzamer dan één keer €60
+
+Stoppen is makkelijker: haalt een advertentie na ±2.000 impressies of één week zijn norm bij lange na niet, zet hem uit. Sentiment ("maar ik vond deze zo goed") is geen kolom in de export.
+
+> **Pro tip:** houd naast de weekcijfers een simpel besluitenlogboek bij: datum, besluit, verwachting ("budget +25% op ad 3, verwacht CPL stabiel onder €12"). Plak bij elke weekanalyse de besluiten van vorige week erbij en laat Claude toetsen: kwam de verwachting uit? Na een maand zie je je eigen beslispatronen — inclusief de systematische fouten ("ik schaal te vroeg op") die geen enkele cursus je kan leren omdat ze van jou zijn.
+
+## Samenvatting
+
+- Zes cijfers vertellen alles: CPM, CTR, CPC, kosten per resultaat, frequentie, ROAS — redeneer altijd van resultaat terug naar oorzaak
+- De wekelijkse Claude-analyse eindigt in drie stapels: opschalen, laten draaien, stoppen — mét onderbouwing en bedragen
+- Schaal met 20-30% per stap en liever horizontaal (meer varianten en doelgroepen) dan verticaal (meer budget op één ad)
+
+## Opdracht
+
+Draai na je eerste volle week de analyse-prompt op je echte export. Voer minimaal één besluit uit elke categorie uit (of noteer waarom niet) en start je besluitenlogboek. Vanaf nu is dit je vaste maandag-ritueel van twintig minuten.

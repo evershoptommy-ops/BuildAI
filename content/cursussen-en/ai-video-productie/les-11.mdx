@@ -1,0 +1,63 @@
+# Building in Quality Control: Claude Reviews Every Video
+
+An autonomous factory without an inspector will eventually churn out subpar videos — and on social media, every publication is public. In this lesson, you'll build the quality gate: Claude reviews every script and every finished video before it's allowed into the publication queue.
+
+## Where Things Can Go Wrong (and Therefore Need Checking)
+
+Every pipeline step has its own failure modes: the script can be factually shaky or off-brand, HeyGen can stumble (wrong emphasis, odd pause, cut-off sentence), Whisper can make a painful transcription error ("their" becomes "there"), the b-roll can clash with the scene, and the editing can place captions over interface zones. A manual check per video takes five minutes; at ten videos a day, that's exactly the manual labor you were trying to eliminate. So: automate it, with a human fallback only for edge cases.
+
+## Gate 1: The Script Inspector (Before Rendering)
+
+The cheapest mistake is the one that never gets rendered — saving HeyGen credits:
+
+```
+Add a script review to pipeline.py (between step 1 and 2):
+
+Claude reviews every generated script for:
+1. FACTS: does it contain claims that are (potentially) incorrect?
+   Numbers, laws, tool names — when in doubt, flag it
+2. BRAND: does it match my tone of voice and forbidden-words list?
+3. TTS SUITABILITY: sentences under 12 words, phonetic list
+   applied, punctuation used as intonation?
+4. PLATFORM RULES: no claims that push against TikTok/Meta ad or
+   community guidelines (health, financial advice, guarantees)
+
+Output: APPROVED / REWRITE (with specific points, max 2 attempts)
+/ NEEDS HUMAN REVIEW (when facts are uncertain — into my queue)
+```
+
+That third outcome is essential: factual uncertainty should never be "resolved" by a second AI opinion. Doubt = human.
+
+## Gate 2: The Video Inspection (After Editing)
+
+You check the finished video against its measurable characteristics plus a transcript comparison:
+
+```
+Add a video inspection (between step 5 and 6):
+- Technical (ffprobe): duration within 25-45s, resolution 1080x1920,
+  audio present and at proper level (no silence gaps > 1.5s)
+- Transcript check: run Whisper on the FINAL VIDEO and have Claude
+  compare it to the source script — discrepancies mean TTS glitches
+  or editing errors (cut-off sentences!)
+- Caption check: .ass lines within the safe zone (not in the bottom 15%)
+- Output: APPROVED → publication queue / REJECTED → stuck-list
+  with step and reason
+```
+
+The transcript comparison is the smartest trick in this lesson: it catches virtually every audible error without anyone having to listen.
+
+## The Feedback Loop: Rejections Become Rules
+
+Save every rejection (script and video) with its reason in the production log. Monthly, run the meta-analysis: "here are all this month's rejections — what patterns do you see, and which rules should I add to the script prompt or editing settings so this category of error stops occurring?" This shifts quality from the gate (catching errors) to the source (preventing errors) — and your rejection rate drops every month.
+
+> **Pro tip:** calibrate your inspector against yourself. Manually review the first twenty videos too (good/not good, one sentence why) alongside Claude's judgment, and compare: where do you disagree? An inspector set too strict clogs your pipeline with false rejections; one set too loose lets mistakes slip through. After one calibration round, you'll know exactly which review criteria to tighten or loosen — and after that, you can really trust it.
+
+## Recap
+
+- Two gates: script review before rendering (facts, brand, TTS, platform rules — saves credits) and video inspection after editing (technical checks + transcript comparison)
+- Factual uncertainty always goes to a human; the transcript check catches audible errors without anyone listening
+- Rejections are raw material: a monthly meta-analysis turns gate rules into source rules, and the rejection rate drops on its own
+
+## Assignment
+
+Build both gates into pipeline.py and run a batch of five videos. Do the calibration: review the same five yourself and compare with Claude's judgments. Adjust at least one review criterion based on the difference.

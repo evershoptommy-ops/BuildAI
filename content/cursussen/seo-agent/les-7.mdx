@@ -1,0 +1,61 @@
+# Backlink-data verwerken
+
+Backlinks zijn de valuta van autoriteit. In deze les leert je agent het backlink-profiel van een site lezen, beoordelen en vertalen naar acties — zonder te verdrinken in de duizenden ruwe links.
+
+## De twee endpoints die je nodig hebt
+
+**backlinks/summary/live** — het overzicht: totaal aantal backlinks, verwijzende domeinen, verhouding dofollow/nofollow, en de spreiding over anchor-teksten. Dit gebruikte je al in les 6 voor het autoriteitscijfer.
+
+**backlinks/referring_domains/live** — de diepte: per verwijzend domein de rank, het aantal links en wanneer de eerste/laatste gezien is. Hiermee beoordeel je kwaliteit.
+
+## Kwaliteit boven kwantiteit — geautomatiseerd
+
+Duizend links van spam-directories zijn minder waard dan tien links van vakbladen. Laat je script het onderscheid maken:
+
+```
+Schrijf backlink_analyse.py met dfs_client:
+- input: --domein klant.nl
+- haal summary + top 200 referring domains op
+- classificeer domeinen in drie emmers op basis van hun rank:
+  sterk (rank > 300), middel (100-300), zwak (< 100)
+- signaleer patronen: veel exact-match anchors ("boekhouder amsterdam"
+  als anchor bij tientallen domeinen = onnatuurlijk), plotselinge
+  pieken in nieuwe domeinen
+- output: backlinks_[domein].json met de emmers + signalen
+```
+
+De rank-drempels zijn indicatief; belangrijker is de **verdeling**: een gezond profiel heeft een brede middenmoot, een paar uitschieters naar boven en weinig rommel onderin.
+
+## Vergelijken is het spel
+
+Eén profiel zegt weinig; het verschil met concurrenten zegt alles. De vraag voor Claude:
+
+```
+Hier zijn de backlink-analyses van [klant] en 3 concurrenten.
+
+1. Autoriteitskloof: hoe groot is het verschil werkelijk als je
+   alleen de "sterk"-emmers vergelijkt?
+2. Gedeelde bronnen: welke domeinen linken naar >= 2 concurrenten
+   maar niet naar [klant]? (dit zijn de meest kansrijke linkdoelen —
+   ze linken aantoonbaar naar deze branche)
+3. Rode vlaggen in het profiel van [klant]?
+4. Top 10 linkkansen, gesorteerd op haalbaarheid
+```
+
+Vraag 2 is de winstpakker: een domein dat naar twee concurrenten linkt (brancheorganisatie, vakblad, verzamelsite) heeft bewezen bereidheid om naar dit soort bedrijven te linken. Die lijst is direct bruikbare outreach.
+
+## Wat je er níét mee doet
+
+Wees in rapporten helder over de grens: backlinkdata beschrijft en signaleert, maar linkbuilding zelf — contact leggen, content pitchen — blijft mensenwerk. Een agent die "automatisch links bouwt" is spam en beschadigt klanten. Jouw agent levert de munitielijst; het schieten doet de klant (of jij, als aparte dienst).
+
+> **Pro tip:** de kolom "laatste keer gezien" in referring domains is een stille goudmijn: sterke links die recent verdwenen zijn. Een verhuisd artikel of opgeheven pagina bij een vakblad is vaak met één vriendelijke mail te herstellen ("jullie artikel linkt naar onze oude URL") — de goedkoopste sterke link die er bestaat. Laat je script verdwenen sterke links standaard signaleren.
+
+## Samenvatting
+
+- Summary voor het overzicht, referring domains voor kwaliteit; beoordeel altijd de verdeling, niet het totaal
+- Gedeelde bronnen van concurrenten (linken wel naar hen, niet naar jou) zijn de meest kansrijke linkdoelen
+- De agent levert analyse en munitie; linkbuilding zelf blijft mensenwerk — verkoop het ook zo
+
+## Opdracht
+
+Draai backlink_analyse.py voor je klant-case en de concurrenten, en laat Claude de vergelijking maken. Pak uit de top 10 linkkansen de makkelijkste (een branchegids of verzamelpagina) en kijk wat er werkelijk nodig zou zijn om die link te krijgen. Zo leer je de afstand tussen rapport en realiteit kennen — kennis die je offertes scherper maakt.

@@ -1,0 +1,63 @@
+# CRO-agent: heatmaps analyseren met Claude
+
+Waardegebied drie: conversie. Elke webshop verzamelt gedragsdata — heatmaps, session recordings, funnel-cijfers — en bij vrijwel elke webshop kijkt er niemand naar. Vandaag bouw je de agent die maandelijks wél kijkt, en de bevindingen omzet in testbare verbeteringen.
+
+## Wat CRO is (en waarom het bleef liggen)
+
+Conversion Rate Optimization: systematisch de wrijving uit je winkel halen zodat meer bezoekers klanten worden. Het proces is bekend — data verzamelen, knelpunten vinden, hypotheses formuleren, testen, meten — maar het vraagt analyse-uren die een winkeleigenaar niet heeft. Dáár zit jouw agent: de analyse-uren worden API-calls, en de eigenaar houdt alleen de beslissingen.
+
+Waarom dit waardegebied drie is en niet één: bij 1.000 bezoekers/maand is 1% conversiewinst 10 extra orders — leuk. Bij 50.000 bezoekers is het een salaris. CRO loont naarmate er verkeer is; bouw hem dus als de basis (content, support) staat.
+
+## De databronnen
+
+**Microsoft Clarity** — gratis, en daarom onze keuze: heatmaps (waar klikken/scrollen mensen), session recordings, én kant-en-klare frustratiesignalen (rage clicks, dead clicks, excessive scrolling). Installeer de tracking-snippet en na een week is er data. Daarnaast: **Shopify's funnel-cijfers** (bezoek → product → winkelwagen → checkout → order) en je eigen dashboards uit eerdere lessen.
+
+## De agent-flow: van pixels naar hypotheses
+
+Heatmap-plaatjes analyseren kan met vision, maar de slimmere route is Clarity's **data-export/API**: gestructureerde cijfers per pagina (klik-elementen, scrolldiepte, frustratie-events) — en gestructureerde data is betrouwbaardere Claude-input dan screenshots (al blijft vision nuttig voor de layout-context: geef beide).
+
+```
+Maandelijkse CRO-run:
+- haal per top-10-pagina: Clarity-metrics + funnel-cijfers +
+  (vision) een screenshot van de pagina
+- Claude analyseert per pagina:
+  1. Waar klikken mensen dat niet klikbaar is? (dead clicks =
+     verwachtingen die de pagina wekt maar niet waarmaakt)
+  2. Hoe ver scrollt men — en wat staat er nét onder de vouw?
+  3. Frustratiesignalen: waar, en wat staat daar?
+  4. Funnel: welke overgang lekt het meest t.o.v. vorige maand?
+- output per bevinding: observatie → hypothese → concrete test
+```
+
+Het format van die output is de kern van professioneel CRO:
+
+```
+OBSERVATIE: 34% van mobiele bezoekers dead-clickt op de
+productfoto's van categorie X.
+HYPOTHESE: mensen verwachten een zoom/galerij die er op mobiel
+niet is; ze missen productdetail en haken af.
+TEST: activeer de mobiele foto-galerij; meet conversie
+categorie X mobiel, 2 weken, verwachting +8%.
+```
+
+Observatie zonder hypothese is trivia; hypothese zonder test is een mening. De agent levert altijd het drietal.
+
+## Testen: eerlijk over de schaal
+
+Echte A/B-tests vragen serieus verkeer (duizenden bezoekers per variant). Onder die schaal werk je met **voor/na-metingen**: één wijziging, twee weken meten, vergelijken met dezelfde periode ervoor — statistisch bescheidener maar praktisch waardevol, mits je (1) één wijziging tegelijk doet en (2) seizoenseffecten meeweegt (vergelijk niet Black Friday-week met een gewone week). De discipline die je uit elke les kent, hier met omzet als testscore.
+
+## De maandelijkse cyclus
+
+De agent draait maandelijks en levert een rapport met de top-5 bevindingen (drietal-formaat), de resultaten van vorige maand-tests, en één aanbeveling voor de komende maand. De eigenaar (of jij, als dienstverlener) kiest wélke test er draait. Herken je het ritme? Het is het runrapport + wekelijkse-cijferuur-patroon — CRO is gewoon de duurste variant ervan.
+
+> **Pro tip:** laat de agent altijd eerst naar de checkout kijken, elke maand opnieuw — ook al "verandert daar nooit iets". Checkout-wrijving heeft de hoogste hefboom van de hele site (iedereen die daar afhaakt wílde al kopen), en juist daar sluipen regressies in: een verplichte-veldjes-wijziging, een verzendkosten-verrassing, een traag ladende betaalknop na een app-update. Bij de praktijkwinkel ving de maandelijkse checkout-check twee keer een conversielek dat anders weken onopgemerkt was gebleven — samen goed voor meer dan alle andere CRO-winst dat jaar.
+
+## Samenvatting
+
+- CRO-analyse is het perfecte agent-werk: Clarity (gratis) + funnel-cijfers + vision erin, observatie→hypothese→test eruit
+- Onder A/B-test-schaal werk je met voor/na-metingen: één wijziging, twee weken, seizoensbewust vergelijken
+- Maandelijkse cyclus met top-5 en testresultaten; en de checkout krijgt élke maand voorrang — daar is de hefboom het grootst
+
+## Opdracht
+
+Installeer Clarity op je oefenwinkel (of een echte winkel waar je toegang hebt), verzamel twee weken data en bouw de maandelijkse CRO-run. Beoordeel het eerste rapport kritisch: zijn alle vijf bevindingen echte drietallen (observatie-hypothese-test)? Voer de beste test uit en meet twee weken. Eén bewezen verbetering uit je eerste cyclus — dat is het bewijs waarmee CRO als dienst verkoopbaar wordt.

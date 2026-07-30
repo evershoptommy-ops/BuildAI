@@ -1,0 +1,56 @@
+# Bulk-productie: 10 video's per dag volledig autonoom
+
+Alle stations staan: script, video, captions, b-roll, montage, publicatie. Nu de kroon op het werk — de orchestrator die alles aan elkaar rijgt tot één systeem dat op een ochtend tien video's produceert, of dag in dag uit autonoom draait.
+
+## De orchestrator: één script dat de keten dirigeert
+
+```
+Bouw pipeline.py met Claude Code — de dirigent van alle modules:
+
+Stappen per video:
+1. IDEE → SCRIPT: haal het volgende onderwerp uit de wachtrij
+   (onderwerpen.json — gevuld vanuit mijn contentkalender of
+   ideeën-agent), laat Claude het script schrijven (SPREEK + REGIE,
+   mijn gouden-scripts als few-shot)
+2. SCRIPT → VIDEO: heygen_generator.py
+3. VIDEO → CAPTIONS: captions.py
+4. REGIE → B-ROLL: broll.py
+5. ALLES → MONTAGE: montage.py
+6. MONTAGE → PUBLICATIE: publish.py --schedule (wachtrij, met
+   "laatste blik"-klep)
+
+Architectuur-eisen (zoals we agents altijd bouwen):
+- Elke stap leest en schrijft status in het productie-log — hervatbaar
+  na elke crash, geen stap dubbel
+- Stappen parallel waar het kan: terwijl HeyGen video 1 rendert (minuten
+  wachttijd), mag het script van video 2 al gegenereerd worden
+- Bij falen van één stap: video markeren als "vastgelopen", doorgaan
+  met de volgende — één kapotte video mag de batch niet stoppen
+- Eindrapport per run: X compleet, Y vastgelopen (met stap + reden)
+```
+
+Herken de architectuurprincipes uit de agents-cursussen: deterministische scripts doen het werk, Claude beslist en schrijft, het log maakt alles hervatbaar. Nieuw is alleen de schaal.
+
+## De rekensom van tien per dag
+
+Kan dat echt, tien per dag? Reken mee: scriptgeneratie ±1 minuut, HeyGen ±5-10 minuten (maar parallel!), captions/b-roll/montage samen ±3 minuten machine-tijd per video. De bottleneck is HeyGen's render-tijd en je credit-tegoed — met parallelle verwerking produceert de pipeline tien complete video's in twee à drie uur machinetijd, zonder dat jij ernaar kijkt. De echte vraag is niet of het kán, maar of het móét: tien per dag is bulk-tempo voor meerdere accounts of klanten (les 12); voor één merk is 1-2 per dag vaak het kwaliteitsoptimum.
+
+## Draaien op schema
+
+De pipeline draait waar je eerdere agents draaien: een cronjob op je VPS of Raspberry Pi, een geplande GitHub Action, of gewoon de Taakplanner op je pc. Het dagelijkse ritme dat goed werkt: 's nachts produceren (goedkope uren, niemand heeft haast), 's ochtends de "laatste blik"-berichten afwerken bij de koffie (tien seconden per video), publicatie verspreid over de dag via de wachtrij.
+
+## De onderwerpen-aanvoer
+
+Een autonome pipeline is zo goed als zijn wachtrij. Koppel de aanvoer aan wat je al hebt: je contentkalender en ideeën-agent (AI Content Strategie-cursus) vullen `onderwerpen.json` wekelijks; je trend-agent (TikTok Scripts-cursus) mag er met voorrang actuele onderwerpen inschuiven. Zo produceert de pipeline nooit "zomaar iets" — elke video komt uit je strategie.
+
+> **Pro tip:** bouw een dagelijkse limiet én een noodstop in pipeline.py vanaf dag één: `max_videos_per_dag` in de config, en een `STOP`-bestand dat de hele pipeline pauzeert zodra het bestaat. Autonome systemen die geld uitgeven (HeyGen-credits) en publiek publiceren wil je altijd kunnen begrenzen en altijd kunnen stoppen — vóórdat je het nodig hebt. Het is vijf regels code nu, en precies het verschil tussen "even de stekker eruit" en paniek-debuggen terwijl video zeven online gaat.
+
+## Samenvatting
+
+- De orchestrator rijgt alle modules aaneen met het productie-log als ruggengraat: hervatbaar, parallel waar mogelijk, één kapotte video stopt de batch niet
+- Tien video's per dag is technisch een ochtend machinetijd; kwaliteit-optimum voor één merk is meestal 1-2 per dag — bulk is voor meerdere accounts/klanten
+- Aanvoer uit je strategie (kalender, ideeën-agent, trend-agent), begrenzing via daglimiet en noodstop
+
+## Opdracht
+
+Bouw pipeline.py en draai één volledige autonome run van drie video's — van onderwerpen.json tot ingeplande publicatie — zonder handmatig in te grijpen (behalve je laatste-blik-👍). Controleer het eindrapport en het log: elke stap traceerbaar? Dan staat je fabriek.

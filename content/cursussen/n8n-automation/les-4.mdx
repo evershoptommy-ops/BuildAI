@@ -1,0 +1,73 @@
+# Claude koppelen als AI-node in n8n
+
+Vandaag krijgt je workflow-machine een brein. Na deze les kan elke workflow die je bouwt lezen, beoordelen, samenvatten en schrijven — en dat verandert wat "automatiseren" betekent.
+
+## Wat AI toevoegt aan workflows
+
+Zonder AI automatiseer je alleen het voorspelbare: als X, dan Y. Met Claude erin automatiseer je ook het beoordelende werk: *is deze mail een klacht of een vraag? is dit bericht urgent? wat zou een goed antwoord zijn?* Dat is precies het werk dat tot nu toe "een mens moest doen" — en dus het werk waar de meeste tijd zit.
+
+## De koppeling opzetten
+
+**1. API-sleutel.** Maak er één aan op console.anthropic.com (of gebruik die van eerdere cursussen).
+
+**2. Credential in n8n.** Voeg een node toe en zoek op **Anthropic Chat Model** — of gebruik de bredere **Basic LLM Chain**-node. Bij het credential-veld: **Create new credential**, plak je sleutel. Eén keer instellen, alle workflows kunnen erbij.
+
+**3. Model kiezen.** Kies een actueel Sonnet-model — de beste balans tussen kwaliteit en kosten voor workflow-werk.
+
+## Je eerste AI-workflow: de mail-samenvatter
+
+Upgrade het patroon van les 3:
+
+```
+Gmail Trigger (nieuwe mail)
+  → Basic LLM Chain (Claude)
+  → Gmail (stuur samenvatting naar jezelf)
+```
+
+De prompt in de LLM-node — en hier komt je prompt-vakmanschap binnen:
+
+```
+Vat deze e-mail samen voor een drukke ondernemer.
+
+<email>
+Van: {{ $json.from }}
+Onderwerp: {{ $json.subject }}
+{{ $json.text }}
+</email>
+
+Formaat:
+- Kern: één zin
+- Actie nodig: ja/nee + wat dan
+- Urgentie: hoog/normaal/laag
+```
+
+Zie je wat er gebeurt? De expressions van n8n (`{{ $json.text }}`) injecteren de workflow-data rechtstreeks in je prompt. n8n bouwt de context, Claude denkt, de workflow handelt.
+
+## Gestructureerde output: AI die de workflow bestuurt
+
+De samenvatting is leuk; het echte werk begint als Claude's antwoord **beslissingen** stuurt. Vraag om JSON:
+
+```
+Antwoord uitsluitend met JSON:
+{"categorie": "klacht|vraag|factuur|spam", "urgentie": "hoog|normaal|laag"}
+```
+
+Zet daarachter een **If**- of **Switch**-node op `{{ $json.categorie }}`: klachten naar Slack-kanaal #urgent, facturen naar de administratie-map, spam naar archief. Dit is het kernpatroon van álles wat volgt: **Claude classificeert, n8n routeert.**
+
+Gebruik in de LLM Chain-node de optie voor structured output (of een Output Parser) zodat n8n het JSON-antwoord meteen als velden beschikbaar maakt — geen tekst-parsing nodig.
+
+## Kosten: reken even mee
+
+Een mail classificeren kost grofweg duizend tokens — een fractie van een cent. Duizend mails per maand: minder dan een euro. Zet dat af tegen de tijd die het vervangt en je begrijpt waarom dit de best renderende automatisering in het mkb is. Maar: zet net als altijd een uitgavenlimiet in de Anthropic-console voordat je workflows activeert.
+
+> **Pro tip:** hou prompts in n8n kort en verplaats de intelligentie naar de systeem-instructie van de node (of een vaste tekst bovenin de prompt). De verleiding is om per workflow lange prompts in kleine venstertjes te proppen — onoverzichtelijk en onherbruikbaar. Beter: je bewezen prompts uit je promptbibliotheek kopiëren, en in n8n alleen de variabele delen injecteren met expressions. Bibliotheek + n8n = elke workflow start op niveau.
+
+## Samenvatting
+
+- Claude in n8n = beoordelend werk automatiseren: classificeren, samenvatten, schrijven — via de Anthropic/LLM-nodes
+- Expressions injecteren workflow-data in je prompts; structured output maakt Claude's antwoord tot stuursignaal voor If/Switch-nodes
+- Het kernpatroon: Claude classificeert, n8n routeert — voor minder dan een cent per beslissing
+
+## Opdracht
+
+Bouw de mail-classificator: nieuwe mails → Claude bepaalt categorie + urgentie (JSON) → Switch-node routeert (bijvoorbeeld: urgent naar je telefoon via Telegram, rest naar een dagelijkse samenvattingsmail). Laat hem een dag draaien op je echte inbox en tel hoe vaak hij juist zat — dat percentage ga je in les 5 omhoog tunen.

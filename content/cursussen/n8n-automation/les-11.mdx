@@ -1,0 +1,51 @@
+# Workflows debuggen en monitoren
+
+Workflows die voor jezelf haperen zijn vervelend; workflows die bij een klant stilvallen zijn een probleem. Deze les geeft je de professionele gereedschappen: fouten vinden, fouten opvangen, en wéten dat alles draait.
+
+## Debuggen: de executie-archeologie
+
+Je kent de Executions-lijst al; nu de systematiek. Bij elke haperende workflow:
+
+1. **Open de mislukte executie.** De rode node is de plaats delict; de foutmelding staat erbij.
+2. **Bekijk de input van de rode node.** Negen van de tien keer is de fout niet de node zelf, maar onverwachte data uit een eerdere stap: een leeg veld, een ontbrekende key, een lijst waar één item verwacht werd.
+3. **Pin de data en herspeel.** Dit is n8n's superkracht: klik op de input-data van de rode node en kies **pin**. Nu kun je de node aanpassen en opnieuw draaien met exact dezelfde data — zonder te wachten op een nieuwe trigger. Geen "nog een testmail sturen"; gewoon herspelen tot het klopt.
+
+De klassiekers die je zult vinden: een expression naar een veld dat soms niet bestaat (`{{ $json.klant.naam }}` terwijl klant leeg kan zijn), datumformaten, en items-versus-één-item-verwarring.
+
+## Foutafvang: de Error Workflow
+
+Standaard faalt een workflow stilletjes — de executie kleurt rood en niemand weet het. De oplossing heet **Error Workflow**:
+
+1. Maak een nieuwe workflow met als trigger de **Error Trigger**-node
+2. Daarachter: een Telegram/Slack-bericht met workflownaam, foutmelding en een link naar de executie
+3. Stel bij ál je workflows in (Settings → Error workflow): gebruik deze
+
+Eén keer bouwen, overal aansluiten. Vanaf nu meldt elke crash zich bínnen een minuut bij jou — in plaats van drie dagen later via een klant die vraagt waarom er geen mails meer beantwoord worden.
+
+## In de workflow zelf: bewuste foutpaden
+
+Voor stappen die *mogen* falen (een externe API die wel eens hapert) wil je geen crash maar een plan B. Elke node heeft onder Settings twee gereedschappen:
+
+- **Retry on Fail:** probeer 2-3 keer met tussenpozen — lost de meeste tijdelijke API-hikjes geruisloos op
+- **On Error: continue (using error output):** de node krijgt een tweede uitgang voor het foutgeval, die jij aansluit op een alternatief pad (sla over, gebruik standaardwaarde, meld het)
+
+Herken je de filosofie? Tijdelijk = opnieuw proberen, structureel = melden en doorgaan met wat wél kan. Zelfde herstel-denken als bij de Python-agents, andere knoppen.
+
+## Monitoren: weten dat het draait
+
+Fouten vangen is de helft; de andere helft is merken dat er *niets meer gebeurt* (trigger stuk, credential verlopen, service down). Twee vangnetten:
+
+- **De heartbeat:** een aparte mini-workflow die dagelijks controleert of je kernworkflows recent nog executies hadden (via de n8n API of simpelweg: het logboek-Sheet checken op verse rijen) en anders alarm slaat
+- **Het weekrapport:** elke vrijdag een automatische samenvatting — aantal executies per workflow, aantal fouten, opvallendheden — door Claude in drie zinnen samengevat. Voor jou, én straks als maandelijkse waarde-demonstratie richting klanten
+
+> **Pro tip:** verlopen credentials zijn doodsoorzaak nummer één van productie-workflows — OAuth-tokens van Google en Meta verlopen soms na wachtwoordwijzigingen of security-events bij de klant. Bouw in je heartbeat-workflow een wekelijkse "credential-rondje": één minimale call per gekoppelde dienst (één rij lezen, één profiel ophalen). Faalt er één, dan weet jij het vrijdag — niet de klant op maandag.
+
+## Samenvatting
+
+- Debug via executies: input van de rode node bekijken, data pinnen en herspelen tot het klopt
+- Eén centrale Error Workflow meldt elke crash direct; per node regelen Retry en error-uitgangen de verwachte hikjes
+- Monitoren = ook stilte detecteren: heartbeat op verse executies en een wekelijks credential-rondje
+
+## Opdracht
+
+Bouw de Error Workflow en sluit hem aan op al je bestaande workflows. Saboteer daarna je mail-workflow (hernoem een Sheet-kolom) en controleer dat je binnen een minuut een melding krijgt. Bouw tot slot de heartbeat. Vanaf nu draai jij productie — en dat woord mag je vanaf les 12 ook in je facturen gebruiken.

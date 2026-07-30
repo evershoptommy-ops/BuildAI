@@ -1,0 +1,73 @@
+# Self-annealing loops: fouten automatisch herstellen
+
+Het verschil tussen een demo-agent en een productie-agent is wat er gebeurt als iets faalt. In deze les bouw je het mechanisme waarmee je agent zichzelf herstelt — self-annealing.
+
+## Wat self-annealing betekent
+
+"Annealing" komt uit de metaalbewerking: staal wordt sterker door verhitten en gecontroleerd afkoelen. Een self-annealing agent wordt sterker van fouten: elke fout wordt geanalyseerd, hersteld en — dit is de kern — **onthouden**, zodat dezelfde fout de volgende keer geen fout meer is.
+
+## De herstel-lus
+
+Als een script `"status": "fout"` teruggeeft, gaat je orchestrator niet plat. Hij krijgt de fout te zien met deze instructie in de system prompt:
+
+```
+Als een script faalt:
+1. Lees de foutmelding.
+2. Bepaal de categorie:
+   - TIJDELIJK (netwerk, rate limit, timeout) → probeer opnieuw, max 3x,
+     wacht tussen pogingen 10, 30, 60 seconden
+   - INVOER (verkeerde parameters) → corrigeer de parameters en probeer 1x opnieuw
+   - STRUCTUREEL (bug, ontbrekend bestand, API gewijzigd) → sla de stap over,
+     log het probleem in problemen.md en ga door met wat wél kan
+3. Faalt een stap na alle pogingen: rond de run af met een rapport,
+   nooit met een crash.
+```
+
+Drie categorieën, drie strategieën. Tijdelijke fouten lossen zichzelf op met geduld; invoerfouten kan de orchestrator vaak zelf corrigeren; structurele fouten horen bij jou op tafel — maar mogen nooit de hele run gijzelen.
+
+## Het geheugen: problemen.md
+
+Het bestand `problemen.md` is waar de anneal-winst zit:
+
+```
+## 2026-07-03 — haal_nieuws.py
+Fout: feed X geeft sinds vandaag 404.
+Actie: overgeslagen, andere feeds werkten.
+Suggestie: feed-URL controleren of verwijderen.
+```
+
+Elke run leest de orchestrator dit bestand mee. Hij weet dus: feed X is kapot, niet opnieuw op stukbijten. En jij hebt een onderhoudslijstje dat zichzelf schrijft.
+
+## Retry met verstand
+
+Laat Claude Code de retry-logica in `agent.py` bouwen:
+
+```
+Voeg aan agent.py toe: als een script exitcode 1 geeft, stuur de
+foutmelding naar de orchestrator voor classificatie. Bij TIJDELIJK:
+opnieuw proberen met wachttijden 10/30/60 seconden. Bij STRUCTUREEL:
+schrijf een entry in problemen.md en ga door. De run eindigt altijd
+met een rapport, ook als stappen gefaald zijn.
+```
+
+## Het rapport: falen is informatie
+
+Een run die half lukt en dat helder rapporteert is oneindig veel meer waard dan een run die stilletjes crasht:
+
+```
+Run 07:00 — 3 van 4 stappen gelukt.
+Nieuws opgehaald (12 artikelen), samengevat, verstuurd.
+Gefaald: archiveren (schijf vol) → genoteerd in problemen.md.
+```
+
+> **Pro tip:** begrens ook het herstellen zelf. Een agent die één kapotte stap 40 minuten blijft herkansen is erger dan een agent die hem overslaat. Harde regels: maximaal 3 pogingen per stap, maximaal 2 herstelde stappen per run — daarboven is er iets structureels aan de hand en moet er een mens kijken.
+
+## Samenvatting
+
+- Self-annealing = fouten classificeren (tijdelijk / invoer / structureel), gericht herstellen en onthouden in problemen.md
+- De orchestrator leest problemen.md elke run mee en trapt dus niet twee keer in dezelfde valkuil
+- Elke run eindigt met een rapport — nooit met een crash, en herstelpogingen zijn hard begrensd
+
+## Opdracht
+
+Bouw de herstel-lus in en saboteer je agent drie keer: trek de netwerkstekker eruit (tijdelijk), geef een script een onmogelijke parameter (invoer) en hernoem een bestand dat een script nodig heeft (structureel). Controleer dat alle drie de runs eindigen met een rapport én dat problemen.md de juiste entries bevat.

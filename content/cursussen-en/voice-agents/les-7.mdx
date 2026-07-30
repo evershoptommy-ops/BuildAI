@@ -1,0 +1,45 @@
+# Testing and Refining the Agent
+
+You know how your agent is supposed to work — and that's exactly why you're its worst tester. This lesson gives you the testing protocol that gets a voice agent ready for real callers, plus the benchmark that turns "good enough" into something you can measure objectively.
+
+## The three-stage testing protocol
+
+**Stage 1: the script book (you).** Call your agent and systematically work through your scenario list — by now: the five conversations from lesson 1, the four edge cases from lesson 5, the failure scenarios from lesson 6. Run every scenario after every single change. Boring? Yes. But a voice agent doesn't have a "quick check in the browser" option — calling it *is* your test environment.
+
+**Stage 2: fresh ears (5-8 people).** Ask people who don't know the agent to call it with a simple task ("book an appointment for a haircut, next week"). Don't give them anything else to go on. Listen back to the recordings and pay attention to what you can no longer hear yourself: where they hesitate, where they talk over the agent, which words they use that you never anticipated ("can I just swing by tomorrow or something?").
+
+**Stage 3: the shadow period (with a real client).** The agent runs in parallel: it only picks up outside business hours, or after the sixth ring if no one else answers. Low risk, real callers, real data. Two weeks of shadow-running surfaces more improvements than a month of testing it yourself — and it's exactly the pilot format you'll be selling in lesson 8.
+
+## The benchmark: four numbers
+
+Define "good enough" before you go live, and measure weekly:
+
+1. **Task completion:** % of conversations where the caller got what they called for (appointment booked, question answered, callback request logged). Target: >80%
+2. **Escalation quality:** % of conversations correctly transferred/scheduled for a callback when that was needed. Target: 100% — this is the sacred escape hatch
+3. **Hang-ups:** % of callers who drop off before reaching their goal. Under 10% is strong
+4. **Call duration:** an appointment call should take about 1.5–2.5 minutes; consistently longer means the flow is looping somewhere
+
+The transcripts and audio from your Conversation History give you all the raw material you need; a weekly half-hour of listening and tallying is plenty at this scale.
+
+## The refinement loop
+
+Same discipline as prompt testing, with a voice twist:
+
+1. Collect a week's worth of conversations
+2. Flag every stumble and categorize it: **flow** (wrong question/order), **knowledge** (missing answer), **comprehension** (name/time misheard), **voice** (pronunciation, pace)
+3. Fix each category in the right place: flow → system prompt, knowledge → knowledge base/tools, comprehension → tighten confirmation rules, voice → lesson 3 sliders
+4. Rerun stage 1, then go live
+
+One category deserves extra attention: **comprehension**. Names and phone numbers are the most error-prone moments of any call. The remedy is always the same: repeat it back and have it confirmed ("I've got zero-six, one-two, three-four-five... is that right?"). Costs three seconds, prevents the mistake that turns into a no-show and an angry customer.
+
+> **Pro tip:** save your best and your worst call recording from each week (anonymized, with the business's permission). The worst one is your work backlog; the best one is your demo material for lesson 8 — nothing convinces a prospect as hard as hearing a real conversation where a real caller books an appointment at 9:40 PM. Sales gold that your testing process produces for free.
+
+## Recap
+
+- Three testing stages: the script book yourself, fresh ears with no briefing, and two weeks of shadow-running at a real business
+- Four metrics make quality objective: task completion >80%, escalation 100%, hang-ups <10%, duration 1.5-2.5 min
+- Categorize stumbles (flow/knowledge/comprehension/voice) and fix them in the right place; always repeat back names and numbers
+
+## Assignment
+
+Fully complete stages 1 and 2 (at least five outside callers) and calculate your four metrics. Build a top-five stumble list, fix them using the category approach, and measure again. Hitting your targets? Then your agent is ready for a shadow period — and you're ready for the sales conversation in lesson 8.

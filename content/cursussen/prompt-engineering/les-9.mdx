@@ -1,0 +1,58 @@
+# Prompts testen en itereren
+
+"Hij deed het gisteren nog goed" — zonder testen is elke promptwijziging een gok. In deze les bouw je de gewoonte (en de mini-tooling) om prompts te verbeteren zoals je code verbetert: met bewijs.
+
+## Waarom je gevoel niet genoeg is
+
+Een prompt aanpassen op basis van één goed antwoord is trainen op toeval. Taalmodellen variëren; één resultaat zegt weinig. Wat je nodig hebt is klein maar formeel: een **testset** en een **vaste meetmethode**. Klinkt zwaar, is het niet — twintig gevallen en een middagje opzet.
+
+## Stap 1: de testset
+
+Verzamel 15-25 realistische invoergevallen voor jouw taak, verdeeld over drie categorieën:
+
+- **Standaard (60%):** de gewone gevallen die dagelijks voorbijkomen
+- **Randgevallen (30%):** lege input, extreem lange input, ontbrekende informatie, rare tekens
+- **Valkuilen (10%):** gevallen waar de prompt eerder de mist in ging — elk productie-incident wordt een testgeval
+
+Bewaar ze als JSON met per geval de invoer en (waar mogelijk) het verwachte resultaat of de eisen eraan.
+
+## Stap 2: de testloop
+
+```
+Schrijf prompt_test.py:
+- input: een promptbestand + de testset
+- draai elke case (temperature laag, 2x per case)
+- beoordeel elk resultaat:
+  a) harde checks in code: parset de JSON? staan de verplichte
+     velden erin? lengte binnen de grens?
+  b) zachte checks via een beoordelaar-prompt: kwaliteit 1-10
+     op de criteria die voor deze taak gelden
+- output: een score-overzicht per case en een totaal
+```
+
+Herken je (b)? Dat is je keurmeester uit de content-pipeline, nu ingezet als testinstrument. Harde checks vangen formatfouten, de beoordelaar vangt kwaliteitsverval.
+
+## Stap 3: itereren met discipline
+
+De regels van professioneel prompt-tunen:
+
+1. **Eén wijziging per ronde.** Verander je drie dingen tegelijk en stijgt de score, dan weet je nog niets.
+2. **Draai de héle set.** De klassieker: een fix voor randgeval 17 die de score van tien standaardgevallen sloopt. Alleen de volledige run laat dat zien.
+3. **Log elke versie.** Promptversie (git!), testscore, datum. Na tien rondes wil je kunnen zeggen: versie 7 was de beste, terug daarnaar.
+4. **Stop op tijd.** Van 6,2 naar 8,5 is een middag werk; van 8,5 naar 9,0 kost een week en is het zelden waard. Weet wat goed genoeg is voor de toepassing.
+
+## De vergeten helft: testen bij verandering van búiten
+
+Je prompt kan ongewijzigd blijven terwijl de wereld verandert: een nieuw Claude-model, andere invoerdata, een klant met afwijkend materiaal. Draai je testset dus ook: bij elke modelwissel, bij elke nieuwe klant op dezelfde pipeline, en periodiek (maandelijks) in productie. Je testset is geen eenmalig project — het is de verzekeringspolis van je tool.
+
+> **Pro tip:** bewaar naast je testset een klein "gouden antwoorden"-bestand: voor vijf standaardgevallen het antwoord dat je perfect vindt. Laat de beoordelaar nieuwe resultaten dáármee vergelijken ("wijkt dit wezenlijk af van het gouden antwoord?"). Absolute scores drijven — vergelijking met een vast anker niet. Dit is het goedkoopste stabiliteitsmechanisme dat er bestaat.
+
+## Samenvatting
+
+- Testset van 15-25 gevallen (standaard + randgevallen + oude valkuilen); elk incident wordt een testgeval
+- Meet met harde checks in code plus een beoordelaar-prompt; itereer met één wijziging per ronde over de volledige set
+- Test ook zonder promptwijziging: bij modelwissels, nieuwe klanten en periodiek — met gouden antwoorden als vast anker
+
+## Opdracht
+
+Bouw een testset van vijftien gevallen voor je belangrijkste eigen prompt en draai de testloop op de huidige versie — dat is je nulmeting. Doe daarna drie verbeter-rondes volgens de discipline (één wijziging, hele set, loggen). Hoeveel punten haal je uit drie rondes? De meeste mensen: meer dan uit drie maanden lukraak sleutelen.

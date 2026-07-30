@@ -1,0 +1,12 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/backup",
+      "schedule": "0 2 * * *"
+    },
+    {
+      "path": "/api/cron/page-views-opruimen",
+      "schedule": "30 2 * * *"
+    }
+  ]
+}

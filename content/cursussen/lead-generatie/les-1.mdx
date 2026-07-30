@@ -1,0 +1,52 @@
+# Lead generation architectuur uitgelegd
+
+Elk bedrijf wil meer klanten; bijna geen enkel bedrijf heeft een systematische manier om ze te vinden. In deze cursus bouw je die machine: een systeem dat dagelijks gekwalificeerde prospects vindt, verrijkt en persoonlijk benadert — en aan het einde weet je ook hoe je het als abonnement verkoopt.
+
+## De vijf fasen van elke leadmachine
+
+```
+VINDEN → VERRIJKEN → KWALIFICEREN → BENADEREN → OPVOLGEN
+```
+
+1. **Vinden** — waar zitten bedrijven die op je doelprofiel lijken? (Google Maps voor lokaal, LinkedIn voor B2B — les 2 en 3)
+2. **Verrijken** — van een bedrijfsnaam naar bruikbare data: website, contactpersoon, e-mailadres, signalen (les 3 en 4)
+3. **Kwalificeren** — welke van de honderd gevonden bedrijven zijn de tien die je aandacht verdienen? Hier komt Claude binnen (les 5)
+4. **Benaderen** — een bericht dat gelezen wordt omdat het over hén gaat, niet over jou (les 6 en 7)
+5. **Opvolgen** — meten, bijhouden, herhalen (les 8)
+
+De meeste bedrijven doen fase 4 zonder 1-3 ("spray and pray") of fase 1-2 zonder 4 (lijstjes die niemand belt). De waarde zit in de héle keten — en in het feit dat jouw versie elke dag draait zonder dat er iemand aan zit.
+
+## Waar de AI het verschil maakt
+
+Scrapers en lijstjes bestaan al twintig jaar. Wat er veranderd is: de twee stappen die altijd mensenwerk waren, kan Claude nu dragen:
+
+- **Kwalificeren:** een mens kijkt naar een website en wéét in tien seconden of dit een goede prospect is. Dat oordeel — "verouderde site, geen online boekingssysteem, wel 40+ reviews: perfecte kandidaat voor onze dienst" — is precies waar taalmodellen sterk in zijn
+- **Personaliseren:** het verschil tussen 2% en 15% respons is een bericht dat bewijst dat je je verdiept hebt. Op schaal was dat onbetaalbaar; met Claude kost het een cent per prospect
+
+De architectuur ken je inmiddels uit je hoofd: **deterministische scripts verzamelen (laag 3), Claude beoordeelt en schrijft (laag 2), en een configuratie beschrijft de doelgroep (laag 1).**
+
+## Eerst: de wet en de etiquette
+
+Lead generation raakt aan regels die je móét kennen, zeker als je dit voor klanten gaat doen:
+
+- **B2B cold e-mail** is in Nederland toegestaan onder voorwaarden (zakelijk gericht, opt-out geboden, eerlijke afzender) — maar de AVG geldt zodra je persoonsgegevens verwerkt (en een zakelijk e-mailadres mét naam ís een persoonsgegeven). Grondslag: gerechtvaardigd belang, en documenteer die afweging
+- **Scraping** van publieke data is een grijs gebied: respecteer robots.txt en rate limits, en gebruik waar mogelijk officiële API's en gespecialiseerde diensten (die het compliance-werk deels dragen)
+- **De etiquette-regel die alles samenvat:** benader weinig mensen goed in plaats van veel mensen slecht. Kleine, hyper-relevante batches zijn én effectiever én verdedigbaarder
+
+Deze cursus bouwt volgens die filosofie: 50 uitstekende leads per dag, geen 5.000 matige.
+
+## Wat je aan het einde hebt
+
+Een systeem dat elke ochtend draait: verse prospects uit jouw niche, gescoord van 1-10 met onderbouwing, de top voorzien van een gepersonaliseerd conceptbericht, alles overzichtelijk in een dashboard-sheet. Voor jezelf is dat een pipeline die nooit meer leeg is; als dienst is het €500–€2.000 per maand per klant (les 9).
+
+> **Pro tip:** definieer vóór je ook maar iets bouwt je ideale-klant-profiel op papier: branche, regio, bedrijfsgrootte, en — het belangrijkst — drie waarneembare signalen dat ze jouw dienst nodig hebben ("geen online boeking", "reviews klagen over bereikbaarheid", "vacature voor receptionist"). Waarneembaar is het toverwoord: elk signaal moet iets zijn dat een script of Claude van buiten kan zien. Vage doelgroepen bouwen vage machines.
+
+## Samenvatting
+
+- De keten is vinden → verrijken → kwalificeren → benaderen → opvolgen; de waarde zit in het geheel, dagelijks en automatisch
+- Claude draagt de twee voorheen-menselijke stappen: beoordelen (scoren met onderbouwing) en personaliseren op schaal
+- Werk klein en goed (50 sterke leads per dag), ken de AVG-basis, en definieer je doelprofiel in waarneembare signalen
+
+## Opdracht
+
+Schrijf je ideale-klant-profiel uit: branche, regio, grootte en drie waarneembare signalen. Kies of je bouwt voor je eigen dienst of voor een fictieve klant-casus (bijvoorbeeld: een webdesignbureau dat verouderde restaurantwebsites zoekt). Dit profiel is letterlijk het configuratiebestand van alles wat je vanaf les 2 bouwt.

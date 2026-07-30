@@ -1,0 +1,64 @@
+# Een AI-agent bouwen die klantvragen beantwoordt
+
+Tot nu toe waren je workflows vaste routes met een slimme beslisser erin. Vandaag bouw je iets anders: een n8n **AI Agent** — een node waarin Claude zelf gereedschap kiest en gebruikt tot de vraag beantwoord is.
+
+## Workflow versus agent (nu in n8n-termen)
+
+- **Workflow:** jij bepaalt de route; Claude beslist op vaste punten. Voorspelbaar, goedkoop — je standaardkeuze.
+- **Agent-node:** Claude krijgt een doel plus een gereedschapskist en bepaalt zélf welke tools hij in welke volgorde inzet. Flexibel — voor vragen waarvan de route vooraf niet vaststaat.
+
+Een klantvraag als *"is mijn bestelling al onderweg en kan het adres nog gewijzigd?"* heeft geen vaste route: eerst order opzoeken, dan status checken, dan de wijzigingsregels raadplegen. Dát is agent-terrein.
+
+## De AI Agent-node opzetten
+
+n8n's **AI Agent**-node is een compleet agent-raamwerk in één blok. Je sluit er drie dingen op aan:
+
+**1. Het model:** je Anthropic-credential, Sonnet.
+
+**2. De tools.** Dit is de kern. Elke tool is een sub-verbinding aan de agent-node:
+
+- **Google Sheets-tool** — "zoek_order": zoekt een order op ordernummer in de ordersheet
+- **Sheets-tool #2** — "kennisbank": leest de FAQ-tab (retourbeleid, verzendregels)
+- **HTTP-tool** — "track_trace": vraagt de status op bij de vervoerder-API
+- **n8n Workflow-tool** — de allersterkste: een héle andere workflow als tool. Je bestaande workflows worden gereedschap voor de agent
+
+Geef elke tool een naam en een beschrijving-wanneer-te-gebruiken — dit is exact het MCP-inzicht: **de agent kiest op basis van je beschrijvingen.**
+
+**3. Geheugen.** Sluit een Memory-node aan (Window Buffer Memory, sleutel = klant-e-mail of chat-ID) zodat een vervolgvraag ("en mijn andere bestelling?") context heeft.
+
+## De system prompt van de agent
+
+```
+Je bent de klantenservice-assistent van [bedrijf]. Je beantwoordt
+vragen UITSLUITEND met informatie uit je tools — nooit uit je
+algemene kennis.
+
+Werkwijze:
+- Zoek eerst de relevante gegevens op (order, kennisbank)
+- Kun je het antwoord niet met tools onderbouwen, zeg dan dat je
+  het doorspeelt aan een collega en stop
+- Noem nooit gegevens van andere klanten
+- Toon: warm, kort, je-vorm
+```
+
+De eerste regel is de belangrijkste van deze hele les. Een agent zonder "alleen uit je tools" beantwoordt vragen over jouw retourbeleid met het gemiddelde retourbeleid van het internet — overtuigend én fout.
+
+## Aansluiten op de wereld
+
+De agent-node heeft een ingang nodig. Twee opties uit je eigen gereedschapskist: de mail-workflow uit les 5 (categorie "vraag" gaat naar de agent in plaats van naar de kennisblok-prompt) of een webhook vanaf je website (les 7). Zelfde agent, twee kanalen.
+
+## Testen: probeer hem te breken
+
+Test niet alleen de nette vragen. Probeer: een niet-bestaand ordernummer, een vraag over andermans order, een vraag búiten de kennisbank, en twee vragen in één bericht. Kijk in de executie-log hoe de agent redeneert en welke tools hij aanriep — daar zie je precies waar beschrijvingen of prompt-regels tekortschieten.
+
+> **Pro tip:** begrens de agent hard: maximaal aantal iteraties (instelbaar op de node, zet hem op 5-8) en een time-out. Een agent die een onduidelijke vraag krijgt, kan anders blijven rondzoeken — elke iteratie kost tokens en tijd. Liever na vijf pogingen netjes "ik speel dit door aan een collega" dan een minuut stilte gevolgd door een half antwoord. Dezelfde noodrem-filosofie als altijd: eerst de grenzen, dan het vertrouwen.
+
+## Samenvatting
+
+- De AI Agent-node laat Claude zelf tools kiezen: Sheets, HTTP-calls en zelfs complete workflows als gereedschap
+- Toolbeschrijvingen en de regel "alleen antwoorden uit je tools" bepalen samen de betrouwbaarheid
+- Geheugen per klant maakt vervolgvragen mogelijk; iteratie-limieten en een doorspeel-uitweg houden het beheersbaar
+
+## Opdracht
+
+Bouw de klantenservice-agent met minimaal drie tools (ordersheet, kennisbank, en één van je bestaande workflows als workflow-tool). Voer het breek-testprotocol uit en lees per test de redenering terug in de executie. Noteer welke tool-beschrijving je moest aanscherpen — dat inzicht neem je mee naar elke agent die je nog bouwt.

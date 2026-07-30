@@ -1,0 +1,59 @@
+# Social media agent architectuur: hoe het systeem in elkaar zit
+
+Dit is de eindbaas van de track: één autonome agent die dagelijks content bedenkt, maakt, plant, publiceert én leert van de resultaten — over TikTok, Instagram en Facebook tegelijk. In deze les ontwerp je de architectuur; de elf lessen erna bouwen hem onderdeel voor onderdeel.
+
+## Wat deze agent anders maakt dan de pipeline
+
+Heb je de cursus AI Video Productie gedaan, dan heb je al een fabriek: onderwerpen erin, video's eruit. Een agent is een stap verder — hij heeft een **doel** in plaats van een takenlijst: "houd deze drie kanalen dagelijks gevuld met content die groeit". Het verschil zit in de beslislaag: de agent bepaalt zélf wat voor content er vandaag nodig is (op basis van kalender, prestaties en platform-mix), maakt hem, kiest het moment, en stelt zijn eigen aanpak bij op basis van wat de cijfers terugzeggen. De fabriek voert uit; de agent bestuurt de fabriek.
+
+## De architectuur: drie lagen (je kent ze)
+
+De bewezen 3-laags agentarchitectuur uit Track 1, toegepast op social media:
+
+```
+LAAG 1 — DIRECTIVES (platte tekst, jouw strategie)
+  strategie/: persona's, tone of voice, pijlers, platformregels,
+  verboden onderwerpen, goedkeuringsregels
+
+LAAG 2 — ORCHESTRATOR (Claude beslist)
+  Dagelijkse beslisronde: wat is er vandaag nodig per platform?
+  → content-opdrachten, planning-keuzes, reactie-beslissingen,
+  en wekelijks: strategie-bijstelling op basis van cijfers
+
+LAAG 3 — EXECUTIE (deterministische scripts)
+  makers: tekst/beeld/video-generatie (je pipeline!)
+  publiceerders: TikTok / Instagram Graph / Facebook API
+  meters: cijfers ophalen, comments verzamelen
+  geheugen: post-historie, prestatie-log, wachtrijen
+```
+
+Claude raakt nooit rechtstreeks een platform-API aan; scripts nemen nooit een inhoudelijke beslissing. Die scheiding — beslissen versus uitvoeren — is wat het systeem betrouwbaar én bijstuurbaar houdt.
+
+## De dagcyclus van de agent
+
+Zo ziet een etmaal eruit als alles af is:
+
+1. **06:00 — beslisronde:** de orchestrator leest kalender, gisteren-cijfers en de wachtrij → bepaalt de content en tijdstippen van vandaag per platform
+2. **06:15 — productie:** de makers draaien (tekstposts, beelden, video's via je pipeline)
+3. **07:30 — jouw koffie-moment:** de laatste-blik-klep — goedkeuren kost twee minuten
+4. **overdag — publicatie:** de wachtrij levert op de gekozen tijdstippen
+5. **elk uur — monitoring:** cijfers en comments binnenhalen; reactie-kandidaten klaarzetten (les 10)
+6. **23:00 — dagverslag:** wat is gepubliceerd, wat viel op, wat staat er morgen
+
+Jij bent van uitvoerder gepromoveerd tot strateeg-met-goedkeuringsrecht.
+
+## De bouwvolgorde van deze cursus
+
+Les 2-4: de drie platform-API's koppelen (het taaiste werk, daarom eerst). Les 5-6: de content-generator en media-productie. Les 7-8: slim plannen en het publicatiesysteem. Les 9-10: monitoring en automatische comment-reacties. Les 11: het zelflerende deel. Les 12: het geheel als white-label dienst. Elke les levert een werkend onderdeel dat zelfstandig al waarde heeft — je hoeft niet op les 12 te wachten voordat het systeem nuttig wordt.
+
+> **Pro tip:** schrijf vandaag je "grondwet" — het directives-bestand `grondwet.md` met de regels die de agent nóóit mag overtreden: onderwerpen die verboden zijn, claims die nooit gemaakt mogen worden, de maximale postfrequentie per platform, en wat er altijd langs een mens moet. Elke agent-beslissing in de komende lessen checkt tegen dit bestand. Autonomie zonder grondwet is geen systeem maar een gok — en het is véél makkelijker om regels nu te schrijven dan na het eerste incident.
+
+## Samenvatting
+
+- Een agent heeft een doel, geen takenlijst: hij beslist dagelijks zelf wat er per platform nodig is en stuurt bij op cijfers — de 3-laags architectuur scheidt beslissen (Claude) van uitvoeren (scripts)
+- De dagcyclus: beslisronde → productie → jouw goedkeurings-moment → geplande publicatie → monitoring → dagverslag
+- De grondwet (directives) begrenst de autonomie vóórdat die bestaat
+
+## Opdracht
+
+Schrijf je `grondwet.md` (verboden onderwerpen, verplichte menselijke checks, frequentie-grenzen per platform) en zet de projectstructuur op: de mappen strategie/, makers/, publiceerders/, meters/ en geheugen/. Kopieer je bestaande strategiedocumenten uit eerdere cursussen naar strategie/ — de agent bouwt op alles wat je al hebt.

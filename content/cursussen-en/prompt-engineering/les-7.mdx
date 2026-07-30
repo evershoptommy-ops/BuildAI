@@ -1,0 +1,61 @@
+# Structuring Multi-Turn Conversations
+
+A single prompt is a request; a conversation is a process. In this lesson you'll learn to use multiple turns deliberately — and, via the API, even direct what "Claude said earlier."
+
+## When to break up a task
+
+The instinct is to cram everything into one monster prompt. Often, breaking it up works better:
+
+- **When intermediate results deserve a check.** First the structure of the report, then the report itself. You (or your code) approve the structure before the expensive next step.
+- **When the task requires different hats.** Writing and reviewing in a single turn produces self-satisfied reviews — you know this principle from the content pipeline.
+- **When input arrives in phases.** Interviews, intake conversations, iterative refinement.
+
+Rule of thumb: split at the points where a human process would also have a handoff moment.
+
+## The API doesn't know a conversation — you do
+
+A crucial insight for builders: the API is stateless. "The conversation" is nothing more than the message list that *you* send along every time:
+
+```json
+[
+  { "role": "user", "content": "Create an outline for..." },
+  { "role": "assistant", "content": "1. Introduction..." },
+  { "role": "user", "content": "Replace point 3 with X. Now write the text." }
+]
+```
+
+You manage that list. And that gives you three superpowers:
+
+**1. Pruning.** Old turns that are no longer relevant, you simply leave out. A forty-turn conversation of which three turns actually matter gets sent in as three turns — faster, cheaper, sharper.
+
+**2. Summarizing.** Replace ten old turns with one line: "Previously decided: target audience freelancers, informal tone, outline approved." This way you build conversations that can last for hours without the context filling up.
+
+**3. Directing.** Nothing requires you to use actual assistant responses. You can write an assistant turn yourself (a "prefill"):
+
+```json
+{ "role": "assistant", "content": "{" }
+```
+
+That single brace forces the answer to continue as JSON — the simplest format guarantee there is. Prefill also works for tone: start the assistant turn the way the answer should begin.
+
+## Structure for long working conversations
+
+For iterative work (with a client tool, a writing assistant, an agent), this is the proven pattern:
+
+1. **Anchor in the system prompt** what never changes (role, rules, format)
+2. **Work in turns**, with check-in moments after each phase
+3. **Consolidate periodically:** have Claude summarize the decisions after each phase in a fixed format, and use that summary as context for the next phase — not the entire conversation
+
+That third point is the same principle as an agent's memory: summaries instead of transcripts.
+
+> **Pro tip:** be aware of the creeping poison in long conversations: early mistakes become context. If Claude assumed something incorrectly in turn 2 and you didn't correct it, turn 20 will happily build on that mistake. Correct it explicitly ("forget X, it's Y") — or, better for API work — simply remove the faulty turn from the list. Cleaning up history isn't cheating; it's context management.
+
+## Recap
+
+- Split tasks where check-in moments or role switches belong; each phase gets its own turn(s)
+- The API is stateless: you manage the message list — prune, summarize, and prefill the start of answers
+- Consolidate long conversations into decision summaries and remove faulty turns instead of building on them
+
+## Assignment
+
+Build a two-step flow via the API: turn one creates an outline (with prefill "{" for JSON), your code adjusts it, turn two writes the text based on the adjusted outline — *without* sending along the entire first answer, only the outline. You've now deliberately applied context management; that's the core of every multi-turn system.

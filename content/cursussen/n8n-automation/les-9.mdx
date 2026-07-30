@@ -1,0 +1,66 @@
+# Social media automatiseren: LinkedIn en Instagram
+
+Consistent posten is het meest uitgestelde marketingwerk van elke ondernemer. In deze les bouw je een contentmachine die het volhouden overneemt — zonder dat je feed een robotfeed wordt.
+
+## De architectuur: kalender → generatie → goedkeuring → publicatie
+
+Het bewezen patroon combineert alles wat je al kent:
+
+```
+Google Sheet "contentkalender"     (les 6: config in Sheets)
+  → Schedule Trigger (elke ochtend 08:00)
+  → pak de rij van vandaag met status "gepland"
+  → Claude: schrijf de post (met toonvoorbeelden!)
+  → goedkeuring via Telegram             (les 5: de menselijke klep)
+  → publiceer naar het kanaal
+  → status naar "gepubliceerd" + link in de Sheet
+```
+
+De kalender-Sheet heeft kolommen: datum, kanaal, onderwerp, kernboodschap, status. Die vul je één keer per maand in een half uurtje — of je laat Claude er een maand vooruit genereren op basis van je diensten en seizoen.
+
+## De post-prompt die niet naar AI ruikt
+
+Social posts zijn het genre waar AI-tics het hardst opvallen. De briefing:
+
+```
+Schrijf een LinkedIn-post voor [naam], [rol] bij [bedrijf].
+
+Onderwerp: {{ $json.onderwerp }}
+Kernboodschap: {{ $json.kernboodschap }}
+
+<voorbeelden>
+[3 échte eerdere posts van de persoon — dit bepaalt alles]
+</voorbeelden>
+
+Regels:
+- Openen met een concrete observatie of gebeurtenis, nooit met een vraag aan het publiek
+- Geen "Ik help bedrijven met...", geen emoji-regens, maximaal 1 hashtag
+- 80-150 woorden, korte alinea's, spreektaal
+- Eindig met één gedachte, niet met "Wat vind jij? 👇"
+```
+
+De drie echte voorbeelden zijn niet optioneel. Zonder klinkt élke post als LinkedIn-gemiddelde; mét klinkt hij als de afzender.
+
+## Publiceren: de kanalen
+
+**LinkedIn** — n8n heeft een LinkedIn-node (OAuth-koppeling, posten op persoonlijk profiel of bedrijfspagina). Setup van vijf minuten.
+
+**Instagram** — loopt via de Facebook/Meta Graph API en vereist een Business-account plus een gekoppelde Facebook-pagina. De flow: afbeelding uploaden (URL), container aanmaken, publiceren — n8n doet het met twee HTTP Request-nodes. Iets meer setup, daarna even betrouwbaar.
+
+Voor beeld bij Instagram-posts: het Unsplash-patroon uit de content-track, of — professioneler — een map met eigen merkbeelden in Google Drive waar de workflow er één uit pakt.
+
+## Waarom de goedkeuringsstap blijft
+
+Bij e-mail was de menselijke klep tijdelijk; bij social media adviseer ik hem permanent. Eén verkeerd getimede post (een luchtige post op een dag met slecht nieuws in jouw branche) is publieke schade. De Telegram-goedkeuring kost je vijf seconden per dag — swipe, ja, klaar — en houdt jou de eindredacteur van je eigen stem. Automatiseer het volhouden, niet het oordeel.
+
+> **Pro tip:** bouw een tweede, kleine workflow die reageert in plaats van zendt: elke ochtend de reacties op je posts van gisteren ophalen, door Claude laten samenvatten ("3 serieuze vragen, 1 potentiële lead: [naam] vroeg naar prijzen") en naar je Telegram sturen. Zenden bouwt bereik; reageren bouwt klanten — en juist het bijhouden van reacties schiet er bij ondernemers als eerste bij in.
+
+## Samenvatting
+
+- Kalender in Sheets → dagelijkse generatie met échte toonvoorbeelden → goedkeuring via Telegram → automatische publicatie
+- Drie eigen posts als voorbeeld en een anti-tic-regelset maken het verschil tussen robotfeed en eigen stem
+- Houd de goedkeuringsklep bij social permanent — automatiseer het volhouden, niet het oordeel
+
+## Opdracht
+
+Bouw de LinkedIn-machine: vul de kalender met vijf posts voor komende week, verzamel drie echte voorbeeldposts, en draai de keten met Telegram-goedkeuring. Publiceer minstens drie posts via de workflow. Meet na een week het eerlijkste cijfer: hoeveel posts had je zónder dit systeem geplaatst?

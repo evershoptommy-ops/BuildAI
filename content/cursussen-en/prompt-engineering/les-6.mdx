@@ -1,0 +1,59 @@
+# Few-shot prompting: giving examples
+
+When explaining doesn't work, show instead. Few-shot prompting — including examples of how it's done — is often more effective than any set of rules, because it plays to what a language model does at its core: continuing patterns.
+
+## Why examples beat rules
+
+Try capturing "professional but warm, not stiff" in rules. Ten rules later, it still doesn't sound right. Add two example emails, and it clicks instantly. Tone, style, format, level of detail — everything that's hard to describe but easy to recognize — you convey through examples.
+
+## The format (lesson 4 in action)
+
+```
+Rewrite customer responses in our brand voice.
+
+<example>
+<input>Your package has been delayed due to high volume at the carrier.</input>
+<output>Ugh — your package is later than promised. The carrier is
+swamped, but that's our problem, not yours. We'll keep an eye on
+it and you'll hear tomorrow where it stands.</output>
+</example>
+
+<example>
+<input>We offer a 30-day return period.</input>
+<output>You have 30 days to decide if it's really right for you.
+Not quite? Returning it is free and sorted in two minutes.</output>
+</example>
+
+Now rewrite:
+<input>{text}</input>
+```
+
+## The rules for good examples
+
+**1. Two to five examples.** One example can look like a coincidence; two show a pattern; five cover the variation. More than five rarely adds anything and costs context.
+
+**2. Cover the spread, not just the average.** Choose examples that differ: a short one and a long one, an easy one and a tricky one. The model generalizes across your examples — give it the full range.
+
+**3. Examples override rules.** The most important law: when what you *say* conflicts with what you *show*, the example wins. Say "50 words max" but your examples are 120 words — you'll get 120. So check your examples against your own rules; this inconsistency is the most common few-shot bug.
+
+**4. Include a hard case too.** One example of how to handle an edge case (empty input, angry customer, missing information) teaches more than three extra rules under "Boundaries."
+
+## Few-shot for structured output
+
+For JSON or tag output (lesson 4), examples are doubly useful: they show both the format and the desired content. One fully filled-in example object prevents more parsing errors than any schema — and it immediately shows how long lists should be and what level of detail fields should have.
+
+## Where do your examples come from?
+
+In practice: the best examples are **curated real cases** — the customer email everyone agreed was "exactly right." If you're building a tool for a client, always ask: "give me three examples of how you'd ideally like this to look." That fifteen minutes of gathering examples determines quality more than a full day of prompt tweaking.
+
+> **Pro tip:** refresh your examples as living documentation. Every time your tool delivers an exceptionally good result (or a user manually improves something), that's candidate example number one for the next prompt version. This way, your few-shot set naturally gets better over time — it's the closest thing to "learning from feedback" you can get without actual training.
+
+## Recap
+
+- Examples convey what rules can't capture: tone, style, level of detail — patterns over principles
+- Two to five varied, labeled examples including one edge case; and check them against your own rules, because examples always win
+- The best examples are curated real cases — collect them from every client and refresh them whenever a standout result comes up
+
+## Assignment
+
+Pick a writing task where tone matters (customer responses, product copy, social posts). Build the prompt first with only rules, then with only three examples, then combined. Test on five new cases. Pay special attention to the examples-only version — most people are surprised how far they get without a single rule.

@@ -1,0 +1,60 @@
+# Building a trending audio analysis agent
+
+The trend-spotting ritual from lesson 6 works — but it depends entirely on your discipline. In this lesson, you'll build an agent that structures the spotting process: it tracks your observations, recognizes patterns, and delivers a weekly trend report with concrete video proposals for your niche.
+
+## What's possible and what isn't
+
+Let's be upfront: TikTok doesn't offer an open API that lets you pull trending audio programmatically — that remains manual work with your own eyes. What you *can* do: automate the **processing** of your observations. The agent you'll build turns your 10-minute ritual into a system with memory, pattern recognition, and output. You're the sensor, the agent is the brain.
+
+## The setup: from note to report
+
+Your workflow becomes: while scrolling, you jot down raw notes in a file — the agent does the rest.
+
+```
+Set up a project trend-agent with Claude Code:
+
+- observations.md: my raw notes, one per line, format:
+  [date] | [audio/format description] | [number of videos] | [niche where spotted]
+- trends-history.json: previous trends with status (emerging/peak/dead)
+  and whether I acted on it
+- my-niche.md: persona + content pillars + speaking profile
+
+- agent.py that weekly:
+  1. reads in new observations and passes them to Claude (claude-sonnet-5)
+     along with the history
+  2. has Claude determine: which observations are the same trend?
+     which trend is emerging vs. past its peak (based on numbers and dates)?
+  3. generates 3 video angles for my niche per emerging trend
+  4. emails a report: trends + status + proposals + which ones I should
+     skip (with reason)
+```
+
+## The status logic: emerging, peak, dead
+
+The most valuable part is the trend lifecycle. Give Claude these rules in the agent prompt:
+
+```
+Status rules:
+- Same trend observed 2+ times with rising video counts → EMERGING (jump on it!)
+- Video count > 500k or first observation > 10 days old → PAST PEAK (let it go)
+- Trend from history, 14+ days with no new observation → DEAD (archive)
+- When in doubt: EMERGING, because the cost of being too early is lower than too late
+```
+
+This logic is simple, but applied consistently it beats your gut instinct — especially because the agent never "forgets" what it saw last week.
+
+## Feeding and running it
+
+Practical rhythm: scroll and note for 10 minutes twice a week (a phone note that you paste into `observations.md`), the agent runs every Friday morning via your existing scheduling solution (Task Scheduler or GitHub Actions, like the idea agent from the strategy course). By Friday afternoon, you have your trend report — right in time to create the weekend script while the trend is still alive.
+
+> **Pro tip:** also note trends you consciously skip, with a one-word reason ("audience-too-young", "forced", "just-a-dance"). After a month, ask Claude to analyze your rejections: "what types of trends do I structurally skip, and does that match my numbers?" You'll often uncover a blind spot — a format you personally dislike but that's proven to work in your niche. Your taste is a filter, but filters need occasional recalibration.
+
+## Recap
+
+- You can't pull trending audio programmatically — but you can systematically process your observations: you're the sensor, the agent is the brain
+- The agent bundles observations into trends, determines status via lifecycle logic (emerging/peak/dead), and delivers weekly angles for your niche
+- Note twice a week + Friday report = jumping on a trend while it's still alive
+
+## Assignment
+
+Build the trend agent with Claude Code and feed it at least six observations from three scroll sessions. Have it generate the first weekly report, and turn the strongest "emerging" trend into an actual video using the angle the agent proposed.

@@ -1,0 +1,60 @@
+# Using Claude Code for Custom Work
+
+Every vibe-coding project reaches the point where platform-chatting gets clunky: that one adjustment that just won't work, that behavior that needs to be *just* slightly different. That's when you reach for the more precise tool: Claude Code, working directly on your codebase. Today you build the bridge.
+
+## Why a second tool?
+
+Lovable works at arm's length: you describe, the platform interprets and rebuilds chunks. Usually fine — but sometimes you want surgery instead of renovation:
+
+- **Precision:** "change only the sorting of this list" without risking that the surrounding page shifts too
+- **Insight:** asking what's actually there ("why does this page load slowly?") and getting an answer based on the real code
+- **Things the platform can't do:** connecting an external API, an import script, a smart calculation — beyond the limits of the click-based integrations
+
+The combination is the real power: Lovable for the big picture and speed, Claude Code for the final 20% that sets your product apart (the promise from lesson 1, now delivered).
+
+## The bridge: GitHub sync
+
+From lesson 2, you already have the GitHub connection set up. Here's how the loop works:
+
+1. **Lovable → GitHub:** every change in Lovable is automatically committed to your repository
+2. **Working locally:** clone the repository (`git clone ...`), open the folder in VS Code, run `claude`
+3. **Claude Code → GitHub → Lovable:** commit and push your local changes; Lovable picks them up and updates the preview
+
+Two tools, one codebase, git as the referee. (Don't work on the same piece in both places at once — that's like two cooks working the same pan.)
+
+## Your first Claude Code session on the app
+
+Start with understanding, not building:
+
+```
+Explore this codebase and explain to me in plain language:
+- what pages and components exist?
+- where is the data managed?
+- what stands out as a potential improvement?
+```
+
+That overview — your app, explained as if a senior developer is looking over your shoulder — is valuable on its own. Then tackle the glitches from lesson 3:
+
+```
+On the projects page: when I delete a project, the counter
+at the top still shows the old number. Find the cause and
+fix only that.
+```
+
+Notice the phrasing: symptom + "find the cause" + "only that." Claude Code investigates the actual code, finds the actual cause, and changes as little as possible — exactly the surgical work you brought it in for.
+
+## What you do and don't need to understand yourself
+
+You still don't need to write code. What you *do* build up by using Claude Code is **structural intuition** — which files exist, that a page is made up of components, that data comes from somewhere. That intuition makes your prompts better on *both* tools, and it grows naturally the more you keep asking for explanations ("explain what you changed and why" after every change).
+
+> **Pro tip:** create a CLAUDE.md file in your project folder with the ground rules for your project: "Interface language is English; never change the database structure without explicitly asking; explain every change in plain language." Claude Code automatically reads this file at the start of every session — it's the project knowledge from lesson 3, but for your second tool. Same rules in two places = consistency without repeating yourself.
+
+## Recap
+
+- Lovable for speed and the big picture; Claude Code for precision, insight, and anything beyond the click-based integrations
+- GitHub is the bridge: Lovable syncs to it, you work locally with Claude Code, pushes show up back in the preview
+- Phrase things surgically (symptom → find the cause → change minimally) and have everything explained to you — structural intuition is the byproduct that makes everything better
+
+## Assignment
+
+Set up the bridge (clone, VS Code, CLAUDE.md) and have Claude Code explain your codebase to you. Then fix the two outstanding glitches from lesson 3 using the surgical approach. Compare the feel to platform-chatting: when would you reach for which tool? That distinction is exactly what separates a senior vibe-coder from a beginner.

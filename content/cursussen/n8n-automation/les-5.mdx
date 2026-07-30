@@ -1,0 +1,82 @@
+# E-mail automatiseren: lezen, analyseren en beantwoorden
+
+E-mail is waar mkb-tijd sterft: gemiddeld twee tot drie uur per dag. In deze les bouw je het systeem dat 80% daarvan overneemt — inclusief de veiligheidsklep die het verantwoord maakt.
+
+## De volwassen mail-workflow
+
+Les 4 classificeerde; nu gaan we de hele keten bouwen:
+
+```
+Gmail Trigger
+  → Claude: classificeer + extraheer (JSON)
+  → Switch op categorie
+      ├── veelgestelde vraag → Claude: schrijf antwoord → MENSELIJKE CHECK → verstuur
+      ├── klacht → Slack-alert + concept-antwoord klaarzetten
+      ├── factuur → doorsturen naar administratie + label
+      └── overig → dagelijkse digest
+```
+
+## Stap 1: classificeren én extraheren tegelijk
+
+Eén Claude-call kan meer dan een label plakken. Laat hem meteen de bruikbare gegevens meenemen:
+
+```
+Analyseer deze e-mail. Antwoord uitsluitend met JSON:
+{
+  "categorie": "vraag|klacht|factuur|afspraak|spam|overig",
+  "urgentie": "hoog|normaal|laag",
+  "kern": "één zin",
+  "klantnaam": "indien herkenbaar",
+  "gevraagde_actie": "wat wil de afzender concreet"
+}
+```
+
+Die extra velden voeden alles wat volgt: het antwoord, de Slack-melding, de administratie.
+
+## Stap 2: het concept-antwoord
+
+Voor de categorie "vraag" laat je een tweede Claude-node een antwoord schrijven. De kwaliteitssleutel is een kennisblok in de prompt:
+
+```
+Je schrijft namens [bedrijf]. Beantwoord de vraag op basis van
+UITSLUITEND onderstaande kennis. Staat het antwoord er niet in,
+schrijf dan: "DOORVERWIJZEN" en niets anders.
+
+<kennis>
+- Openingstijden: ma-vr 9-17
+- Levertijd: 2-3 werkdagen
+- Retourneren: 30 dagen, gratis
+- [...]
+</kennis>
+
+<email>{{ $json.text }}</email>
+
+Toon: vriendelijk, kort, je-vorm. Onderteken met "Team [bedrijf]".
+```
+
+De DOORVERWIJZEN-uitweg is essentieel: een mailbot die bij twijfel gokt, wordt een klantenservice-incident. Bij DOORVERWIJZEN routeert je Switch de mail gewoon naar een mens.
+
+## Stap 3: de menselijke check (begin hier, echt)
+
+Verstuur de eerste weken níéts automatisch. Twee nette opties in n8n:
+
+- **Concepten:** de Gmail-node kan drafts aanmaken — het antwoord staat klaar in je concepten-map, jij klikt op verzenden
+- **Goedkeuring via Telegram/Slack:** n8n stuurt je het concept met twee knoppen (versturen/aanpassen) via de "Send and Wait for Response"-mogelijkheid
+
+Na twee weken meelezen ken je de foutcategorieën en kun je per categorie beslissen wat volautomatisch mag (orderstatus-vragen: ja; alles met geld of emotie: nee).
+
+## De digest: alles wat overblijft
+
+De categorie "overig" verzamel je op en verstuur je om 17:00 als één samenvattingsmail (Schedule Trigger + een Claude-samenvatting van de dag-items). Zo raak je nooit iets kwijt, maar onderbreekt niet-urgente post je dag niet meer. Voor veel ondernemers is deze digest alléén al de grootste rustwinst van de hele cursus.
+
+> **Pro tip:** log elke automatische actie in een Google Sheet (les 6 leert je hoe): tijdstip, afzender, categorie, wat de workflow deed, en het antwoord. Niet alleen voor debugging — het is je bewijs. Als een klant (of jijzelf) vraagt "wat heeft de bot vorige week naar meneer De Boer gestuurd?", heb je het antwoord in tien seconden. Automatisering zonder audit-spoor is bij e-mail onverkoopbaar.
+
+## Samenvatting
+
+- Eén Claude-call classificeert én extraheert; de Switch-node bouwt er een compleet mailproces omheen
+- Antwoorden komen uitsluitend uit een kennisblok, met DOORVERWIJZEN als verplichte uitweg bij twijfel
+- Start met concepten of goedkeuringsknoppen; automatiseer pas per categorie als twee weken meelezen vertrouwen geeft — en log alles
+
+## Opdracht
+
+Bouw de volledige keten met minimaal drie categorieën en de conceptenklep. Vul het kennisblok met de tien echte veelgestelde vragen van jouw (of een bekende) onderneming. Meet na een week: hoeveel mails kreeg een bruikbaar concept, hoe vaak koos Claude DOORVERWIJZEN, en hoeveel minuten scheelde het per dag?

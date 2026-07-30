@@ -1,0 +1,59 @@
+# Connecting the Shopify Admin API
+
+Besides WordPress, there's a second world where content is worth money: online stores. In this lesson, you'll connect your agent to Shopify — the stepping stone to product descriptions at scale (lesson 7).
+
+## How Shopify's API access works
+
+Shopify handles API access through **custom apps** per store:
+
+1. Shopify admin → **Settings → Apps and sales channels → Develop apps**
+2. **Create an app** → name: `content-agent`
+3. Under **Configuration**, choose the API scopes — your agent's permissions:
+   - `read_products` and `write_products` (product copy)
+   - `read_content` and `write_content` (blog articles)
+4. **Install app** → copy the **Admin API access token** (starts with `shpat_`)
+
+That token is your key; it belongs — you know the ritual by now — in an environment variable, never in code.
+
+## The Admin API: REST with a version number
+
+Shopify's endpoints include a version in the URL:
+
+```
+https://your-store.myshopify.com/admin/api/2026-01/products.json
+```
+
+Authentication is a single header: `X-Shopify-Access-Token: shpat_...`. Beyond that, it's standard REST — after WordPress, this should feel immediately familiar.
+
+```
+Write shopify_client.py:
+- store URL and token from environment variables (SHOP_URL, SHOP_TOKEN)
+- get_products(limit): id, title, current description (body_html), tags
+- update_product(id, body_html): update the description
+- get_blogs() and create_blog_post(blog_id, title, html): for the blog side
+- respect the rate limit: max 2 requests per second (see headers)
+```
+
+## Taking the rate limit seriously
+
+Shopify uses a leaky bucket: 2 requests per second by default. The response header `X-Shopify-Shop-Api-Call-Limit` shows your current usage (`32/40`). Exceed it, and you'll get a 429 with a `Retry-After` header. Build this behavior into your client by default: slow down when usage is high, and respect 429s properly. During bulk runs (lesson 8), this is the difference between running smoothly and getting blocked halfway through.
+
+## Testing: development store
+
+Just like with WordPress: don't practice on a client's live store. Set up a **development store** through a (free) Shopify Partners account — a fully functional store at no cost, complete with test products. Everything in lessons 7 and 8 runs there first.
+
+## Where's the money in this?
+
+Time to put on your business hat: a store with 800 products needs 800 descriptions — unique (duplicate content hurts SEO), sales-driven, and on-brand. Doing that by hand is months of work, which is exactly why it almost never happens: half of all small online stores run on manufacturer copy that's duplicated across thirty other shops. Your agent solves that in a single night. Remember this — lesson 7 builds it, and it's one of the best-selling services in this entire track.
+
+> **Pro tip:** when calling get_products, always retrieve the tags and product_type fields too. That metadata becomes gold for your briefings later: a product tagged "sustainable" with type "kids' toys" needs completely different copy than one tagged "sale" with type "tools." The best product copy comes from the data the store already has.
+
+## Recap
+
+- Access comes through a custom app per store with minimal scopes; the shpat_ token is your key
+- The Admin API is versioned REST with a strict rate limit (2/sec) — build the waiting logic into your client
+- Practice on a free development store; the commercial opportunity is unique product copy at scale
+
+## Assignment
+
+Create a development store with ten test products (Shopify can generate sample data), set up the custom app, and build shopify_client.py. Fetch the products and manually update one description via the API. Next lesson, Claude will do that — for all of them at once.

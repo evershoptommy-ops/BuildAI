@@ -1,0 +1,69 @@
+# Afsprakenbeheer koppelen via Cal.com
+
+"Ik kijk even in de agenda" — tot nu toe bluft je agent. Vandaag krijgt hij een echte agenda: beschikbaarheid checken, afspraken boeken, en de zaak-eigenaar ziet alles gewoon in zijn kalender verschijnen.
+
+## Waarom Cal.com
+
+Cal.com is open-source afsprakenplanning met een uitstekende API — denk Calendly, maar met volledige programmatische controle en een gratis tier die ruim volstaat:
+
+- **Event types:** per behandeling een type (Knippen 30 min, Kleuren 90 min) met eigen beschikbaarheidsregels
+- **Availability-API:** geeft per dag de vrije sloten — exact wat fase 2 van je gespreks-flow nodig heeft
+- **Bookings-API:** boekt, verzet en annuleert; synchroniseert met Google/Outlook-agenda's van de eigenaar
+- Bevestigingsmails en herinneringen: ingebouwd, nul werk
+
+De eigenaar houdt zijn vertrouwde agenda; jouw agent wordt gewoon een extra "receptionist" die erin schrijft.
+
+## De opzet
+
+1. Maak een Cal.com-account met twee event types voor je project-zaak
+2. Stel de beschikbaarheid in (di-za 9-17, pauzes) en koppel eventueel een Google Agenda
+3. Maak een API-sleutel aan (Settings → Developer → API Keys)
+
+## Tools voor de agent: webhooks als tussenlaag
+
+ElevenLabs-agents kunnen **custom tools** aanroepen: HTTP-verzoeken met parameters die het model vult. Je kúnt de Cal.com-API rechtstreeks aanroepen, maar bouw de tussenlaag die je uit elke eerdere cursus kent — een kleine server (of n8n-workflow!) met twee endpoints:
+
+```
+POST /beschikbaarheid  {datum, behandeling}
+  → vraagt Cal.com availability op
+  → vertaalt naar spreektaal: {"sloten": ["tien uur", "half twee"],
+     "boodschap": "Donderdag kan om tien uur of om half twee"}
+
+POST /boek  {behandeling, datum, tijd, naam, telefoon}
+  → boekt via Cal.com bookings API
+  → geeft terug: {"gelukt": true, "bevestiging": "Donderdag 10 juli,
+     tien uur, knippen, voor Jan"}
+```
+
+Waarom de tussenlaag? Drie bekende redenen: je vertaalt API-data naar **spreekbare** antwoorden (de agent moet "half twee" zeggen, geen ISO-timestamp), je begrenst wat de agent kan (alleen deze twee acties, nooit de hele API), en je logt elke boeking centraal. In ElevenLabs configureer je beide endpoints als tool met een beschrijving-wanneer-te-gebruiken — het MCP-inzicht geldt onverkort.
+
+## De flow-integratie
+
+Update fase 2 en 4 van je system prompt:
+
+```
+FASE 2: vraag de gewenste dag. Roep beschikbaarheid aan en bied
+maximaal 2 sloten aan. Geen sloten die dag? Noem het eerstvolgende
+alternatief ("donderdag zit vol, vrijdag kan om...").
+FASE 4: na bevestiging door de beller: roep boek aan. Lees de
+bevestiging voor. Mislukt het boeken: excuseer, bied aan dat een
+collega terugbelt, en gebruik het terugbelverzoek.
+```
+
+Die laatste regel is essentieel: een tool-call kán falen (dubbel geboekt in de tussentijd, netwerkfout) en de beller mag daar nooit in een dood spoor belanden.
+
+## Test de hele keten
+
+Bel je agent en boek een echte afspraak. Controleer daarna: staat hij in Cal.com? In de gekoppelde Google-agenda? Kwam de bevestigingsmail aan? Boek daarna een tweede afspraak op hetzelfde tijdstip — biedt de agent netjes alternatieven omdat het slot bezet is? Die dubbele-boeking-test is het moment waarop je systeem van demo naar betrouwbaar promoveert.
+
+> **Pro tip:** laat de tussenlaag bij elke succesvolle boeking ook een notificatie naar de eigenaar sturen (Telegram/mail — je n8n-reflexen weten hoe). Niet omdat het technisch moet (de agenda is al bijgewerkt), maar om psychologische redenen: de eerste weken wil de eigenaar vóélen dat de agent werkt. Elke ping "nieuwe afspraak: Jan, donderdag 10:00, geboekt door de assistent om 21:34" bouwt het vertrouwen dat deze dienst verlengbaar maakt — zeker die boekingen buiten openingstijden, want dat is letterlijk omzet die er eerst niet was.
+
+## Samenvatting
+
+- Cal.com levert event types, beschikbaarheid en boekingen via API, gesynchroniseerd met de agenda van de eigenaar
+- Bouw een tussenlaag die API-data vertaalt naar spreekbare antwoorden, de acties begrenst en alles logt
+- Tool-falen mag nooit een dood spoor worden: altijd de terugbel-uitweg; en test expliciet het dubbele-boeking-scenario
+
+## Opdracht
+
+Bouw de twee endpoints (server of n8n), configureer ze als tools en boek telefonisch drie afspraken — waaronder één op een vol tijdstip en één buiten openingstijden. Verifieer alles in de agenda en de mail. Je hebt nu een telefonist die écht werk verzet; les 7 maakt hem klaar voor vreemde ogen.

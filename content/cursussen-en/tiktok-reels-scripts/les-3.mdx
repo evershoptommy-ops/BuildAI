@@ -1,0 +1,66 @@
+# Training Claude on your tone of voice for video scripts
+
+A script that's perfect for someone else is worthless to you if it doesn't sound like you talk. Video is more unforgiving than text: viewers hear immediately whether words are borrowed. In this lesson, you'll build a video-specific voice profile that Claude uses to write scripts you can deliver without stumbling.
+
+## Why written tone of voice isn't enough
+
+If you've completed the AI Content Strategy course, you already have a tone of voice document. For video, there's an extra layer: **spoken language is a different language.** In writing, you might be structured and complete; when speaking, you use half-sentences, filler words, and that one verbal tic everyone knows you for. You're now going to capture that spoken-language layer.
+
+## Recording and analyzing your speaking style
+
+The best source isn't what you write, but what you actually *say*:
+
+1. Record yourself for 3-5 minutes (voice memo) explaining what you do and who it's for to a friend — don't read a script, just talk
+2. Transcribe the recording (Whisper, or your phone's dictation feature)
+3. Give the transcript to Claude:
+
+```
+This is a transcript of how I speak spontaneously: [paste transcript]
+
+Analyze my speaking style for video scripts:
+- Sentence length and rhythm (short/long, where do I pause)
+- Typical words, filler words, and verbal tics
+- How I explain things (examples? metaphors? numbers?)
+- Energy: calm/energetic, serious/light
+- 5 sentence constructions that are typically mine
+
+Turn this into a "speaking profile" that a scriptwriter could
+use to imitate me.
+```
+
+Save the result as `speaking-profile.md`.
+
+## The duo test
+
+Check whether the profile works by having Claude write the same script twice:
+
+```
+Write a 30-second script about [topic]:
+Version A: following this speaking profile [paste speaking-profile.md]
+Version B: neutral, polished writing style
+```
+
+Read both out loud in front of a mirror or your camera. Version A should feel like talking; version B should feel like reading aloud. Is the difference small? Then your profile is missing spoken-language details — add literal example sentences from your transcript, since those are the strongest anchors.
+
+## Maintenance: the profile grows with you
+
+Every time you're recording and spontaneously say a line from a script differently — and your version feels better — write down both versions at the bottom of the profile:
+
+```
+Script said: "This gives you three benefits"
+I said: "And here's why you'd want this"
+```
+
+Ten of these pairs will sharpen your profile more than any analysis: Claude learns from the difference between what was written and what you made of it.
+
+> **Pro tip:** ask Claude to format scripts with directing cues in brackets — [pause], [point to on-screen text], [zoom in] — and to dose your verbal tics deliberately: once per script feels authentic, three times becomes a tic. A script with built-in pauses and gestures isn't something you read aloud — you *perform* it — and viewers immediately notice that difference in watch time.
+
+## Recap
+
+- Video requires a spoken-language layer on top of your tone of voice: capture it by recording spontaneous speech and having it analyzed
+- The duo test (speaking profile vs. neutral) proves whether the profile works; literal example sentences are the strongest anchors
+- Maintain the profile with script-vs-said pairs: Claude learns from what you improved on the spot
+
+## Assignment
+
+Record yourself for 3-5 minutes, transcribe it, and build your `speaking-profile.md`. Do the duo test and actually record version A on camera (just for yourself). Note every sentence you spontaneously said differently — those are your first profile improvements.

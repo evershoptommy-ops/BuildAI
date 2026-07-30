@@ -1,0 +1,68 @@
+# Generating a 30-day content calendar in a single prompt
+
+This is the lesson where everything comes together. Your three strategy documents become input for one big prompt — and Claude delivers a complete, filled-out content calendar for thirty days. What a content agency does in half a day, you now do in ten minutes.
+
+## The building blocks at a glance
+
+Check that you have these three files from lessons 2-4:
+
+- `personas.md` — who you're writing for
+- `tone-of-voice.md` — how you sound
+- `contentpijlers.md` — what you talk about, and in what proportion
+
+Missing one? Go back first. The calendar prompt is only as good as its weakest input.
+
+## The calendar prompt
+
+```
+You are my content strategist. Below are my strategy documents:
+
+<personas>[paste personas.md]</personas>
+<tone_of_voice>[paste tone-of-voice.md]</tone_of_voice>
+<pijlers>[paste contentpijlers.md]</pijlers>
+
+Create a content calendar for 30 days, [X] posts per week, for
+[platforms]. Per post:
+
+| Day | Platform | Pillar | Persona | Format | Topic | Hook (first sentence) | Core message | CTA |
+
+Rules:
+- Follow the exact pillar ratio from my document
+- Alternate personas so both target audiences are served
+- No two posts with the same pillar directly after each other
+- Sales-pillar posts always the day after a well-performing value post
+- Every hook must spark curiosity on its own
+
+Deliver as a table I can paste into a spreadsheet.
+```
+
+Notice what this prompt does: it provides context (documents), structure (the table columns), and rules of the game (the ratios). Together, these three elements make the difference between a generic list and an executable calendar.
+
+## Reviewing and adjusting
+
+The first version is never the final one. Go through the calendar and adjust in the conversation: "week 2 has too much education," "day 14 and 17 are too similar," "make the hooks of the sales posts less pushy." Claude only revises what you mention and keeps the rest intact.
+
+Put the final version into a spreadsheet (Google Sheets or Excel) with an extra "status" column (planned / created / published). That becomes your production overview.
+
+## From calendar entry to full post
+
+The calendar contains a hook and core message per post — writing it out in full is now a small task:
+
+```
+Write out the post for day 3 in full, following my tone of voice document.
+Platform: [X]. Keep the hook exactly as it is in the calendar.
+```
+
+In the courses TikTok Scripts and Meta Ads (later in this track), you'll automate this too — for now, the most important thing is that every post fits within your strategy.
+
+> **Pro tip:** always generate your calendar for 30 days, but work it out week by week. The calendar gives direction; meanwhile the world keeps changing (trends, news, a customer question that makes for the perfect post). Plan ten minutes on Sunday evening to finalize the coming week: write out four posts, swap one calendar slot for something timely. Structure with breathing room — that's what keeps you going for years.
+
+## Recap
+
+- The calendar prompt combines your three strategy documents with a fixed table structure and rules of the game (ratios, variation)
+- Review and adjust in the conversation — Claude revises with precision; the spreadsheet with a status column becomes your production overview
+- Generate for 30 days, work it out week by week: structure with room for what's current
+
+## Assignment
+
+Generate your 30-day calendar with the prompt from this lesson, adjust it at least twice, and put the final result into a spreadsheet. Then write out the first three posts in full and schedule them. This calendar is the foundation for the rest of the course.

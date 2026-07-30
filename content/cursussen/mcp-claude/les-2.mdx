@@ -1,0 +1,55 @@
+# MCP-architectuur: server, client en transport
+
+Voordat je gaat bouwen, moet je de drie bewegende delen van MCP scherp hebben. Deze les is de plattegrond; vanaf les 3 ga je metselen.
+
+## De drie delen
+
+**1. De host/client.** De AI-applicatie waar de gebruiker in werkt: Claude Desktop, Claude Code, VS Code. De client beheert de verbinding met jouw server en bepaalt wanneer Claude je tools te zien krijgt.
+
+**2. De server.** Jouw programma. Het meldt bij de client: "ik heb deze tools, met deze parameters". En het voert aanroepen uit als Claude een tool gebruikt.
+
+**3. Het transport.** Hoe client en server elkaar bereiken:
+
+- **stdio** — de client start jouw server als subprocess en praat via stdin/stdout. Lokaal, simpel, geen netwerk. Dit gebruik je in 90% van de gevallen.
+- **HTTP (streamable)** — de server draait ergens op een adres en de client verbindt over het netwerk. Voor gedeelde servers (één server, heel je team).
+
+Begin altijd met stdio; HTTP komt pas in beeld als meerdere mensen of machines dezelfde server delen.
+
+## De levensloop van één tool-aanroep
+
+Dit gebeurt er als jij aan Claude vraagt "hoeveel omzet was er gisteren?":
+
+1. **Initialisatie** (eenmalig): client start je server en vraagt: welke tools heb je? Jouw server antwoordt met namen, beschrijvingen en parameter-schema's.
+2. **Beslissing:** Claude ziet jouw tool `omzet_opvragen` met beschrijving "haalt de omzet op voor een datum" en besluit die te gebruiken.
+3. **Aanroep:** de client stuurt `tools/call` met `{"datum": "2026-07-05"}` naar je server.
+4. **Uitvoering:** jouw code draait — query op de database — en stuurt het resultaat terug.
+5. **Antwoord:** Claude verwerkt het resultaat in zijn antwoord aan de gebruiker.
+
+Het cruciale inzicht: **Claude kiest tools op basis van je beschrijvingen**. De kwaliteit van je beschrijvingen bepaalt of je server goed werkt — daar hameren we in les 4 op door.
+
+## Onder de motorkap: JSON-RPC
+
+Alle berichten tussen client en server zijn JSON-RPC 2.0:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "method": "tools/call",
+  "params": { "name": "omzet_opvragen", "arguments": { "datum": "2026-07-05" } }
+}
+```
+
+Goed nieuws: je schrijft dit nooit zelf. De officiële SDK's handelen het protocol volledig af — jij schrijft alleen je tools. Maar dit formaat herkennen is goud waard bij het debuggen: als er iets misgaat, is dít wat je in de logs ziet.
+
+> **Pro tip:** onthoud de rolverdeling met een restaurant-metafoor: de client is de ober, jouw server is de keuken, en het transport is het luikje ertussen. Claude (de gast) bestelt van het menu — en het menu, dat zijn jouw tool-beschrijvingen. Slecht menu, verkeerde bestellingen.
+
+## Samenvatting
+
+- Drie delen: client (de AI-app), server (jouw programma) en transport (stdio lokaal, HTTP voor gedeeld gebruik)
+- Bij initialisatie meldt je server zijn tools; daarna kiest Claude ze op basis van jouw beschrijvingen
+- Alles is JSON-RPC onder water, maar de SDK regelt het protocol — jij schrijft alleen tools
+
+## Opdracht
+
+Teken (op papier of in tekst) de vijf stappen van een tool-aanroep voor het systeem dat jij in les 1 koos. Welke tools zou jouw server aanbieden? Welke parameters heeft elke tool? Deze schets is je bouwtekening voor les 3.

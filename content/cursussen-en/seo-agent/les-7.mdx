@@ -1,0 +1,61 @@
+# Processing backlink data
+
+Backlinks are the currency of authority. In this lesson, your agent learns to read a site's backlink profile, assess it, and translate it into actions — without drowning in thousands of raw links.
+
+## The two endpoints you need
+
+**backlinks/summary/live** — the overview: total number of backlinks, referring domains, dofollow/nofollow ratio, and the spread across anchor texts. You already used this in lesson 6 for the authority score.
+
+**backlinks/referring_domains/live** — the depth: per referring domain, the rank, the number of links, and when it was first/last seen. This is what you use to assess quality.
+
+## Quality over quantity — automated
+
+A thousand links from spam directories are worth less than ten links from trade publications. Let your script make the distinction:
+
+```
+Write backlink_analyse.py with dfs_client:
+- input: --domain client.com
+- fetch summary + top 200 referring domains
+- classify domains into three buckets based on their rank:
+  strong (rank > 300), medium (100-300), weak (< 100)
+- flag patterns: many exact-match anchors ("accountant amsterdam"
+  as anchor across dozens of domains = unnatural), sudden
+  spikes in new domains
+- output: backlinks_[domain].json with the buckets + flags
+```
+
+The rank thresholds are indicative; what matters more is the **distribution**: a healthy profile has a broad middle range, a few standout links at the top, and little junk at the bottom.
+
+## Comparing is the game
+
+One profile tells you little; the difference with competitors tells you everything. The question for Claude:
+
+```
+Here are the backlink analyses of [client] and 3 competitors.
+
+1. Authority gap: how big is the difference really if you
+   only compare the "strong" buckets?
+2. Shared sources: which domains link to >= 2 competitors
+   but not to [client]? (these are the most promising link
+   targets — they've demonstrably linked to this industry before)
+3. Any red flags in [client]'s profile?
+4. Top 10 link opportunities, sorted by feasibility
+```
+
+Question 2 is the real payoff: a domain that links to two competitors (an industry association, a trade publication, a directory site) has proven willingness to link to this type of business. That list is immediately actionable for outreach.
+
+## What you don't do with it
+
+Be clear in reports about the boundary: backlink data describes and flags, but link building itself — making contact, pitching content — remains human work. An agent that "automatically builds links" is spam and damages clients. Your agent delivers the target list; the client (or you, as a separate service) does the actual work.
+
+> **Pro tip:** the "last seen" column in referring domains is a quiet goldmine: strong links that recently disappeared. A relocated article or a discontinued page at a trade publication can often be fixed with a single friendly email ("your article links to our old URL") — the cheapest strong link there is. Have your script flag disappeared strong links by default.
+
+## Recap
+
+- Use summary for the overview, referring domains for quality; always assess the distribution, not the total
+- Competitors' shared sources (that link to them but not to you) are the most promising link targets
+- The agent delivers analysis and ammunition; link building itself remains human work — sell it that way too
+
+## Assignment
+
+Run backlink_analyse.py for your client case and their competitors, and have Claude make the comparison. From the top 10 link opportunities, pick the easiest one (an industry directory or listing page) and figure out what it would actually take to get that link. This is how you learn the gap between report and reality — knowledge that sharpens your proposals.

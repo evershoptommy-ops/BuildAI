@@ -1,0 +1,52 @@
+# Implementing similarity search
+
+The search function from lesson 3 works — but "works" and "reliably finds the right thing" are two different things. This lesson tunes the retrieval: the step that determines what Claude even gets to see.
+
+## The retrieval dials
+
+**How many chunks (top-k)?** The default is 4-6. Fewer misses context on questions that touch multiple pieces; more pushes noise into the prompt — and noise tempts the model into answering from the wrong passage. Start at 5.
+
+**The threshold.** Your similarity threshold (lesson 3: 0.5) is your noise filter. Too low: irrelevant chunks leak through. Too high: good matches drop out and your bot says "I don't know" too often. You won't find the right value in a tutorial but in your own data — more on that shortly.
+
+**Metadata filters.** Sometimes you *know* where the answer should be: a question from the invoices page only needs to search invoicing documents. Passing your search function a `source` or category filter shrinks the haystack before searching even starts — the cheapest precision win there is.
+
+## Hybrid search: closing the exact-terms gap
+
+Embeddings are brilliant at meaning and mediocre at exact characters: product codes ("SKU-4471B"), item numbers, names. The question "what does the XR-200 cost?" might land semantically closer to a passage about the XR-100 than to the correct spec. The solution mature RAG systems use: **hybrid search** — vector search and classic keyword search (PostgreSQL full-text search) at the same time, results merged.
+
+```
+Extend the Supabase setup:
+- add a tsvector column + gin index for full-text search
+- write search_hybrid(query_text, query_embedding): fetch the
+  top 10 from both methods and combine with Reciprocal Rank Fusion
+  (score = sum of 1/(60+rank) per list)
+- return the combined top 5
+```
+
+Reciprocal Rank Fusion sounds academic but is three lines of code — and it suddenly makes your system good at both kinds of questions.
+
+## Measure it, don't guess: the retrieval evaluation
+
+Now the test set from lesson 1 becomes an instrument:
+
+```
+Write evaluate_retrieval.py:
+- for each test question: run the search function, show the top 5 + scores
+- you judge per question: is the right chunk in there? at what position?
+- output: recall@5 (percentage of questions with the right chunk in the
+  top 5) and the average position
+```
+
+Run this before and after every change (threshold, top-k, hybrid on/off). Tuning retrieval without measurement is turning dials in the dark — with measurement, every change becomes an experiment with an outcome. Target to remember: **recall@5 above 90%** on your own test set before you build further. Generation (lesson 7) can't fix what retrieval doesn't deliver.
+
+> **Pro tip:** if a test question fails, look at the chunk first, and only then at the search function. In practice, the order of suspects is: (1) the right answer is sitting in a poorly cut chunk with a diluted embedding, (2) the question uses words that appear in no document (add synonyms to the document or the section heading!), and only in third place (3) the search settings. Retrieval problems are usually data problems in disguise.
+
+## Recap
+
+- Tune top-k (start: 5), threshold, and metadata filters — and measure every change with recall@5 on your own test questions
+- Hybrid search (vectors + full-text, merged with rank fusion) closes the gap on exact terms like product codes
+- Above 90% recall@5, you can move on to generation; failure cases are usually chunk problems, not search problems
+
+## Assignment
+
+Build the evaluation and measure your baseline score. Then make two improvements (for example, hybrid search + one threshold adjustment) and measure again. Document the three measurements — this mini-report is exactly how you demonstrate quality on client projects instead of "I think it's doing pretty well."

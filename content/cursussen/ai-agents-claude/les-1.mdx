@@ -1,0 +1,43 @@
+# Wat is een AI-agent? Architectuur uitgelegd
+
+"Agent" is het meest misbruikte woord in AI. In deze les krijg je een definitie waar je iets aan hebt — en zie je het verschil tussen een chatbot, een workflow en een echte agent.
+
+## De definitie die werkt
+
+Een AI-agent is een systeem dat **zelfstandig een doel najaagt**: het beoordeelt de situatie, kiest een actie, voert die uit, bekijkt het resultaat en beslist wat de volgende stap is. Zonder dat jij tussendoor iets hoeft te doen.
+
+Vergelijk de drie niveaus:
+
+- **Chatbot:** jij vraagt, hij antwoordt. Elke stap ben jij.
+- **Workflow:** vaste stappen in vaste volgorde (als e-mail binnenkomt → vat samen → stuur door). Betrouwbaar, maar star.
+- **Agent:** krijgt een doel ("hou mijn inbox schoon") en bepaalt zélf welke stappen daarvoor nodig zijn, ook als de situatie verandert.
+
+## Waarom agents nu pas kunnen
+
+Agents bestaan als concept al decennia. Wat er veranderd is: taalmodellen zoals Claude kunnen nu **redeneren over onverwachte situaties**. Een script crasht op een ontbrekend bestand; een agent constateert dat het bestand ontbreekt, bedenkt waarom, en probeert een alternatief. Dat maakt automatisering mogelijk voor werk dat nooit twee keer hetzelfde is.
+
+## De valkuil: alles aan het model overlaten
+
+De grootste beginnersfout is Claude álles laten doen: gegevens ophalen, rekenen, bestanden schrijven, e-mails versturen — allemaal "in het gesprek". Dat wordt traag, duur en onvoorspelbaar. Taalmodellen zijn briljant in beslissen en waardeloos in exact herhalen.
+
+De oplossing is de kern van deze hele cursus:
+
+## De 3-laags architectuur (preview)
+
+1. **Laag 1 — Directives:** platte tekst waarin jij beschrijft wat de agent moet bereiken en binnen welke regels
+2. **Laag 2 — Orchestrator:** Claude, die leest, beoordeelt en beslist wélk script wanneer draait
+3. **Laag 3 — Executie:** deterministische Python-scripts die het echte werk doen — altijd hetzelfde, testbaar, goedkoop
+
+Claude beslist, Python werkt uit. In de volgende les bouwen we dit beeld volledig uit.
+
+> **Pro tip:** toets elk "agent"-idee aan één vraag: *moet er iets beslist worden op basis van wisselende omstandigheden?* Zo nee, dan wil je een workflow (goedkoper, betrouwbaarder). Zo ja, dan wil je een agent. De beste bouwers kiezen per probleem — niet per hype.
+
+## Samenvatting
+
+- Een agent jaagt zelfstandig een doel na: beoordelen → handelen → resultaat bekijken → opnieuw beslissen
+- Taalmodellen maakten agents praktisch mogelijk omdat ze met onverwachte situaties kunnen omgaan
+- De 3-laags architectuur (directives → orchestrator → scripts) scheidt beslissen van uitvoeren
+
+## Opdracht
+
+Schrijf drie taken uit je eigen werk of bedrijf op. Bepaal per taak: chatbot, workflow of agent? Minstens één moet een échte agent-taak zijn — die neem je mee als rode draad door de rest van deze cursus.

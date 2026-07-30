@@ -1,11 +1,30 @@
 'use client'
 
 import { useEffect, useState, useRef } from 'react'
+import { usePathname } from '@/i18n/navigation'
+
+// Paden waar de ring nut heeft: lange publieke marketingpagina's.
+// In het dashboard scrollt het vénster niet (binnencontainer) en op
+// lespagina's/mobiel botst hij met vaste balken — daar renderen we niets.
+function isPubliekePagina(pathname: string): boolean {
+  if (pathname === '/' || pathname === '/cursussen') return true
+  if (/^\/cursussen\/[^/]+$/.test(pathname)) return true
+  return ['/privacy', '/voorwaarden', '/cookiebeleid'].includes(pathname)
+}
 
 export default function ScrollProgress() {
+  const pathname = usePathname()
   const [progress, setProgress] = useState(0)
   const [active, setActive] = useState(false)
+  const [desktop, setDesktop] = useState(false)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    const check = () => setDesktop(window.innerWidth >= 768)
+    check()
+    window.addEventListener('resize', check)
+    return () => window.removeEventListener('resize', check)
+  }, [])
 
   useEffect(() => {
     function onScroll() {
@@ -48,6 +67,9 @@ export default function ScrollProgress() {
 
   const opacity = active ? 0.65 : 0.35
   const offsetPx = size <= 36 ? 16 : 24
+
+  // Alleen op publieke pagina's en desktop — elders is de ring ruis
+  if (!isPubliekePagina(pathname) || !desktop) return null
 
   return (
     <div

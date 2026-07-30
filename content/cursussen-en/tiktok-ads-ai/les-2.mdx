@@ -1,0 +1,47 @@
+# TikTok Ads Manager: setting up your account and understanding the structure
+
+Before you can advertise anything, the foundation needs to be in place: a Business Center, an Ads Manager account, and the pixel. This lesson sets everything up correctly in one go — and explains the campaign structure you'll fill in throughout the rest of the course.
+
+## The account layers
+
+TikTok organizes business accounts into three layers, similar to Meta:
+
+1. **Business Center** (business.tiktok.com) — the overarching organization: here you manage accounts, users, and payment methods. Even as a solo operator, you want this layer: it later enables client or team access without sharing passwords
+2. **Ads Manager account** — the advertising environment itself, linked to one advertiser/brand
+3. **TikTok account (organic)** — your regular profile; link it to the Business Center, since Spark Ads (lesson 3) run on that connection
+
+Setting it up takes ten minutes: register the Business Center with your business email, create an Ads Manager account within that center (country, currency — you can't change these later!), fill in your company and VAT details, and connect a payment method.
+
+## The campaign structure: three layers, tidier than Meta
+
+```
+CAMPAIGN      → objective (reach, traffic, community interaction, leads,
+                website conversions)
+└─ AD GROUP        → audience, placement, budget, bid, schedule,
+                      optimization goal
+   └─ AD           → the video + copy + CTA
+```
+
+It works like Meta's campaign/adset/ad — with two quirks. First: the **optimization goal** at the ad group level (clicks vs. conversions, for example) has more influence than the campaign objective; switch to conversions as soon as your pixel has data. Second: TikTok recommends a **minimum daily budget** per ad group (roughly €20–30) to get through the learning phase — with €5 per group, the algorithm learns too slowly to ever exit the testing phase.
+
+## The pixel: measuring from day one
+
+The TikTok pixel works just like the one you know from Meta: a script on your site that sends back events (page visit, lead, purchase). Set it up via Ads Manager → Assets → Events: choose "TikTok Pixel," install it via your platform integration (Shopify, WordPress) or manually, and define your events. Check it's working with the TikTok Pixel Helper (Chrome extension).
+
+Why this needs to happen before your first campaign: the algorithm optimizes on events, and every week of pixel data you collect now makes your later conversion campaigns cheaper. Pixel today, advertise next week — that's the order.
+
+## Finding your way around the dashboard
+
+Three places that will become regular stops: **Campaign overview** (the numbers, with adjustable columns — build your own view right away with CPM/CTR/CPC/conversions/frequency), **Assets** (pixel, audiences, creatives — everything that outlives individual campaigns), and **Reporting** (exports for your Claude analyses later, same rhythm you know from the Meta course).
+
+> **Pro tip:** when creating your Ads Manager account, fill in the business verification completely right away (upload your Chamber of Commerce extract), even though it's optional. Unverified accounts run into lower spending limits and stricter, slower ad reviews — and you only discover this the moment you want to scale up and can't. Ten minutes of paperwork now prevents the classic "my account is locked" frustration at the worst possible moment.
+
+## Recap
+
+- Three account layers: Business Center (organization) → Ads Manager (advertising) → linked organic account (needed for Spark Ads)
+- The structure is campaign → ad group → ad; the optimization goal per group carries a lot of weight, and the daily budget per group should be roughly €20–30 to allow learning
+- Pixel before campaigns: every week of data makes conversion optimization cheaper later — check it with the Pixel Helper
+
+## Assignment
+
+Set up the full stack: Business Center, Ads Manager account (with verification), a link to your organic TikTok account, and a working pixel on your site — confirmed with the Pixel Helper. Finally, build your own column view in the campaign overview.

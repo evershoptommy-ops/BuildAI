@@ -1,0 +1,75 @@
+# Plain-language directives schrijven voor Claude
+
+De directive is het contract tussen jou en je agent. In deze les leer je directives schrijven die geen ruimte laten voor misverstanden — want elke vaagheid in laag 1 wordt een bug in laag 2.
+
+## De anatomie van een goede directive
+
+Elke directive heeft vijf vaste onderdelen:
+
+```
+# directive-[naam].md
+
+## Doel
+Eén zin. Wat is er waar als deze agent zijn werk goed doet?
+
+## Wanneer
+Trigger: tijdstip, event of conditie waarop de agent draait.
+
+## Stappen
+Genummerde hoofdlijn. Verwijs naar scripts bij naam.
+
+## Regels
+Harde grenzen. Wat mag nooit, wat moet altijd.
+
+## Bij twijfel
+Wat de agent doet als iets niet in dit document past.
+```
+
+## Voorbeeld: te vaag versus scherp
+
+**Te vaag** (dit gaat fout):
+
+```
+Hou mijn nieuwsbrief-inbox bij en reageer waar nodig.
+```
+
+Wat is "bijhouden"? Wat is "waar nodig"? De agent gaat hier zelf invulling aan geven — en elke dag anders.
+
+**Scherp** (dit werkt maandenlang):
+
+```
+## Doel
+Elke supportvraag krijgt binnen 4 uur een reactie of een escalatie.
+
+## Stappen
+1. Haal ongelezen mails op (lees_inbox.py)
+2. Classificeer: supportvraag / factuur / spam / overig
+3. Supportvraag met standaardantwoord in kennisbank.md → beantwoord (stuur_mail.py)
+4. Alles buiten de kennisbank → doorsturen naar tommy@ met label ESCALATIE
+
+## Regels
+- Verstuur nooit meer dan 20 mails per run
+- Noem nooit prijzen of kortingen uit eigen beweging
+- Verwijder nooit een e-mail
+
+## Bij twijfel
+Niet handelen. Log de mail in twijfel.log en ga door met de volgende.
+```
+
+## De drie gouden regels
+
+1. **Schrijf voor een uitzendkracht.** Stel je voor dat een slimme uitzendkracht dit document krijgt op dag één, zonder verdere uitleg. Elke vraag die hij zou stellen is een gat in je directive.
+2. **Grenzen zijn belangrijker dan stappen.** De stappen bepalen wat er meestal gebeurt; de regels bepalen wat er *nooit* gebeurt. Fouten in stappen zijn vervelend, fouten in grenzen zijn gevaarlijk.
+3. **"Bij twijfel" is verplicht.** De situaties die jij niet voorzien hebt, komen gegarandeerd. Een agent zonder twijfel-instructie gaat improviseren — en dat wil je niet in je mailbox.
+
+> **Pro tip:** test je directive vóórdat je ook maar één script schrijft. Plak hem in Claude met de vraag: *"Dit is jouw instructie. Hier zijn vijf situaties — wat doe je per situatie en waarom?"* Verzin er twee rand-gevallen bij. Elk antwoord dat je verrast is een regel die je moet toevoegen. Vijf minuten testen bespaart dagen debuggen.
+
+## Samenvatting
+
+- Vaste structuur: Doel, Wanneer, Stappen, Regels, Bij twijfel — elk onderdeel verplicht
+- Schrijf voor een uitzendkracht op dag één; elke open vraag wordt onvoorspelbaar gedrag
+- Harde grenzen ("nooit meer dan", "nooit uit eigen beweging") beschermen je tegen de situaties die je niet voorzag
+
+## Opdracht
+
+Schrijf de volledige directive voor jouw agent volgens het vijf-delige format. Test hem daarna in Claude met vijf scenario's waarvan minstens twee rand-gevallen. Herschrijf tot geen enkel antwoord je meer verrast.

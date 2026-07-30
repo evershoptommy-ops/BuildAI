@@ -1,0 +1,65 @@
+# De agent zelflerend maken: meer van wat werkt
+
+Alle onderdelen draaien — maar tot nu toe leert vooral jíj (via rapporten en kleppen). In deze les krijgt de agent zelf een geheugen voor wat werkt: een lerende laag die bewezen patronen versterkt, mislukkingen vermijdt en zijn eigen aannames toetst. Dit is wat een goede agent onderscheidt van een dure cronjob.
+
+## Wat "zelflerend" hier betekent (en niet)
+
+Geen mysterieuze machine learning — maar de discipline die je uit je contentstrategie-cursus kent (het strategie-log met actief/experiment/afgevoerd), nu uitgevoerd dóór de agent in plaats van door jou. De agent onderhoudt zijn eigen versie van dat document: `geheugen/lessen.json` — gestructureerde, bewezen uitspraken over wat bij jouw publiek werkt, elk met bewijs.
+
+```
+Structuur van een les in lessen.json:
+{
+  "uitspraak": "carrousels over [pijler X] halen 2-3x de saves van video's
+                over hetzelfde onderwerp",
+  "bewijs": {"posts": 11, "effect": "+140% saves", "periode": "..."},
+  "status": "actief",          // hypothese → actief → afgevoerd
+  "toepassing": "format-keuze in het dagplan",
+  "laatst_bevestigd": "..."
+}
+```
+
+## De maandelijkse leerronde
+
+```
+Voeg aan orchestrator.py de maandelijkse leerronde toe:
+
+Input: prestaties.json (alles), lessen.json (huidig), de weekrapporten
+van de maand.
+
+"Je bent de strateeg van dit account. Toets en actualiseer de lessen:
+1. BEVESTIG of VERWERP elke actieve les op basis van de nieuwe data —
+   een les zonder nieuwe bevestiging in 60 dagen wordt hypothese
+2. PROMOVEER hypotheses met inmiddels voldoende bewijs (5+ posts,
+   consistent effect) naar actief
+3. FORMULEER maximaal 2 nieuwe hypotheses uit patronen in deze maand —
+   met het experiment erbij dat ze kan toetsen
+4. Maximaal 7 actieve lessen totaal: dwingt tot kiezen — welke vervalt?
+Output: bijgewerkte lessen.json + een leesbaar maandverslag voor mij."
+```
+
+De regels ken je uit je eigen strategie-log — maximaal zeven actieve lessen, bewijs vóór promotie — maar nu bewaakt het systeem ze zelf. Jouw rol: het maandverslag lezen en vetorecht uitoefenen.
+
+## De lessen sturen het dagplan
+
+Zelflerend wordt het pas als de lessen gedrág veranderen. Twee koppelingen:
+
+1. **Het dagplan** (les 5) krijgt lessen.json als context: "volg de actieve lessen; wijs per dagplan-item aan welke les je toepaste." De agent kiest dus vaker het format, de pijler-invalshoek en het tijdstip die bewezen werken
+2. **De experimenten:** elke actieve hypothese reserveert plek in het dagplan (het 10-15%-experimenteerbudget uit les 7 — dezelfde verkennings-discipline). De agent test zijn eigen vermoedens, gestructureerd
+
+Zo ontstaat de volledige cirkel: publiceren → meten → leren → toegepaste lessen → beter publiceren. Elke maand draait hij één keer rond, en elke ronde tilt de basislijn iets omhoog.
+
+## De grenzen van het leren
+
+Drie dingen die de lerende laag expliciet níét mag: de grondwet aanpassen (die is van jou), lessen formuleren over gevoelige categorieën ("posts over [concurrent] doen het goed" mag geen strategie worden zonder jouw blik), en de tone of voice "optimaliseren" (herkenbaarheid verslaat elke micro-optimalisatie — een merk dat elke maand anders klinkt omdat de cijfers dat zeiden, is geen merk). Leg deze grenzen vast als vaste regels in de leerronde-prompt.
+
+> **Pro tip:** geef elke les in lessen.json een "houdbaarheids-context": onder welke omstandigheden werd hij bewezen (seizoen, volger-aantal, platform-tijdperk)? Een les die bewezen werd met 800 volgers kan onzin zijn bij 20.000; een december-les faalt in juli. Laat de maandronde expliciet checken of de context nog geldt — "verouderde context" is de meest voorkomende reden waarom zelflerende systemen langzaam slechter worden terwijl iedereen denkt dat ze nog leren.
+
+## Samenvatting
+
+- Zelflerend = het strategie-log-principe uitgevoerd door de agent: hypotheses → bewijs → actieve lessen (max 7) → toegepast in elk dagplan
+- De maandelijkse leerronde toetst, promoveert en vervalt lessen op data; jij leest het verslag en houdt vetorecht
+- Harde grenzen: grondwet en tone of voice zijn van jou, en elke les draagt zijn houdbaarheids-context — anders leert het systeem het verleden
+
+## Opdracht
+
+Bouw de leerronde en de dagplan-koppeling, en zaai lessen.json met drie hypotheses uit je eigen weekrapporten tot nu toe. Draai na een maand de eerste echte leerronde en beoordeel het verslag: zou jij dezelfde lessen getrokken hebben? Waar je van mening verschilt, zit óf een prompt-verbetering óf een eigen blinde vlek — beide waardevol.

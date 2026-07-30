@@ -1,0 +1,67 @@
+# Designing Conversation Flow with Claude
+
+The technology is in place; now for the craftsmanship. The difference between an agent that "works pretty well" and one that leaves callers satisfied lies in the conversation flow: the system prompt, rewritten for the spoken word.
+
+## Spoken Language Is a Different Skill Than Written Language
+
+Everything you know about prompts still applies — but voice adds rules that chat doesn't have:
+
+- **Short. Really short.** Two sentences per turn is the maximum; callers can't "scroll back" through what you said. Long answers become background noise.
+- **One question at a time.** "What's your name, when works for you, and is it a cut or color?" — the caller only remembers the last one. Each turn: ask one thing.
+- **Confirm by repeating.** "So Thursday at three o'clock" — in speech, repetition isn't redundancy; it's how the caller *hears* that everything is correct.
+- **Spell out numbers and times.** "3:30 PM" is something a human reads; a voice has to say "half past three." Instruct this explicitly.
+
+## The Flow Structure for Task-Based Conversations
+
+For structured conversations (like booking appointments!), a phased approach in the system prompt works well:
+
+```
+You are the digital assistant for Knip hair salon. Goal: book
+appointments. Guide the conversation in phases:
+
+PHASE 1 — Need: ask what the caller wants an appointment for
+(cut/color/both). One question.
+PHASE 2 — Timing: ask for the preferred day. Then offer a maximum
+of 2 available times (tool: check_agenda). Never more than 2.
+PHASE 3 — Details: ask for name, then phone number. Repeat the
+number to confirm.
+PHASE 4 — Wrap-up: summarize the appointment (day, time,
+treatment, name) and ask for confirmation. Then book
+(tool: book_appointment) and close in a friendly way.
+
+Rules:
+- Maximum 2 sentences per turn, spoken language, no bullet lists
+- Say times in full ("half past three," not "3:30 PM")
+- If the caller wants something other than an appointment:
+  answer briefly from the knowledge base, or offer to transfer
+  or call back
+- If unintelligible: politely ask once for repetition; after
+  that, offer to call back
+```
+
+Note: the phases guide without forcing. Claude can adapt when the caller volunteers information ahead of time ("I'd like to book a cut for Thursday") — a good model will then skip phase 1. That's exactly why you want an LLM at the core of the conversation, not a click-through menu.
+
+## Edge Cases: Where Voice Agents Die or Shine
+
+Design explicitly for the four classic scenarios:
+
+1. **The talker** — the caller tells their life story. Prompt rule: summarize kindly and return to the phase question
+2. **The silent one** — long pauses. The turn timeout (lesson 2) handles this technically; the prompt adds: "Are you still there?" after one silence, offer to call back after two
+3. **The changer** — "actually, let's do Friday... no wait, Thursday." Rule: always confirm the *latest* choice in the phase 4 summary
+4. **The noisy caller** — hands-free in the car. The ask-once-then-move-on rule prevents the deadly loop of "sorry, I didn't catch that" × 5
+
+## Iterating on Real Conversations
+
+ElevenLabs stores transcripts and audio for every conversation (Conversation History). That's your goldmine: after every round of testing, read the transcripts and look for moments where the caller repeated themselves, silences occurred, or the conversation stalled. Every hiccup becomes one prompt rule. You know this loop from the prompt engineering course — with voice, it just runs on ears instead of eyes.
+
+> **Pro tip:** write the system prompt out loud. Literally: speak each instruction sentence aloud and listen to whether a human would say it that way. "Unfortunately, I'm unable to assist you with that" survives the reading test but dies in the speaking test; "I'm not sure, but I can have José call you back" wins. Anything you wouldn't say out loud, your agent shouldn't say either.
+
+## Recap
+
+- Spoken-language rules: max two sentences, one question per turn, confirm by repeating, spell out times
+- Structure task-based conversations in phases with firm rules and tools, but let the model adapt to the caller
+- Design explicitly for the talker/silent one/changer/noisy caller, and improve weekly based on real transcripts
+
+## Assignment
+
+Rewrite your project agent's system prompt using the phase structure and spoken-language rules. Call it and act out all four edge cases yourself (yes, the talker too — practice your improvisation). Then read the transcripts and turn every hiccup into exactly one prompt rule. Two rounds like this and your agent will sound like a pro.

@@ -1,0 +1,65 @@
+# Analyzing performance with Claude: what works and what doesn't
+
+Content without measurement is hoping instead of knowing. In this lesson, you'll build a monthly analysis routine: export your numbers, have Claude dissect them, and extract lessons that make next month's calendar better.
+
+## Which numbers actually matter
+
+Every platform throws dozens of stats at you. For strategic decisions, you only need four:
+
+1. **Reach** — how many people saw it (is the hook + algorithm working?)
+2. **Engagement rate** — interactions divided by reach (did the content land?)
+3. **Saves/shares** — the strongest quality signal platforms have (was it worth saving?)
+4. **Clicks/leads** — did someone do what you wanted (is the CTA converting?)
+
+Likes without context are the weakest signal — nice for your ego, useless for your strategy.
+
+## Collecting data without the hassle
+
+Every platform has an export function or at least an overview screen: Instagram Professional Dashboard, TikTok Analytics, LinkedIn stats, Meta Business Suite. The pragmatic approach for now: monthly, enter the per-post numbers into your calendar spreadsheet (add columns for reach / engagement / saves / clicks). Twenty minutes of manual work — in the Social Media Agent course (later in this track), you'll automate this via the APIs.
+
+## The analysis prompt
+
+Export your spreadsheet as CSV and give Claude everything:
+
+```
+Here is my content calendar from last month with performance numbers:
+[paste CSV]
+
+And my strategy documents: [pillars + personas]
+
+Analyze:
+1. Top 5 and bottom 5 posts — what do the top performers have in common,
+   and what do the flops have in common? Look at pillar, format, platform,
+   hook style, and publish day.
+2. Is each pillar performing as expected? Which are over-/underperforming?
+3. Which persona is being served well and which isn't (inferred from
+   which topics land)?
+4. Three concrete adjustments for next month, phrased as instructions
+   I can paste into my calendar prompt.
+```
+
+Point 4 is the core: the analysis doesn't end in insights but in **copy-pasteable instructions**. "More carousels about tax mistakes, phrase hooks as questions, shift LinkedIn to Tuesday" — you paste that directly into next month's calendar prompt from lesson 5.
+
+## Spotting patterns across multiple months
+
+Save every monthly analysis in a folder called `analyses/`. After three months, ask the meta-question:
+
+```
+Here are my last three monthly analyses: [paste]
+Which patterns are structural (visible every month) and which were
+one-off? What does that mean for my pillar ratio?
+```
+
+Structural patterns deserve strategy adjustments; one-off outliers don't. This distinction stops you from overhauling your entire approach because of a single viral post.
+
+> **Pro tip:** analyze flops more seriously than top performers. A top performer often got lucky (timing, algorithm, one share from a big account); a flop almost always reveals a real problem — a weak hook, the wrong pillar for that platform, an unclear CTA. Ask Claude explicitly: "rewrite the three worst-performing posts as if you could post them again." The differences between the original and the rewrite are your personal lesson book.
+
+## Recap
+
+- Four numbers are enough: reach (hook), engagement rate (content), saves/shares (quality), clicks (conversion)
+- The analysis prompt ends in copy-pasteable instructions for your next calendar prompt — insight becomes action instantly
+- Save monthly analyses and look for structural patterns after three months; flops teach you more than top performers
+
+## Assignment
+
+Add the four number columns to your calendar spreadsheet and fill them in for your published posts. Run the analysis prompt and note the three instructions for next month. Finally, have Claude rewrite your worst post — and repost the rewritten version in two weeks.

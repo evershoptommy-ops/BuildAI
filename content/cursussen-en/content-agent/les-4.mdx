@@ -1,0 +1,69 @@
+# Building a content pipeline: input → generated → published
+
+Standalone scripts become an assembly line today. By the end of this lesson, you'll be able to feed in a list of topics and get published drafts out — with a record-keeping system that never loses track of what's where.
+
+## The pipeline architecture
+
+```
+queue.json  →  [write]  →  [post-process]  →  [publish]  →  publications.json
+```
+
+Each step is its own script (you know the principle: one task per script), and the queue is the source of truth:
+
+```json
+// queue.json
+[
+  {
+    "id": "art-001",
+    "briefing": { "...the five blocks from lesson 3..." },
+    "status": "pending",
+    "category": "Accounting Tips"
+  },
+  {
+    "id": "art-002",
+    "briefing": { "..." },
+    "status": "published",
+    "post_id": 148,
+    "published_on": "2026-07-06"
+  }
+]
+```
+
+## The status machine
+
+Every article moves through fixed statuses: `pending → written → reviewed → published` (or `failed` with a reason). The golden rule: **every status change is written to disk immediately**. If the pipeline crashes halfway through article 7, the next run simply picks up where it left off — nothing duplicated, nothing lost.
+
+```
+Write pipeline.py:
+- read queue.json
+- grab up to N articles with status "pending" (parameter --max, default 3)
+- per article: write_article.py → status "written" →
+  post-processing (internal links + meta, see below) → status "reviewed" →
+  publish as draft via wp_client → status "published" + post_id
+- on error: status "failed" + failure reason, and move on to the next
+- finish with a run report: written/published/failed
+```
+
+## The post-processing step
+
+Between writing and publishing sits the step that separates real pipelines from toys:
+
+- **Internal links:** give Claude the list of existing articles (title + URL from publications.json) and have it work 2-3 relevant internal links into the text. Internal links are SEO gold and exactly what manual bloggers always forget.
+- **Meta fields:** put the meta description from lesson 3 into the correct field (for Yoast: via the `meta` object in the API call).
+- **Slug:** a clean URL (`accounting-for-freelancers`), not the automatic long title-based slug.
+
+## Why drafts, still
+
+The pipeline publishes as a draft; a human clicks publish. This might seem to defeat the purpose of automation, but at this stage it's both your quality safety net and your sales pitch: "every piece of content is reviewed by us before publication" removes clients' biggest fear. Fully automatic publishing comes in lesson 8, with the quality checks from lesson 9 as a prerequisite.
+
+> **Pro tip:** give every article in the queue its own id (art-001) and use that id everywhere: in logs, in filenames of intermediate results, in the run report. When a client asks "where's the piece about the VAT filing?", you can answer with a single grep instead of an archaeological dig. Traceability is what separates professional content pipelines from chaos.
+
+## Recap
+
+- The queue (JSON with statuses) is the source of truth; every status change is written to disk immediately
+- Fixed route per article: pending → written → reviewed (internal links, meta, slug) → published as draft
+- Errors never stop the whole run: mark, report, move on — and everything is traceable via the article id
+
+## Assignment
+
+Build pipeline.py and fill the queue with five briefings from your test topic. Run the pipeline, kill it deliberately halfway through (Ctrl+C after article 2), and start it again. Does it correctly pick up where it left off without duplicating anything? Then you've got an assembly line that can handle the real world.

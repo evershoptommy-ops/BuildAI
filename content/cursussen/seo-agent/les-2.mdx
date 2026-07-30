@@ -1,0 +1,70 @@
+# De DataForSEO API verkennen: endpoints en data
+
+DataForSEO heeft honderden endpoints. Voor jouw agent heb je er vijf nodig. In deze les leer je die vijf kennen — en het taak-formaat dat ze allemaal delen.
+
+## Het universele taak-formaat
+
+Elke DataForSEO-call heeft dezelfde vorm: je stuurt een **array van taken**, je krijgt een array van resultaten. Eén taak is een object met je parameters:
+
+```json
+[{
+  "keyword": "ai cursus",
+  "location_code": 2528,
+  "language_code": "nl"
+}]
+```
+
+Onthoud twee constanten voor de hele cursus: **location_code 2528 = Nederland**, **language_code "nl"**. En het antwoord zit altijd genest als `tasks[0].result[0].items` — daar wonen je data.
+
+## De vijf endpoints van jouw agent
+
+**1. SERP (organische zoekresultaten)** — `serp/google/organic/live/regular`
+Wie staat er in de top 10 voor een zoekwoord? Dit ken je al uit les 1. De basis van alles.
+
+**2. Zoekvolume** — `keywords_data/google_ads/search_volume/live`
+Hoe vaak wordt een zoekwoord per maand gezocht, wat is de concurrentie en CPC? Stuur tot 1.000 keywords in één call.
+
+**3. Keyword-suggesties** — `dataforseo_labs/google/keyword_suggestions/live`
+Geef één zoekwoord, krijg honderden verwante zoekwoorden met volumes. De grondstof voor zoekwoordenonderzoek (les 3).
+
+**4. Ranked keywords per domein** — `dataforseo_labs/google/ranked_keywords/live`
+Op welke zoekwoorden scoort een domein al? Werkt ook voor concurrenten — de motor achter de contentgap-analyse (les 5).
+
+**5. Backlinks** — `backlinks/summary/live`
+Hoeveel verwijzende domeinen heeft een site, en hoe sterk zijn die? Voor het autoriteits-hoofdstuk van je rapport (les 7).
+
+## Verkennen doe je in de playground
+
+DataForSEO heeft een API-playground in het dashboard waarin je elk endpoint kunt proberen zonder code. De workflow die ik je aanraad voor élk nieuw endpoint:
+
+1. Vuur hem één keer af in de playground
+2. Kopieer de JSON-respons
+3. Plak hem in Claude met de vraag: "welke velden zijn hier relevant voor een SEO-rapport?"
+4. Bouw dan pas je script
+
+Zo weet je wat je haalt vóórdat je code schrijft.
+
+## Een verkennings-script
+
+Vraag Claude Code:
+
+```
+Schrijf dfs_client.py: een klein hulpbestand met één functie
+dfs_call(endpoint, taak_dict) die de auth, het taak-array-formaat,
+foutcontrole op tasks[0].status_code en het uitpakken van
+tasks[0].result afhandelt. Alle latere scripts importeren deze functie.
+```
+
+Dit bestandje is je fundament: elke les vanaf nu bouwt erop voort, en de herhaalde boilerplate (auth, nesting, foutcheck) staat op precies één plek.
+
+> **Pro tip:** check bij elke respons het veld tasks[0].status_code — 20000 betekent OK, al het andere is een fout mét leesbare uitleg in status_message. DataForSEO geeft óók HTTP 200 als je taak faalt; wie alleen op HTTP-status controleert, verwerkt vrolijk lege resultaten. Bouw die check standaard in dfs_client.py.
+
+## Samenvatting
+
+- Alles is een taak-array in, resultaten-array uit; data zit in tasks[0].result[0].items; NL = location_code 2528 + "nl"
+- Vijf endpoints dragen je hele agent: SERP, zoekvolume, suggesties, ranked keywords en backlinks
+- Eén gedeelde dfs_client.py met auth en foutcontrole (status_code 20000!) voorkomt boilerplate en stille fouten
+
+## Opdracht
+
+Bouw dfs_client.py en haal er drie dingen mee op: de top 10 voor een zoekwoord uit jouw branche, het zoekvolume van dat woord, en de backlink-samenvatting van je eigen (of een bekende) website. Bekijk van elk de JSON — je kent nu de grondstoffen van je agent.

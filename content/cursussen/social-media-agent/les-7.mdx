@@ -1,0 +1,58 @@
+# Slim plannen: beste tijdstippen per platform berekenen
+
+"Post om 18:00, dan is iedereen online" — generiek advies dat voor jouw publiek zomaar fout kan zijn. Jouw agent heeft iets beters dan vuistregels: je eigen data. In deze les bouw je de planner die per platform de beste tijdstippen berekent uit je werkelijke prestaties, en die zichzelf bijstelt naarmate er meer data binnenkomt.
+
+## Koud starten: de sector-startpunten
+
+Zonder eigen data begin je met de bekende patronen als hypothese — niet als waarheid: doordeweeks matcht ochtend-forens (7-9), lunch (12-13) en avond (19-21) voor consumenten; zakelijke doelgroepen zitten er doordeweeks overdag tussen; TikTok's avondpiek ligt laat, Facebook's oudere publiek juist vroeger. Codeer deze startpunten als `standaard_tijden` per platform in de planner — en zet er een vlag bij: `bron: "sector-aanname"`. Alles met die vlag wordt vervangen zodra eigen data spreekt.
+
+## Eigen data verzamelen: de meters-laag
+
+De insights-functies uit les 2-4 leveren per post het bereik en de engagement — maar het goud zit in de koppeling met het publicatietijdstip (dat je productie-log al vastlegt):
+
+```
+Bouw meters.py:
+- Haal dagelijks voor alle posts van de laatste 48 uur de cijfers op
+  (posts hebben tijd nodig om uit te ontwikkelen — meet op 24u en 48u)
+- Schrijf naar geheugen/prestaties.json: post-id, platform, pijler,
+  format, publicatie-tijdstip (dag + uur), bereik, engagement-ratio,
+  en het cijfer-op-48u als eindstand
+```
+
+## De tijdstip-analyse
+
+Met vier tot zes weken data wordt de analyse zinvol (eerder is het ruis — waarschuw jezelf daarvoor):
+
+```
+Maandelijkse planner-update in orchestrator.py:
+
+"Hier zijn mijn prestaties per publicatie-tijdstip van de afgelopen
+[X] weken: [prestaties.json, geaggregeerd per platform × weekdag × uur]
+
+1. Bereken per platform de 3 beste publicatie-vensters (dag + uur),
+   gewogen op bereik én engagement-ratio
+2. Wees streng op datakwaliteit: minder dan 5 posts in een venster =
+   geen conclusie; benoem dat expliciet
+3. Vergelijk met de huidige planning: welke aannames worden bevestigd,
+   welke weerlegd?
+4. Output als JSON: nieuwe standaard_tijden per platform, met per
+   venster de bron ('data', aantal posts) of ('aanname', ongewijzigd)"
+```
+
+Regel 2 is de bescherming tegen de klassieke valkuil: één virale post om 22:47 betekent níét dat 22:47 jouw gouden uur is. De agent mag pas van aanname naar data schakelen bij voldoende waarnemingen.
+
+## Van tijdvensters naar wachtrij-planning
+
+De planner vertaalt vensters naar concrete slots: het dagplan (les 5) krijgt per post een gepland tijdstip mee, de wachtrij publiceert wanneer het slot aanbreekt. Twee praktische regels erbij: **spreiding** (nooit twee posts binnen 2 uur op hetzelfde platform — ze kannibaliseren elkaars eerste algoritme-test) en **de verse-content-voorrang** (trend-inhakers mogen buiten de vensters om direct geplaatst worden; actualiteit verslaat optimalisatie).
+
+> **Pro tip:** laat de planner 10-15% van de posts bewust búíten de berekende vensters plaatsen — gemarkeerd als `experiment`. Een planner die alleen nog op zijn eigen beste uren post, kan nooit ontdekken dat het landschap veranderd is (nieuwe volgers in een andere tijdzone, gewijzigd algoritme, seizoenseffect). Die experimenteer-marge is dezelfde 70/30-discipline als bij je advertentiebudget: het grootste deel oogst waar het bewezen werkt, een vast deel blijft verkennen. Zelflerende systemen zonder verkenning leren alleen het verleden.
+
+## Samenvatting
+
+- Start met sector-aannames (gelabeld als aanname), vervang ze per venster zodra 5+ eigen posts data leveren — nooit eerder
+- meters.py koppelt tijdstip aan prestaties op 24/48 uur; de maandelijkse analyse berekent per platform de beste vensters
+- Wachtrij-regels: spreiding van 2+ uur per platform, trend-content mag voorkruipen, en 10-15% experimenteert bewust buiten de vensters
+
+## Opdracht
+
+Bouw meters.py en de planner-logica met sector-startpunten, en laat het dagplan vanaf nu geplande tijdstippen meegeven. Zet de maandelijkse planner-update klaar (nog niet draaien — je data moet eerst groeien) en controleer na een week: staan alle posts mét tijdstip en cijfers in prestaties.json?

@@ -1,0 +1,64 @@
+# Claude scripts laten schrijven die HeyGen direct inleest
+
+Een script voor een mens mag rommelig zijn — die interpreteert zelf. Een script voor HeyGen wordt letterlijk uitgesproken zoals het er staat, inclusief elke kromme zin. In deze les bouw je het script-format en de vaste prompt waarmee Claude teksten levert die HeyGen in één keer goed inspreekt.
+
+## Wat HeyGen wel en niet leest
+
+HeyGen spreekt de tekst uit en ondersteunt daarbij een paar sturingsmiddelen: **pauzes** (via punctuatie en expliciete pauze-markering in de editor), **nadruk** (deels via hoofdletters en zinsbouw) en **uitspraak** (fonetisch uitschrijven van lastige woorden — je lijst uit les 3). Wat het níét leest: regieaanwijzingen tussen blokhaken. Die zijn wel nuttig — maar voor de móntagefase, niet voor de spraak. Daarom werkt je script-format met twee lagen die je straks scheidt.
+
+## Het twee-lagen script-format
+
+```
+[SPREEK]
+Oké, even eerlijk. De meeste zzp'ers betalen te veel belasting.
+Niet een beetje. Honderden euro's. Per jaar.
+En het gekke is... het is hun eigen schuld. Maar niet hoe je denkt.
+
+[REGIE]
+0-3s: tekst in beeld "Te veel belasting?" — close-up avatar
+3-8s: b-roll: iemand achter laptop met administratie
+8s: terug naar avatar, zoom-in op "eigen schuld"
+```
+
+De SPREEK-laag gaat naar HeyGen (schoon, zonder blokhaken), de REGIE-laag naar CapCut (les 8) — of naar je toekomstige geautomatiseerde montage.
+
+## De vaste scriptprompt
+
+```
+Schrijf een HeyGen-videoscript van [30-45] seconden over: [onderwerp]
+
+Mijn spreekprofiel: [plak — of bouw hem in de TikTok Scripts-cursus]
+Mijn stopwoord-zinnen (gebruik er 1-2, letterlijk): [plak uit les 3]
+Fonetische lijst: [woord → uitspraak, plak uit les 3]
+
+SPREEK-laag regels:
+- Korte zinnen. Punt is pauze — gebruik punten waar ik adem zou halen
+- Drie puntjes... voor een denkpauze
+- Geen zin langer dan 12 woorden (TTS verliest intonatie in lange zinnen)
+- Cijfers voluit als ik ze gesproken wil ("veertienhonderd euro")
+- Vaktermen uit de fonetische lijst vervangen door hun uitspraakvorm
+
+REGIE-laag: per 3-5 seconden wat er in beeld gebeurt (tekst in beeld
+max 5 woorden, b-roll-suggesties, zoom-momenten)
+
+Structuur: hook (geen merknaam) → 2-3 punten met elk een mini-payoff
+→ terloopse CTA.
+```
+
+De punctuatie-regels zijn het geheim: TTS-stemmen halen hun natuurlijkheid uit de leestekens. Een script vol komma's wordt een ademloze woordenbrij; een script met punten en denkpauzes klinkt als iemand die nadenkt terwijl hij praat.
+
+## De test-loop: schrijven → luisteren → bijstellen
+
+Genereer het script, plak de SPREEK-laag in HeyGen, en luister vóór je de volledige video rendert (de audio-preview is sneller en goedkoper). Let op de drie klassiekers: te hoog tempo (→ meer punten en pauzes), verkeerde klemtoon (→ zin herformuleren of woord fonetisch uitschrijven), en robotisch ritme (→ zinslengtes meer afwisselen). Geef je bevindingen aan Claude terug als format-regels — na drie video's is je scriptprompt zo afgesteld dat de eerste generatie vrijwel altijd meteen goed is.
+
+> **Pro tip:** bouw een "gouden scripts"-map: elk script dat na generatie in één keer goed klonk, bewaar je integraal. Vanaf script vijf stuur je bij elke nieuwe opdracht twee gouden scripts mee als few-shot voorbeelden ("schrijf in exact deze stijl en dit format"). Claude leert dan niet van je regels maar van je bewezen resultaten — en het verschil hoor je: de scripts krijgen het ritme dat jouw stem-kloon het best laat klinken.
+
+## Samenvatting
+
+- Twee lagen: SPREEK (schoon, naar HeyGen) en REGIE (blokhaken, naar de montage) — nooit mengen
+- Punctuatie ís intonatie bij TTS: korte zinnen, punten als ademhaling, denkpauzes met drie puntjes, fonetische vaktermen
+- Luister de audio-preview vóór het renderen en voer je bevindingen terug als format-regels; gouden scripts worden few-shot voorbeelden
+
+## Opdracht
+
+Bouw je scriptprompt met je eigen spreekprofiel, stopwoord-zinnen en fonetische lijst. Genereer drie scripts over jouw onderwerpen, doorloop per script de test-loop in HeyGen, en render de beste tot volledige video. Start je gouden-scripts-map met de winnaar.

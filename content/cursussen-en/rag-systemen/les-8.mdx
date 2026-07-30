@@ -1,0 +1,55 @@
+# Building a RAG Chatbot with Memory
+
+Your system can already answer standalone questions; holding a conversation is a different matter. "And what about businesses?" is meaningless to your flow right now — the question refers to something that lives in the conversation's memory. Today you'll build that memory, plus the API that turns it into a real chatbot.
+
+## The problem: follow-up questions embed poorly
+
+The question "and for businesses?" has an embedding that means... almost nothing. Its meaning only exists in combination with the previous turn ("what is the return policy?"). Retrieval on the bare follow-up question therefore finds the wrong chunks (or none at all). The standard solution is called **query rewriting**:
+
+```
+Step 0 (new): give Claude the last few turns + the new question:
+"Rewrite the question as a standalone question.
+Conversation: [last 4 turns]
+New question: {question}
+Standalone question:"
+```
+
+"And for businesses?" becomes "What is the return policy for business customers?" — and that's what you embed and retrieve on. A cheap, fast call that makes or breaks the conversational experience.
+
+## The chatbot architecture
+
+```
+Build chat_api.py with FastAPI:
+- POST /chat: {session_id, message}
+- sessions table in Supabase: session_id, role, content, timestamp
+- flow per message:
+  1. fetch the last 6 turns of this session
+  2. query rewriting (only if there's history)
+  3. retrieval on the standalone question
+  4. generation: RAG prompt from lesson 7 + the conversation
+     history as a separate section
+  5. save question + answer to the sessions table
+  6. return: answer + sources
+```
+
+Note the separation in step 4: history and chunks are two separate blocks in the prompt. The history provides conversational context ("the customer's name is John, this is about an order from last week"); the chunks remain the only permitted source of facts. Mix them together, and an earlier guess by the bot suddenly becomes "context" for the next answer — and errors start stacking up.
+
+## Bounding memory
+
+You know this principle from the multi-turn lesson: history grows, context is finite. For a chatbot, this is almost always enough: the last 6 turns verbatim, and for longer conversations, a summary of the older part (one Claude call once a session hits 10+ turns, storing the summary with the session). Beyond that is rarely needed for knowledge-base chat — people rarely ask question 15 depending on turn 2.
+
+## Streaming: the polite chatbot
+
+Nobody enjoys staring at a spinner for eight seconds. The Messages API can **stream** — tokens appear as soon as they're generated. FastAPI passes that through with a StreamingResponse. The answer isn't actually faster, but it *feels* three times as fast: the first words appear within a second. For the widget in lesson 9, this is the difference between "sluggish thing" and "snappy assistant."
+
+> **Pro tip:** for every turn, also store the retrieved sources and scores in the sessions table (a jsonb column). Two gifts in one: you can reconstruct exactly what the bot saw if there's a complaint (the lesson 7 principle, now per conversation), and you get free analytics — which documents get consulted most, which questions find *nothing* (those are your knowledge base gaps!). That gap list is the first thing you report to every client each month.
+
+## Recap
+
+- Follow-up questions require query rewriting: use the conversation history to turn them into a standalone question, and retrieve on that
+- Keep history (conversational context) and chunks (factual source) strictly separated in the prompt
+- Limit memory to ~6 turns + a summary, stream the answers, and log sources per turn for both diagnostics and analytics
+
+## Assignment
+
+Build the chat API and run a conversation that tests everything: question 1 on a topic, question 2 as a vague follow-up ("and the exceptions?"), question 3 on something completely different, question 4 as a follow-up to that. Check in your logs that the rewriting produced the correct standalone question every time. This one test conversation catches 90% of conversational bugs.

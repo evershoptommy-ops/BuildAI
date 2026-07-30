@@ -1,0 +1,74 @@
+# Connecting Claude to your MCP server
+
+Your server runs in Claude Code — but your users might be in Claude Desktop, or in VS Code. In this lesson, you'll connect your server to all three clients and learn to master the configuration.
+
+## Claude Code (what you already know, now in full)
+
+```
+claude mcp add my-server -- node /path/to/dist/index.js
+```
+
+Handy management commands:
+
+- `claude mcp list` — all registered servers and their status
+- `claude mcp get my-server` — details of a single server
+- `claude mcp remove my-server` — remove it
+
+You can register servers per project (default) or globally with `--scope user` — useful for tools you want available everywhere, like a note-taking server.
+
+## Claude Desktop
+
+Claude Desktop reads its servers from a configuration file:
+
+- **Windows:** `%APPDATA%\Claude\claude_desktop_config.json`
+- **Mac:** `~/Library/Application Support/Claude/claude_desktop_config.json`
+
+```json
+{
+  "mcpServers": {
+    "my-server": {
+      "command": "node",
+      "args": ["C:/projects/my-server/dist/index.js"],
+      "env": {
+        "API_KEY": "..."
+      }
+    }
+  }
+}
+```
+
+After every change: fully quit Claude Desktop and restart it (also from the system tray). You'll recognize a working server by the tool icon below the input field.
+
+## Secrets via env
+
+See the `env` block above? That's where API keys and passwords belong — not hardcoded in your server code. Your server reads them as regular environment variables:
+
+```typescript
+const apiKey = process.env.API_KEY
+if (!apiKey) {
+  console.error("API_KEY is missing from the MCP configuration")
+  process.exit(1)
+}
+```
+
+That early check with a clear message saves your users (and you) a lot of guesswork.
+
+## Same server, three clients
+
+This is the moment where the promise from lesson 1 becomes concrete: register your server in Claude Code, Claude Desktop, and VS Code, and ask all three the same question. Three identical answers, from the same code, without a single adjustment. Write once, use everywhere.
+
+## For your users: the installation instructions
+
+When you deliver a server to a client, always include an `INSTALLATION.md` with: where the configuration file is located, the exact JSON snippet to paste in, where the API key comes from, and how to verify it's working. The best MCP server in the world is worthless if the client can't get it connected.
+
+> **Pro tip:** always use absolute paths and forward slashes in configurations (C:/projects/... works on Windows too). Half of all "the server isn't working" reports come down to a relative path that resolves somewhere else from the client's perspective, or backslashes that should have been escaped in JSON.
+
+## Recap
+
+- Claude Code registers via the CLI (claude mcp add), while Claude Desktop and VS Code use a JSON configuration file
+- API keys go in the config's env block; your server checks for them at startup with a clear error message
+- Include an INSTALLATION.md with every server — the connection step is the hardest part for users
+
+## Assignment
+
+Connect your server to at least two clients (Claude Code + Claude Desktop) and ask the same question in both. Then write the INSTALLATION.md as if you were sending it to a client with no technical knowledge — and have someone else test it.

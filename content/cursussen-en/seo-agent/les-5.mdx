@@ -1,0 +1,68 @@
+# Building a content gap analysis
+
+The question every client asks: "where are we missing opportunities?" The content gap analysis answers that with data: keywords competitors rank for that you don't. This is the best-selling SEO product — and your agent builds it in minutes.
+
+## What a content gap is
+
+Three competitors all rank in the top 10 for "outsourced bookkeeping cost" — your client is nowhere to be found. That's a gap: proven demand (competitors invest in it and rank for it), but no answer of your own. A list of such gaps, sorted by value, is a ready-made content calendar.
+
+## Step 1: ranked keywords per domain
+
+The `ranked_keywords` endpoint from lesson 2 returns all the keywords a domain ranks for:
+
+```
+Write ranked.py using dfs_client:
+- input: --domain competitor.com --limit 1000
+- fetch ranked keywords: keyword, position, search volume, url
+- filter: position <= 20, volume >= 30
+- output: ranked_[domain].json
+```
+
+## Step 2: the comparison
+
+```
+Write gap.py:
+- input: --own client.com --competitors a.com,b.com,c.com
+- run ranked.py for all four domains
+- calculate: keywords where >= 2 competitors rank in the top 20
+  and the own domain is not in the top 50
+- enrich each gap keyword with: which competitors, their best position,
+  the search volume
+- output: gaps.json, sorted by volume
+```
+
+The "at least 2 competitors" rule matters: one competitor with a good position could be a fluke or a niche corner of their business — two or three means the topic is structurally part of the market.
+
+## Step 3: Claude prioritizes
+
+A list of 400 gaps is still work. Claude turns it into a plan:
+
+```
+Here are the content gaps for [client] versus three competitors,
+plus a description of what [client] does and sells.
+
+1. Remove gaps that don't fit the business (briefly explain why
+   for each one)
+2. Cluster the rest by topic (same approach as before)
+3. Prioritize the clusters by: commercial value × volume × feasibility
+4. Give a top 10 with, per item: which page to build, which
+   keywords it covers, and the combined volume
+```
+
+That first step — removing irrelevant gaps with a reason — is what makes the report professional. A competitor might rank for "bookkeeper job opening" while your client isn't hiring at all; a naive gap list would just include that anyway.
+
+## From analysis to content calendar
+
+The top 10 from step 3 *is* the content calendar for the coming months: ten pages, each with justification (who already ranks, how much search volume, why it fits). Combine each item with the SERP analysis from lesson 4, and you'll also know *how* each page should look.
+
+> **Pro tip:** the choice of competitors determines the quality of the entire analysis. Don't just ask the client "who are your competitors" — verify it with data. Run ranked.py for the client's own domain, take the top 20 keywords, and check *who* actually outranks them there. The real SEO competitor is often a comparison site or trade publication that the client would never think to mention.
+
+## Recap
+
+- A gap = proven demand (≥2 competitors in the top 20) without an answer of your own (not in the top 50 yourself)
+- Scripts calculate the gaps; Claude removes what doesn't fit the business and prioritizes the rest
+- The output is a well-supported content calendar — the best-selling SEO product there is
+
+## Assignment
+
+Run the full gap analysis for a real site (your own, or a local business owner you know) against three data-selected competitors. Present the top 10 to someone who knows the business and ask: "which three would you build first?" — their answer will teach you how clients read these reports.

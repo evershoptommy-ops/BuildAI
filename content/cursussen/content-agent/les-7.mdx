@@ -1,0 +1,67 @@
+# Productbeschrijvingen automatisch genereren
+
+De les waar webshopeigenaren voor betalen: van 800 fabrikantteksten naar 800 unieke, verkopende beschrijvingen in de merkstem — in één nacht.
+
+## De briefing voor productteksten
+
+Een producttekst is geen mini-blogartikel. Andere structuur, ander doel:
+
+```
+Je schrijft productbeschrijvingen voor [winkel], een webshop in
+[niche]. Merkstem: [2 voorbeeldbeschrijvingen die de eigenaar
+goed vindt].
+
+Per product krijg je: titel, huidige tekst, type, tags, prijs.
+
+Schrijf een beschrijving met:
+1. Openingszin die het belangrijkste koopargument raakt (geen
+   "Deze [product] is...")
+2. 2-3 korte alinea's: wat het is, voor wie, waarom dit exemplaar
+3. Een bulletlijst met 4-5 concrete specificaties/voordelen
+4. Afsluitende zin die twijfel wegneemt (levering, garantie, gebruik)
+
+Regels:
+- 120-180 woorden, HTML (p, ul, li, strong)
+- Verwerk het producttype natuurlijk in de tekst (SEO), nooit
+  geforceerd herhalen
+- Verzin NOOIT specificaties die niet in de input staan. Ontbreekt
+  informatie, schrijf er dan omheen.
+- Nederlandse spelling, je-vorm
+```
+
+Die voorlaatste regel is heilig. Een verzonnen "wasbaar op 60 graden" bij een trui die dat niet verdraagt, is een retour plus een boze klant. **Bij producteksten is niet-liegen belangrijker dan mooi schrijven.**
+
+## De batch-generator
+
+```
+Schrijf product_teksten.py:
+- haal alle producten op via shopify_client
+- filter: --alleen-lege (producten zonder of met fabrikant-tekst)
+  of --alle
+- per product: bouw de briefing, laat Claude schrijven,
+  schrijf terug via update_product
+- houd een verwerkt.json bij (product-id + datum) zodat een
+  herstart nooit dubbel werk doet
+- --droog: genereer naar bestanden, schrijf niets naar de winkel
+- respecteer de rate limit en pauzeer elke 25 producten kort
+```
+
+## De droogloop-review (verplicht bij klantwerk)
+
+Draai eerst `--droog` op alles en bekijk een steekproef van twintig teksten met de winkeleigenaar. Wat je zoekt: klopt de merkstem, kloppen de feiten, en — subtiel maar belangrijk — variëren de openingszinnen genoeg? Bij honderden producten in dezelfde categorie gaat Claude patronen herhalen. De fix: geef in de briefing per categorie drie voorbeelden van openingen en de instructie om te variëren.
+
+## Wat kost het, wat levert het op
+
+Reken even mee: 800 producten × ~600 tokens per generatie ≈ enkele euro's aan API-kosten voor de hele winkel. De marktprijs voor 800 unieke productteksten bij een tekstbureau: €8.000–€16.000 (€10–€20 per stuk). Jouw prijs ertussenin — zeg €2.000–€3.500 inclusief revisieronde — is voor de klant een koopje en voor jou een marge waar je even van moet slikken.
+
+> **Pro tip:** bewaar bij elke update de oude beschrijving in een backup-bestand (product-id → oude body_html) vóórdat je overschrijft. Eén klant die na drie weken zegt "toch liever de oude teksten voor categorie X" is geen ramp maar een script van tien regels — als je de backup hebt. Zonder backup is het een pijnlijk gesprek.
+
+## Samenvatting
+
+- Producttekst-briefing: koopargument-opener, korte alinea's, specificatie-bullets — en nóóit specificaties verzinnen
+- Batch met verwerkt-administratie, droogloop-modus en rate-limit-pauzes; altijd eerst een steekproef-review met de eigenaar
+- Backup elke oude tekst vóór het overschrijven — terugdraaien moet altijd kunnen
+
+## Opdracht
+
+Draai de generator op je development store (tien producten) en beoordeel elke tekst op de heilige regel: staat er iets in dat niet uit de productdata komt? Scherp de briefing aan tot tien uit tien schoon zijn. Doe daarna de rekensom voor een echte webshop die je kent — dat getal neem je mee naar les 10 van de track.

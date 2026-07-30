@@ -1,0 +1,70 @@
+# Claude as orchestrator: building system prompts
+
+The orchestrator is the brain of your agent: it reads the directive, sees the situation, and decides which script to run. In this lesson you'll build it — including the system prompt that keeps it in line.
+
+## How the orchestrator loop works
+
+The core of every agent is a surprisingly simple loop:
+
+1. Gather the situation (directive + available scripts + latest results)
+2. Ask Claude: what's the next action?
+3. Execute that action (run the script Claude chooses)
+4. Feed the result back to Claude
+5. Repeat until Claude says: done
+
+## The orchestrator's system prompt
+
+The system prompt determines how tightly your agent behaves. Here's a proven baseline:
+
+```
+You are the orchestrator of an automated system.
+
+Your task: execute the directive supplied by the user.
+
+Rules:
+- You can act EXCLUSIVELY by calling one of the available scripts.
+  You never perform tasks yourself.
+- Always respond with exactly one JSON object:
+  {"action": "script_name", "parameters": {...}, "reason": "..."}
+  or {"action": "done", "summary": "..."}
+- Follow the rules in the directive strictly.
+- For situations not covered by the directive: choose {"action": "done"}
+  with an explanation. Never improvise.
+
+Available scripts:
+{scripts_list}
+```
+
+## Why JSON output?
+
+Your Python loop needs to be able to *parse* Claude's answer. Free-form text ("I'll go fetch the news now!") is unusable; `{"action": "fetch_news", ...}` you can execute directly. The `"reason"` field is there for you: it becomes your log, and it's invaluable when debugging.
+
+## The loop in Python
+
+Ask Claude Code:
+
+```
+Write agent.py: a loop that (1) reads in the directive and script list,
+(2) calls the Claude API with the system prompt above, (3) parses the
+JSON response, (4) executes the chosen script via subprocess,
+(5) sends the output back to Claude, and (6) stops on action "done"
+or after a maximum of 15 rounds.
+```
+
+That last condition — **a maximum of 15 rounds** — is your emergency brake. An agent that reasons in circles will otherwise burn through your API budget.
+
+## Testing without risk
+
+Run the first versions with a `--dry-run` flag: the loop prints which script it *would* run, without actually doing it. This way you see your orchestrator's decisions before a single email goes out.
+
+> **Pro tip:** give the orchestrator, each round, only the information it needs for that specific decision. The temptation is to keep sending all previous output "for context" — but an overloaded context makes decisions worse *and* more expensive. Summarize completed steps in a single line: "step 1 succeeded, 12 articles fetched."
+
+## Recap
+
+- The orchestrator is a loop: situation → Claude decides in JSON → script runs → result returns → repeat
+- The system prompt enforces: only call scripts, always JSON, never improvise, and a hard round limit
+- Test with a dry-run flag so you see decisions before any real actions happen
+
+## Assignment
+
+Build agent.py with Claude Code and run it in dry-run mode on your directive from lesson 3. Read the "reason" field for each decision: does the orchestrator choose the steps you expected? If not — is the gap in your directive or in your system prompt?

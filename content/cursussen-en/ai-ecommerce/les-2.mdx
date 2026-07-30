@@ -1,0 +1,64 @@
+# Generating Product Descriptions via the Shopify API
+
+The first value area, and immediately the biggest one: a unique, sales-driven description for every product page. You already know the basic pipeline from the content agent course — today you'll take it to Expert level: brand voice management, variants, and the quality bar of a store that truly lives off it.
+
+## The refresher in one paragraph
+
+A custom app with `read_products`/`write_products` scopes, a batch loop that respects rate limits (2/sec), a briefing per product built from existing data (title, type, tags, price), never inventing specifications, a backup before overwriting, and a dry run first. If this isn't crystal clear, go back to lessons 6–7 of the Content Publishing Agent course — we're building on top of that today.
+
+## Expert layer 1: brand voice as a living document
+
+At scale, consistency is harder than quality. The solution: a **brand voice document** that travels along with every single generation — not three loose examples, but a curated style compass:
+
+```
+brandvoice.md
+- Who we are in one sentence + who we're for
+- Tone: [3 adjectives] — and 3 we NEVER are
+- 5 example descriptions (the best ones ever written, hand-picked)
+- Glossary: this is what we call [product/material/target audience]
+- Forbidden: [AI tics + industry-specific clichés]
+- A slight accent per category (e.g. gift items
+  more emotional, tools more businesslike)
+```
+
+That category accent is the Expert-level nuance: one voice, multiple registers. And the document is alive — every time you manually improve a generated text, ask yourself: which part of the compass would have prevented this?
+
+## Expert layer 2: variants and structure
+
+Real catalogs are messy: products with 12 color variants, sets versus single items, seasonal collections. The rules:
+
+- **Variants share one description** (mention color/size generically: "available in six colors") — unless the variant differs functionally (in which case it's really a different product and deserves its own page)
+- **Structure in the HTML:** opening, paragraphs, specification bullets — but check how your theme renders it. Some themes only show the first paragraph in grids, so make sure that paragraph sells on its own
+- **Metafields:** professional shops put structured data (material, dimensions, care instructions) into Shopify metafields instead of the running text. Have your pipeline fill both — the text sells, the metafields feed filters and Google Shopping
+
+## Expert layer 3: the reviewer with store-specific criteria
+
+You already know the generic reviewer; the e-commerce version checks for what actually hurts here:
+
+```
+Rate each text (1-10 + explanation):
+1. FACTS: every claim traceable to the product data (critical!)
+2. BUYING ARGUMENT: does the first sentence open with why-this-product?
+3. BRAND VOICE: does it match brandvoice.md, including the category accent?
+4. FINDABILITY: is the product type + key term naturally worked in?
+5. VARIATION: does the opening resemble the previous 10 in this category?
+Verdict: LIVE / REWRITE / HUMAN
+```
+
+Criterion 5 is the scale criterion: a hundred products in the same category tempt the model into using the same opening a hundred times. A reviewer that's given the previous ten openings catches this.
+
+## The rollout: phased like a pro
+
+Not: overwriting 800 products in a single night. Instead: **one category per week**, starting with the category that has the most traffic but the weakest texts (your Shopify analytics will tell you which). Per phase: generate → review → spot-check with your own eyes → go live → watch the numbers for one week (conversion, time on page) → next category. After three categories you'll know the pattern and can speed up; the first three are your calibration round.
+
+> **Pro tip:** save the conversion rate before and after the new text for each product (Shopify analytics per product page). After a month you'll have something unique in hand: proof. "New descriptions: +18% conversion in category X" is pure gold for your own motivation and — if you offer this as a service — the only sales slide you'll ever need. Making content's effect measurable is rare; e-commerce is where you actually can.
+
+## Recap
+
+- Build on the content agent basics with three Expert layers: a living brand voice document with category accents, a variants/metafields policy, and a reviewer that also checks for variation across texts
+- Structure matters: the first paragraph must sell on its own, and structured data belongs in metafields
+- Roll out in phases per category, measuring conversion before/after — that proof is both your motivation and your sales material
+
+## Assignment
+
+Write the brand voice document for your practice store and generate the first category (at least 20 products) through the full chain: briefing → generation → reviewer → your own spot-check → live. Record the baseline conversion measurement for that category. The rest of the catalog will follow over the coming weeks — one category per week, like a pro.

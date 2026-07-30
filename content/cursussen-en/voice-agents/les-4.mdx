@@ -1,0 +1,56 @@
+# Connecting Twilio for inbound and outbound calls
+
+Your agent can talk — but only to your microphone. Today it gets a real phone number: callers from the outside world, transfers to real people, and the foundation for outbound calling. Welcome to Twilio.
+
+## What Twilio is (and why everyone uses it)
+
+Twilio is programmable telephony: renting phone numbers, routing calls, sending texts — all via API. It's the infrastructure layer beneath thousands of calling systems, and ElevenLabs Conversational AI has a ready-made integration with it. Costs to keep in mind for your business case: a phone number costs roughly €5–10/month, call minutes roughly €0.01–0.02. Combined with ElevenLabs' per-minute cost, one call minute stays well under €0.15.
+
+## Step 1: Twilio account and number
+
+1. Sign up at **twilio.com** (trial credit is enough for the entire course)
+2. Under **Phone Numbers → Buy a Number**, purchase a number with Voice capability
+3. Note: for local numbers, Twilio requires address verification (regulatory requirement) — fill in the bundle form right away, approval can take a day
+
+## Step 2: connecting the number to your agent
+
+In the ElevenLabs dashboard:
+
+1. **Conversational AI → Phone Numbers → Import from Twilio**
+2. Enter your Twilio Account SID and Auth Token (found on your Twilio dashboard)
+3. Select the number and link it to your agent
+
+Behind the scenes, ElevenLabs configures the Twilio webhook correctly: incoming calls now stream directly to your agent. And now for the moment: **pick up your phone and call your own number.** Your agent answers with its first message. That's a phone call you won't forget anytime soon.
+
+## Step 3: transferring calls — the golden escape route
+
+The golden rule from lesson 1 now becomes technical reality. ElevenLabs agents support **call transfer** as a built-in tool: you configure a transfer number for the agent (the owner, the front desk) and instruct in the prompt when to use it:
+
+```
+Transfer to a team member when:
+- the caller explicitly asks for it
+- it's a complaint or emergency
+- you've failed to answer the question twice
+Before transferring, say: "I'm connecting you with a colleague,
+one moment please."
+Outside business hours: offer a callback request instead of
+transferring.
+```
+
+Test this thoroughly — a failed transfer (dead line!) is the worst possible experience. And the callback request? That's a tool call to a webhook… which you'll connect to a calendar in lesson 6 and to a notification, n8n-style.
+
+## Outbound calling: a brief look at the possibilities
+
+Twilio + ElevenLabs can also initiate calls: the **outbound call API** lets your agent call someone. Legitimate uses: appointment reminders ("you have an appointment tomorrow at 10:00 — press 1 to confirm"), no-show follow-ups, handling callback requests. What you should *not* use it for: cold outreach. Automated commercial cold calls are strictly regulated in the Netherlands and the EU (and besides — it doesn't work). Outbound = service to existing customers, full stop.
+
+> **Pro tip:** from day one, configure the fallback in Twilio: if the webhook to ElevenLabs fails (outage, config error), the number shouldn't die in silence — it should forward to a real number or a proper voicemail. In Twilio, this is the "Primary handler fails" setting. Outages are rare, but a phone number that does nothing is invisibly broken for a business — and you won't find out until a customer complains. Fallback first, then take your victory lap.
+
+## Recap
+
+- Twilio provides the number and the lines (~€10/month plus cents per minute); ElevenLabs imports the number in a few clicks
+- Transferring is a configured tool with prompt rules — test it rigorously, including the after-hours variant
+- Outbound calling is for service (reminders, callbacks), never for cold outreach; always set up a Twilio fallback for webhook failures
+
+## Assignment
+
+Connect a number to your project agent and call it from your own phone. Run through your five conversation scripts from lesson 1 as a real caller, including a transfer scenario (have it transfer to your own mobile). Then have two other people call without any briefing — their confusion is your lesson 5 homework.

@@ -1,0 +1,43 @@
+# What is an AI agent? Architecture explained
+
+"Agent" is the most abused word in AI. In this lesson you get a definition you can actually work with — and you'll see the difference between a chatbot, a workflow and a real agent.
+
+## The definition that works
+
+An AI agent is a system that **pursues a goal autonomously**: it assesses the situation, picks an action, executes it, reviews the result and decides what the next step is. Without you having to intervene along the way.
+
+Compare the three levels:
+
+- **Chatbot:** you ask, it answers. Every step is you.
+- **Workflow:** fixed steps in a fixed order (email comes in → summarize → forward). Reliable, but rigid.
+- **Agent:** gets a goal ("keep my inbox clean") and decides for *itself* which steps are needed, even when the situation changes.
+
+## Why agents are only possible now
+
+Agents have existed as a concept for decades. What changed: language models like Claude can now **reason about unexpected situations**. A script crashes on a missing file; an agent notices the file is missing, figures out why, and tries an alternative. That makes automation possible for work that's never the same twice.
+
+## The trap: leaving everything to the model
+
+The biggest beginner mistake is having Claude do *everything*: fetching data, calculating, writing files, sending emails — all "inside the conversation". That gets slow, expensive and unpredictable. Language models are brilliant at deciding and terrible at repeating things exactly.
+
+The solution is the core of this entire course:
+
+## The 3-layer architecture (preview)
+
+1. **Layer 1 — Directives:** plain text in which you describe what the agent should achieve and within which rules
+2. **Layer 2 — Orchestrator:** Claude, which reads, assesses and decides *which* script runs when
+3. **Layer 3 — Execution:** deterministic Python scripts that do the real work — always the same, testable, cheap
+
+Claude decides, Python executes. In the next lesson we'll build this picture out in full.
+
+> **Pro tip:** test every "agent" idea against one question: *does something need to be decided based on changing circumstances?* If not, you want a workflow (cheaper, more reliable). If yes, you want an agent. The best builders choose per problem — not per hype.
+
+## Recap
+
+- An agent pursues a goal autonomously: assess → act → review the result → decide again
+- Language models made agents practical because they can handle unexpected situations
+- The 3-layer architecture (directives → orchestrator → scripts) separates deciding from executing
+
+## Assignment
+
+Write down three tasks from your own work or business. For each task, decide: chatbot, workflow or agent? At least one must be a *real* agent task — you'll carry that one through as the common thread for the rest of this course.

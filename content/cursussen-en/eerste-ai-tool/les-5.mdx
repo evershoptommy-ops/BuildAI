@@ -1,0 +1,78 @@
+# Building the popup: HTML + CSS
+
+Time for the visible part: the little window that opens when someone clicks your icon. This is the face of your tool — and the first thing a potential customer will judge.
+
+## What the popup needs to do
+
+Keep it minimal. For version 1, you need:
+
+- A title and brief explanation
+- A button labeled **"Summarize"**
+- An area where the summary appears
+- A small settings field for the API key
+
+## Let Claude build it
+
+Ask Claude Code:
+
+```
+Create popup.html and popup.css for my extension. Dark theme (#0a0a0f),
+purple accent (#7c3aed), width 340px. At the top the title "Summarizer",
+below that a button "Summarize", below that an empty result area.
+At the bottom, a collapsible field to save an API key.
+```
+
+The core of what you get back:
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <h1>Summarizer</h1>
+  <p class="uitleg">Select text on a page and click the button.</p>
+  <button id="samenvat-knop">Summarize</button>
+  <div id="resultaat"></div>
+  <details>
+    <summary>Settings</summary>
+    <input id="api-key" type="password" placeholder="Claude API key">
+    <button id="bewaar-knop">Save</button>
+  </details>
+  <script src="popup.js"></script>
+</body>
+</html>
+```
+
+## Reload and view
+
+1. Go to `chrome://extensions`
+2. Click the **reload icon** on your extension (do this after *every* change)
+3. Click your extension icon in the toolbar
+
+You now see your own popup. It doesn't work yet — but it already *feels* like a product.
+
+## Iterating on the design
+
+Not polished enough? This is where building with Claude really shines. Just ask:
+
+```
+Make the button bigger with a subtle gradient, and give the result
+area a light border that only appears once there's text in it.
+```
+
+Reload, review, adjust. Three or four rounds and your popup will look professional.
+
+> **Pro tip:** the API key field is type="password" so the key isn't visible on screen. Small details like this determine whether a customer trusts your tool — and trust is what you're really selling.
+
+## Recap
+
+- The popup is just an HTML page with CSS — nothing extension-specific about it
+- Reload via chrome://extensions after every change
+- Iterate in small steps with Claude until it looks professional
+
+## Assignment
+
+Build the popup, then customize it to your own taste: a different accent color, a different title, your name at the bottom. Make it something you'd proudly share a screenshot of.

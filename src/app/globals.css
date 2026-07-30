@@ -40,11 +40,24 @@
   --radius-xl:  20px;
 }
 
+html {
+  /* Vangt kleine horizontale overflow af (carousel, glows) zonder scroll-context te maken */
+  overflow-x: clip;
+}
+
 body {
   background: #0a0a0f;
   color: var(--text);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+/* Toegankelijkheid: zichtbare focus op alle interactieve elementen (toetsenbord-navigatie) */
+:focus-visible {
+  outline: 2px solid var(--accent-light);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -60,6 +73,49 @@ h1, h2, h3, h4, h5, h6 {
 ::-webkit-scrollbar-track { background: #111118; }
 ::-webkit-scrollbar-thumb { background: #2a2a3a; border-radius: 3px; }
 
+/* Toegankelijkheid: alle animaties en transities uit bij reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Kopieerknop op codeblokken in lessen */
+.kopieer-knop {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: rgba(124, 58, 237, 0.15);
+  color: #a78bfa;
+  border: 1px solid rgba(124, 58, 237, 0.3);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease, background 0.15s ease;
+}
+article.prose pre:hover .kopieer-knop,
+.kopieer-knop:focus-visible {
+  opacity: 1;
+}
+.kopieer-knop:hover {
+  background: rgba(124, 58, 237, 0.3);
+}
+.kopieer-knop.gekopieerd {
+  color: #34d399;
+  border-color: rgba(16, 185, 129, 0.4);
+  background: rgba(16, 185, 129, 0.12);
+}
+/* Op touch-apparaten (geen hover) altijd zichtbaar */
+@media (hover: none) {
+  .kopieer-knop { opacity: 1; }
+}
+
 /* Prose thema voor lespagina's */
 .prose-clavify {
   --tw-prose-body:        var(--text);
@@ -74,4 +130,20 @@ h1, h2, h3, h4, h5, h6 {
   --tw-prose-hr:          var(--border-color);
   --tw-prose-quotes:      var(--text-muted);
   --tw-prose-quote-borders: var(--accent);
+  /* Zonder deze twee vallen tabelranden terug op lichtgrijs (slate-300/200)
+     en zijn ze onzichtbaar op de donkere lesachtergrond. */
+  --tw-prose-th-borders:  var(--border-strong);
+  --tw-prose-td-borders:  var(--border-color);
+}
+
+/* Markdown-tabellen: horizontaal scrollbaar zodat de pagina zelf niet
+   meescrollt op 375px. */
+.tabel-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 1.25rem 0;
+}
+.tabel-scroll table {
+  min-width: 480px;
+  margin: 0;
 }

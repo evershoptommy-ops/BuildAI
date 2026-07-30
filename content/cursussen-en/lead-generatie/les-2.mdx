@@ -1,0 +1,58 @@
+# Scraping Google Maps with Python
+
+For local B2B leads, Google Maps is the richest source out there: every business with a physical location is listed, complete with reviews, website, phone number, and opening hours. Today you'll build the find phase of your machine.
+
+## The smart route: the official API and Apify
+
+"Scraping" doesn't have to mean you're parsing HTML yourself. Two mature routes:
+
+**Route 1: Google Places API (official).** Google's own API gives you business data per search query: name, address, website, phone number, rating, number of reviews. There's a free monthly credit that's more than enough for our scale; beyond that, you pay per thousand lookups. Advantage: official, stable, clean. Limitation: a maximum of 60 results per search query — that's why you work with a grid of sub-areas.
+
+**Route 2: Apify Google Maps Scraper.** For larger volumes or extra fields (email addresses from the website, more reviews): a ready-made scraper on the Apify platform (~$0.004 per location). No maintenance required, they handle the anti-blocking work. You'll also use this route in lesson 3 for LinkedIn — one platform, multiple sources.
+
+Start with the Places API: more educational and free. Switch to Apify once volume or field requirements call for it.
+
+## Building: the find module
+
+```
+Write vind_bedrijven.py:
+- input: config.json (from lesson 1): search terms ["restaurant"], regions
+  ["Eindhoven", "Helmond", ...], and filters
+- per search term × region: Places API text search, paginate fully
+- collect per business: name, address, city, website, phone,
+  rating, review count, place_id
+- DEDUPLICATE on place_id (regions overlap!)
+- filter hard in code: has website yes/no, rating range,
+  minimum number of reviews (from config)
+- output: append to leads_ruw.jsonl, save place_id's in
+  gezien.json so tomorrow only new businesses come through
+```
+
+That last file — `gezien.json` — turns a one-time scrape into a fresh daily supply: every run only surfaces businesses you didn't already know about. The idempotency principle, now as a product feature.
+
+## The signals are already in this data
+
+Take another look at the observable signals from lesson 1 — a surprising portion is already present in this first harvest:
+
+- **No website** for a business with 80 reviews → golden lead for a web builder
+- **Rating of 4.8 with 200+ reviews** → busy business, likely overwhelmed on the phone (hello, voice agent service)
+- **Low rating** → candidate for reputation/review services
+- **The review texts themselves** (via the details API): complaints about reachability, wait times, outdated info — literal buying signals in plain human language
+
+So for promising businesses, also save the last five review texts: lesson 5 will show you how Claude can mine gold from them.
+
+## Staying respectful
+
+The rules from lesson 1 in practice: use your own API key with a spending limit (Google Cloud Console → budget alert), respect the rate limits (the client libraries handle most of this for you), and cache results — firing off the same search query twice in one day wastes both credit and courtesy.
+
+> **Pro tip:** search per region using multiple synonyms and adjacent categories ("hairdresser," "hair salon," "barbershop," "hair studio") — Google Maps categorizes inconsistently, and each term catches a slightly different population. And save the search term each lead was found with: if it later turns out that "barbershop" leads convert three times better than "hair salon" leads, that's just one groupby in your data — and a machine you can steer directly.
+
+## Recap
+
+- Google Places API (official, free credit) to start; Apify for volume and extra fields — never parse HTML yourself
+- Deduplicating on place_id plus a gezien.json turns this into a daily fresh-leads machine
+- The first signals (no website, review counts, complaint texts) are already in this data — save them for qualification
+
+## Assignment
+
+Build vind_bedrijven.py for your target profile and run it on three regions. Review the first fifty leads by hand: how many, at a glance, fit your profile? Note down which fields you're missing to make a good judgment call — that list is your shopping list for the enrichment in lessons 3 and 4.

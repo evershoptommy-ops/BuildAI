@@ -1,0 +1,60 @@
+# Chain-of-thought: getting Claude to think things through
+
+Some questions don't deserve a reflex — they deserve reasoning. Chain-of-thought — having the model think before it answers — is the most powerful quality lever you can pull with words alone.
+
+## Why thinking-first works
+
+A language model generates token by token. If you ask directly for the final answer, the conclusion has to emerge without any intermediate steps. If you let the model reason first, those intermediate steps literally build the path to a better answer — every step it writes out becomes context for what follows.
+
+You'll notice the difference with anything involving multiple steps or trade-offs: calculations, planning, evaluation, choosing between options, legal or tax questions.
+
+## The simplest form
+
+```
+Think step by step before you answer.
+```
+
+One sentence, a measurable effect. But you can steer it much better than that:
+
+## The structured form (for tools and agents)
+
+Combine chain-of-thought with the tags from lesson 4:
+
+```
+Assess whether this quote request is a good fit for our company.
+
+First think it through in <analysis> tags:
+- What exactly is the customer asking for?
+- Does it fit within our services (see <services>)?
+- What risks or ambiguities do you notice?
+- Weigh the arguments for and against.
+
+Then give your conclusion in <decision> tags:
+ACCEPT / DECLINE / MORE INFORMATION NEEDED, with a one-sentence justification.
+```
+
+This cuts three ways: the answer gets better, you can **log** the reasoning (gold for agents — you can see *why* a decision was made), and you can **strip out** the reasoning and show the user only the decision.
+
+## Steer the thinking structure, not just the thinking
+
+"Think step by step" leaves the model to decide which steps to take. For recurring tasks, *you* know which steps matter — so prescribe them, as in the quote example. A prescribed thinking structure is, in effect, your expertise injected into every assessment. This is how you go from "using Claude" to "Claude working the way the best person on your team would."
+
+## When to leave it out
+
+Chain-of-thought costs tokens and time. Skip it for: looking things up, rephrasing, summarizing — anything where the first answer is already good. Use it for: decisions, calculations, evaluations, and anywhere a mistake is costly. In a pipeline, this often means: the drafting step goes without it, the review step goes with it.
+
+## Extended thinking: the built-in version
+
+Newer Claude models offer extended thinking as an API option: the model gets explicit thinking space before its answer, with an adjustable budget. For heavy-duty cases (complex analyses, architecture decisions), that's the heavier-duty version of the same principle. The prompting techniques from this lesson remain valuable alongside it — your prescribed thinking structure also steers the built-in thinking.
+
+> **Pro tip:** for your important use cases, occasionally read back through the analysis blocks of ten real cases. You'll find two kinds of treasure: reasoning errors you can fix structurally with one extra thinking question ("also always check whether...") and surprisingly good considerations you'd never have thought of yourself — move those into your standard thinking structure. The model's reasoning is free research material for improving your own prompt.
+
+## Recap
+
+- Reasoning first, then answering makes multi-step tasks measurably better — intermediate steps build the path to the conclusion
+- For recurring tasks, prescribe the thinking structure in analysis tags: your expertise in every assessment, loggable and strippable
+- Use it where mistakes are costly (decisions, reviews); skip it where the first answer is already good enough
+
+## Assignment
+
+Pick an evaluation task from your own work (quotes, job applications, complaints, requests). Build the prompt three times: without chain-of-thought, with "think step by step," and with your own prescribed thinking structure of four questions. Test it on five real cases and compare — especially the cases you yourself were unsure about.

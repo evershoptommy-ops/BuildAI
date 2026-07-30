@@ -1,0 +1,49 @@
+# What is RAG and when to use it
+
+Every organization has the same wish: "can the AI answer questions based on *our* documents?" Retrieval-Augmented Generation is the answer — and in this course you'll build it from the ground up, so you truly understand it and can sell it.
+
+## The problem RAG solves
+
+Claude knows an enormous amount — but nothing about your business. Your internal manuals, product specs, contracts and procedures aren't in the model. Three ways to fix that:
+
+1. **Send everything in the prompt.** Works for a few documents; after that the context is full and you pay to send your entire archive with every question.
+2. **Retrain the model (fine-tuning).** Expensive, slow, and outdated the day a document changes. Almost never the right answer for knowledge questions.
+3. **RAG:** store documents intelligently, retrieve the relevant pieces per question, and give *only those* to Claude. Fresh, scalable, affordable.
+
+## How RAG works (the whole system in four steps)
+
+**Preparation (once per document):**
+
+1. **Chunking** — cutting documents into pieces of a few hundred words
+2. **Embedding** — converting each piece into an embedding: a list of numbers that captures its *meaning* (lesson 2)
+3. **Storing** — the embeddings go into a vector database (lesson 3)
+
+**Per question:**
+
+4. **Retrieve + generate** — the question gets embedded too, the database finds the pieces with the most similar meaning, and Claude writes the answer based on those pieces
+
+The magic word is *meaning*: the question "can I return a broken product?" finds the passage about "defective items are eligible for return" — zero words in common, same meaning.
+
+## When RAG is the right choice
+
+**Use RAG for:** answering questions from many or changing documents — customer service knowledge bases, internal help desks, legal and technical documentation, "chat with your archive".
+
+**Don't use RAG when:** the knowledge fits in a single prompt (just send it along — simpler is better), the task is writing/transforming rather than looking up, or the answer requires calculations over structured data (then you want a database query or a tool, not text fragments).
+
+Making this trade-off honestly is part of the job: half of all "we want a RAG chatbot" requests are better served with something simpler — and being able to say so makes you more credible than going along with it.
+
+## What you'll build in this course
+
+From lesson 2 through 9 you build one continuous system: a chatbot that answers questions about your own PDFs, with Supabase as the vector database, Claude as the generator, memory for follow-up questions, and a widget that fits on any website. Lesson 10 covers the market: who buys this and for how much.
+
+> **Pro tip:** this week, collect the document set you'll build with: 10–20 PDFs or text files about one subject you know well (your own business, a hobby, a client case). Being able to verify the answers yourself is priceless with RAG — you'll instantly notice when retrieval grabs the wrong pieces, something you'd otherwise only discover when a user complains.
+
+## Recap
+
+- RAG = chunk, embed and store documents; per question, retrieve the relevant pieces and have Claude answer using only those
+- Search happens on meaning, not keywords — which is why it works where search functions fail
+- Choose RAG for many/changing documents; choose simpler (send everything) or different (queries, tools) where that fits
+
+## Assignment
+
+Put together your document set of 10–20 pieces and write ten test questions in two piles: five whose answer is literally in the documents, five where it's only there by meaning. These ten questions are your yardstick for the entire course.

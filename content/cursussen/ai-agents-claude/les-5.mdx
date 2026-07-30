@@ -1,0 +1,72 @@
+# Python-executiescripts: de basis
+
+Laag 3 doet het echte werk. In deze les leer je de vaste vorm waarin je elk executiescript giet — zodat je orchestrator er blind op kan vertrouwen.
+
+## Het contract van een executiescript
+
+Elk script in je agent houdt zich aan vier afspraken:
+
+1. **Eén taak.** `haal_nieuws.py` haalt nieuws. Niet ook samenvatten, niet ook mailen.
+2. **Parameters via de command line.** De orchestrator geeft argumenten mee: `python haal_nieuws.py --uren 24`
+3. **Resultaat als JSON op stdout.** Altijd hetzelfde formaat, zodat de orchestrator het kan lezen.
+4. **Fouten netjes melden.** Nooit stilletjes crashen — altijd een JSON met `"status": "fout"` en een leesbare reden.
+
+## De standaardvorm
+
+Vraag Claude Code om elk script in deze mal te gieten:
+
+```python
+import json
+import sys
+import argparse
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--uren", type=int, default=24)
+    args = parser.parse_args()
+
+    try:
+        artikelen = haal_artikelen_op(args.uren)
+        print(json.dumps({
+            "status": "ok",
+            "aantal": len(artikelen),
+            "artikelen": artikelen,
+        }))
+    except Exception as e:
+        print(json.dumps({
+            "status": "fout",
+            "reden": str(e),
+        }))
+        sys.exit(1)
+
+if __name__ == "__main__":
+    main()
+```
+
+Het patroon: parameters in, JSON uit, exitcode 0 bij succes en 1 bij falen. De orchestrator hoeft alleen `status` te lezen om te weten of de stap slaagde.
+
+## Waarom dit contract heilig is
+
+Stel dat elk script zijn eigen output-stijl heeft: de één print tekst, de ander schrijft een bestand, de derde crasht met een stacktrace. Dan moet je orchestrator per script uitzonderingen kennen — en elke uitzondering is een plek waar je agent kan breken. Eén contract voor alles betekent: nieuwe scripts toevoegen zonder de orchestrator aan te passen.
+
+## Los testen, altijd
+
+Het grote voordeel van laag 3: je test elk script zonder agent er omheen.
+
+```
+python scripts/haal_nieuws.py --uren 24
+```
+
+Werkt het los? Dan werkt het ook in de agent. Werkt het niet los? Dan heb je het probleem gevonden zónder tokens te verbranden. Test elk script eerst handmatig voordat je hem aan de orchestrator geeft.
+
+> **Pro tip:** laat elk script zijn eigen invoer valideren en weiger vroeg. `--uren 2000` of een lege API-sleutel moet meteen een nette fout geven, niet halverwege een run ontsporen. De regel: een script vertrouwt niemand — ook de orchestrator niet. Juist omdat laag 2 een taalmodel is, is laag 3 de plek waar de zekerheden wonen.
+
+## Samenvatting
+
+- Elk script: één taak, parameters via argparse, JSON op stdout, exitcode 0 of 1
+- Eén vast contract betekent dat je scripts kunt toevoegen zonder de orchestrator te wijzigen
+- Test elk script los via de command line voordat de agent hem mag gebruiken
+
+## Opdracht
+
+Bouw de twee belangrijkste scripts uit jouw blauwdruk (les 2) volgens de standaardvorm. Test ze los met echte én expres foute parameters. Pas als beide in alle gevallen nette JSON teruggeven, mogen ze de scriptlijst van je orchestrator in.

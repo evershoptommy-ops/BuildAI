@@ -1,0 +1,58 @@
+# Setting up your ElevenLabs account and API
+
+ElevenLabs is the standard for natural AI voices — and with their Conversational AI platform, it's also the engine behind your phone receptionist. Today you'll set up the account, get familiar with the pricing model, and build your first speaking agent.
+
+## Account and subscription
+
+1. Go to **elevenlabs.io** and sign up
+2. The free plan is enough for your first experiments (10,000 credits/month)
+3. For the course agent, you'll want to move quickly to **Starter ($5/month)** or **Creator ($22/month)** — more credits, and commercial use allowed
+
+The pricing model runs on **credits**: text-to-speech costs credits per character; conversational agents charge per conversation minute. For your business case later on: budget roughly **€0.08–€0.12 per conversation minute** in platform costs. An agent handling missed calls that talks for 200 minutes a month costs you ~€20 in tech — and replaces hours of front-desk work. That ratio is your business model.
+
+## The API key
+
+Profile icon → **API Keys** → create a key. Test it right away — the familiar ritual:
+
+```
+Write test_elevenlabs.py:
+- API key from environment variable ELEVENLABS_API_KEY
+- fetch the list of available voices (GET /v1/voices)
+- print for each voice: name, language labels, voice_id
+- then convert a test sentence to audio (POST /v1/text-to-speech/{voice_id})
+  and save it as test.mp3
+```
+
+Play test.mp3. That first moment your own text speaks back to you in a human voice is the voice equivalent of "Hello Tommy, your MCP server works."
+
+## Your first conversational agent (the playground moment)
+
+Now for the platform part. In the ElevenLabs dashboard:
+
+1. Go to **Conversational AI → Agents → Create agent**
+2. Give it a name ("Test Desk") and choose a voice in your target language
+3. Fill in a minimal system prompt: *"You are the phone receptionist for Knip hair salon. You can answer questions about opening hours (Tue–Sat 9am–5pm) and tell callers a colleague will call them back for anything else."*
+4. Choose the language model (Claude is available as an option) and set the language accordingly
+5. Click **Test agent** and... talk. Just like that, through your microphone.
+
+Within ten minutes you'll be having a conversation with your own creation. While testing, pay attention to the things that will soon become your craft: does it interrupt gracefully when you start talking? How does it handle a question outside its instructions? How does the silence before its answer sound?
+
+## The settings that shape the conversation
+
+Three controls in the agent config worth getting to know now:
+
+- **First message:** what the agent says when it picks up — "Knip hair salon, how can I help you?" (keep it short! callers want to talk, not listen)
+- **Interruption sensitivity:** whether the caller is allowed to interrupt the agent — for phone calls: yes, people talk over each other
+- **Turn timeout:** how long silence lasts before the agent follows up — too short feels pushy, too long feels dead
+
+> **Pro tip:** from day one, test your agent out loud, and preferably through a phone speaker, not with headphones at your desk. Speech that sounds perfectly fine in headphone quality can turn tinny or unintelligible over a phone line (narrow frequency band!) — and callers judge within the first three seconds. The phone is your real stage; practice on it.
+
+## Recap
+
+- ElevenLabs charges in credits; budget ~€0.10 per conversation minute in platform costs for your business case
+- The Conversational AI dashboard gets you a talking agent in ten minutes: voice + system prompt + language, tested via your microphone
+- Keep the first message short, allow interruptions, and always test the way the caller will hear it: through a phone speaker
+
+## Assignment
+
+Set up the account, run the test script, and build the Test Desk agent for your chosen industry (lesson 1). Have five conversations with it — including your unexpected-caller script — and note the three moments where the conversation stumbled or felt unnatural. You'll tackle those three points in lesson 3 (voice) and lesson 5 (flow).

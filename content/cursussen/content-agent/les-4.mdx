@@ -1,0 +1,69 @@
+# Contentpipeline bouwen: input → gegenereerd → gepubliceerd
+
+Losse scripts worden vandaag een lopende band. Aan het einde van deze les stop je er een onderwerpenlijst in en komen er gepubliceerde concepten uit — met een administratie die nooit kwijtraakt wat waar is.
+
+## De pipeline-architectuur
+
+```
+wachtrij.json  →  [schrijven]  →  [nabewerken]  →  [publiceren]  →  publicaties.json
+```
+
+Elke stap is een eigen script (je kent het principe: één taak per script), en de wachtrij is de bron van waarheid:
+
+```json
+// wachtrij.json
+[
+  {
+    "id": "art-001",
+    "briefing": { "...de vijf blokken uit les 3..." },
+    "status": "wachtend",
+    "categorie": "Boekhoudtips"
+  },
+  {
+    "id": "art-002",
+    "briefing": { "..." },
+    "status": "gepubliceerd",
+    "post_id": 148,
+    "gepubliceerd_op": "2026-07-06"
+  }
+]
+```
+
+## De statusmachine
+
+Elk artikel doorloopt vaste statussen: `wachtend → geschreven → gecontroleerd → gepubliceerd` (of `mislukt` met een reden). De gouden regel: **elke statuswijziging wordt direct weggeschreven**. Crasht de pipeline halverwege artikel 7, dan start de volgende run gewoon verder waar hij was — niets dubbel, niets kwijt.
+
+```
+Schrijf pipeline.py:
+- lees wachtrij.json
+- pak maximaal N artikelen met status "wachtend" (parameter --max, default 3)
+- per artikel: schrijf_artikel.py → status "geschreven" →
+  nabewerken (interne links + meta, zie hieronder) → status "gecontroleerd" →
+  publiceer als draft via wp_client → status "gepubliceerd" + post_id
+- bij een fout: status "mislukt" + foutreden, en door naar het volgende
+- sluit af met een runrapport: geschreven/gepubliceerd/mislukt
+```
+
+## De nabewerkingsstap
+
+Tussen schrijven en publiceren zit de stap die pipelines onderscheidt van speelgoed:
+
+- **Interne links:** geef Claude de lijst van bestaande artikelen (titel + URL uit publicaties.json) en laat hem 2-3 relevante interne links in de tekst verwerken. Interne links zijn SEO-goud en precies wat handmatige bloggers altijd vergeten.
+- **Meta-velden:** zet de meta-beschrijving uit les 3 in het juiste veld (bij Yoast: via het `meta`-object in de API-call).
+- **Slug:** een strakke URL (`boekhouding-zzp-zelf-doen`), niet de automatische lange titel-slug.
+
+## Waarom drafts, nog steeds
+
+De pipeline publiceert als draft; een mens klikt op publish. Dat lijkt de automatisering te breken, maar in deze fase is het je kwaliteits-vangnet én je verkoopargument: "elke tekst wordt door ons gecontroleerd vóór publicatie" haalt bij klanten de grootste angst weg. Volledig automatisch publiceren komt in les 8, mét de kwaliteitscontrole van les 9 als voorwaarde.
+
+> **Pro tip:** geef elk artikel in de wachtrij een eigen id (art-001) en gebruik dat id overal: in logs, in bestandsnamen van tussenresultaten, in het runrapport. Zodra een klant vraagt "waar blijft het stuk over de btw-aangifte?", beantwoord je dat met één grep in plaats van een archeologische opgraving. Traceerbaarheid is bij content-pipelines het verschil tussen professioneel en chaos.
+
+## Samenvatting
+
+- De wachtrij (JSON met statussen) is de bron van waarheid; elke statuswijziging wordt direct weggeschreven
+- Vaste route per artikel: wachtend → geschreven → gecontroleerd (interne links, meta, slug) → gepubliceerd als draft
+- Fouten stoppen nooit de hele run: markeer, rapporteer, ga door — en alles is traceerbaar via het artikel-id
+
+## Opdracht
+
+Bouw pipeline.py en vul de wachtrij met vijf briefings uit jouw testonderwerp. Draai de pipeline, kill hem expres halverwege (Ctrl+C na artikel 2) en start opnieuw. Gaat hij correct verder zonder dubbelingen? Dan heb je een lopende band die tegen de echte wereld kan.

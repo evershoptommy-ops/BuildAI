@@ -1,0 +1,73 @@
+# Making agents communicate through files or an API
+
+Sub-agents need to exchange information: the collector delivers articles that the writer needs. In this lesson you deliberately choose *how* — because the communication channel determines how robust your system is.
+
+## Option 1: files (start here)
+
+The simplest form: each agent writes its result to an agreed location, and the next one reads it there.
+
+```
+workspace/
+├── inbox/
+│   └── run-2026-07-06/
+│       ├── articles.json      ← output collector
+│       └── summary.json       ← output writer
+```
+
+Rules that make this reliable:
+
+- **One writer per file.** The collector writes articles.json, nobody else.
+- **Write atomically.** First to `articles.json.tmp`, then rename. That way no one ever reads a half-written file.
+- **Date in the folder name.** Each run gets its own folder — no old data accidentally getting mixed in.
+
+Advantages: free, debuggable (open the file and you see exactly what was passed on), and it works without a network. For 90% of the agents you'll build, this is enough.
+
+## Option 2: an API (for real time and distance)
+
+Do your agents run on different machines, or does a response need to arrive within seconds? Then you set up a mini API:
+
+```
+Use FastAPI to build an endpoint POST /taak that accepts a task
+and puts it in a queue, and GET /resultaat/{id} to retrieve the
+result. Sub-agents register at this address.
+```
+
+Now your collector can run on a Raspberry Pi at home while your writer runs on a VPS — they find each other via HTTP.
+
+## The decision rule
+
+| Situation | Choose |
+|----------|------|
+| Same machine, runs per hour/day | Files |
+| Multiple machines | API |
+| Response needed within seconds | API |
+| In doubt | Files |
+
+Always start with files, and only switch when you have a concrete reason. An API means: a server that has to keep running, ports, authentication — all maintenance that files don't have.
+
+## The message format: one envelope
+
+Whatever you choose, always use the same envelope:
+
+```json
+{
+  "van": "collector",
+  "run": "2026-07-06-0700",
+  "status": "ok",
+  "data": { "articles": [...] }
+}
+```
+
+The same four fields, everywhere. If you later switch from files to an API, only the transport changes — no agent needs to adjust its logic.
+
+> **Pro tip:** keep the workspaces of the last 14 runs before deleting old ones. If a client asks "why wasn't article X in Monday's overview?", you open Monday's folder and see exactly what each agent saw and passed on. This archive is your black box — and for paying clients, your evidence.
+
+## Recap
+
+- Files are the default: free, debuggable, and robust — with one writer per file and atomic writes
+- An API is only needed with multiple machines or real-time requirements
+- One fixed message envelope (from, run, status, data) makes the transport swappable later
+
+## Assignment
+
+Have your sub-agents communicate through a workspace with date-based folders and the standard envelope. Run two runs and verify that, in each run's folder, you can trace back exactly what was passed on.

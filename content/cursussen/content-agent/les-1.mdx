@@ -1,0 +1,69 @@
+# WordPress REST API instellen en authenticeren
+
+Deze cursus bouwt een agent die content schrijft én publiceert — van zoekwoord tot live artikel zonder tussenkomst. De eerste stap: programmatische toegang tot WordPress, het CMS achter ruim 40% van alle websites.
+
+## De REST API zit er al in
+
+Goed nieuws: elke moderne WordPress-site hééft al een API. Check het bij je eigen site:
+
+```
+https://jouwsite.nl/wp-json/wp/v2/posts
+```
+
+Zie je JSON met je laatste berichten? Dan staat de deur open. Deze API kan alles wat je in de editor kunt: berichten aanmaken, media uploaden, categorieën beheren.
+
+## Een testomgeving (doe dit echt)
+
+Experimenteer nooit op een live site. Twee snelle opties:
+
+- **Lokaal:** installeer LocalWP (gratis) — een complete WordPress op je eigen machine in vijf minuten
+- **Subdomein:** test.jouwsite.nl bij je hosting
+
+Alles in deze cursus bouw je eerst tegen je testomgeving; pas in les 8 (bulkpublicatie) bespreken we de overstap naar productie.
+
+## Authenticatie: Application Passwords
+
+WordPress heeft sinds versie 5.6 een ingebouwde oplossing voor API-toegang:
+
+1. Log in op je (test)site → **Gebruikers → Profiel**
+2. Scrol naar **Applicatiewachtwoorden**
+3. Naam: `content-agent` → **Nieuw applicatiewachtwoord toevoegen**
+4. Kopieer het gegenereerde wachtwoord (spaties mogen weg)
+
+Dit wachtwoord werkt alleen voor de API (niet voor de login-pagina) en is per applicatie intrekbaar — precies wat je wilt voor een agent.
+
+## De eerste geauthenticeerde call
+
+```
+Schrijf wp_client.py:
+- basis-URL, gebruikersnaam en app-wachtwoord uit environment variables
+  (WP_URL, WP_USER, WP_APP_PASSWORD)
+- basic auth via requests
+- functie test(): haal /wp-json/wp/v2/users/me op en print de naam
+- functie get_posts(status): haal berichten op
+```
+
+Draai de test:
+
+```
+python wp_client.py
+→ Verbonden als: tommy (rol: administrator)
+```
+
+Zie je je gebruikersnaam? Dan kan je agent vanaf nu alles wat jij kunt in WordPress.
+
+## Rechten: geef de agent zijn eigen gebruiker
+
+Maak voor de agent een aparte gebruiker aan met de rol **Auteur** (mag eigen berichten schrijven en publiceren, maar geen plugins beheren of andermans werk wijzigen). Als het app-wachtwoord ooit lekt, is de schade beperkt — en in de activiteitenlogs zie je precies wat de agent deed versus wat mensen deden.
+
+> **Pro tip:** zet in je wp_client.py standaard een User-Agent header met een herkenbare naam ("ContentAgent/1.0"). Sommige hosters en beveiligingsplugins (Wordfence!) blokkeren anonieme API-verzoeken agressief. Een nette User-Agent plus het IP van je server op de allowlist voorkomt het beruchte "werkte gisteren nog"-mysterie.
+
+## Samenvatting
+
+- Elke WordPress-site heeft de REST API al aan boord: /wp-json/wp/v2/ kan alles wat de editor kan
+- Application Passwords zijn dé authenticatie voor agents: per app intrekbaar, alleen API-toegang
+- Test nooit op productie; geef de agent een eigen Auteur-gebruiker met beperkte rechten
+
+## Opdracht
+
+Zet een testomgeving op (LocalWP of subdomein), maak de agent-gebruiker met applicatiewachtwoord aan en bouw wp_client.py. De test-functie moet de agent-gebruiker tonen — daarmee staat het fundament voor de hele cursus.

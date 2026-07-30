@@ -1,0 +1,69 @@
+# Integrating an external API via MCP
+
+So far, your server has made up its own answers. The real value comes when it connects to an external system. In this lesson, you'll build a server that calls a real API — the pattern you'll repeat for every client project.
+
+## The case: a weather server
+
+We'll use Open-Meteo (free, no key required) to learn the pattern. Afterward, you can swap out "weather" for any system you want: accounting, CRM, point-of-sale.
+
+```
+Build a tool called "get_weather" in my MCP server:
+- parameters: location (string), days (number 1-7, default 3)
+- first look up the coordinates via the Open-Meteo geocoding API
+- then fetch the forecast via the forecast API
+- return per day: date, min/max temperature, chance of precipitation
+- if the location isn't found: show a friendly message, not an error
+```
+
+## The integration pattern (memorize this)
+
+Every external integration has the same four layers in the handler:
+
+```typescript
+async ({ location, days }) => {
+  // 1. TRANSLATE: user input → what the API needs
+  const coords = await findCoordinates(location)
+  if (!coords) {
+    return { content: [{ type: "text", text: `Location "${location}" not found. Try a larger place name.` }] }
+  }
+
+  // 2. FETCH: the actual API call, with a timeout
+  const data = await fetchForecast(coords, days)
+
+  // 3. FILTER: only what's relevant — never the raw response
+  const perDay = data.daily.time.map((date, i) => ({
+    date,
+    min: data.daily.temperature_2m_min[i],
+    max: data.daily.temperature_2m_max[i],
+    precipitation: data.daily.precipitation_probability_max[i],
+  }))
+
+  // 4. PRESENT: compact and readable for Claude
+  const lines = perDay.map(d =>
+    `${d.date}: ${d.min}–${d.max}°C, ${d.precipitation}% chance of precipitation`
+  ).join("\n")
+  return { content: [{ type: "text", text: `Forecast for ${location}:\n${lines}` }] }
+}
+```
+
+**Translate → fetch → filter → present.** Write it on a sticky note; this is every integration you'll ever build.
+
+## Why filtering matters so much
+
+The raw response from Open-Meteo is thousands of lines of JSON. Send that to Claude in full, and you pay for it both in tokens and in quality — the model has to fish out what's relevant itself. Your server is where you turn raw data into meaningful information. Rule of thumb: **the tool output should fit on a single screen.**
+
+## Authentication with real APIs
+
+Open-Meteo is keyless; your client's APIs won't be. You know the pattern from lesson 5: pass the key via the `env` block in the client configuration, with an early check at startup. Here's what's new: **never let the key leak into tool output or error messages.** An error like `401 at https://api.example.com?key=sk-secret` goes straight into Claude's context — filter such URLs out of your messages.
+
+> **Pro tip:** put a 10-second timeout on every external call (AbortController). Without a timeout, a hanging API freezes your entire server — and with it, your user's conversation. Better to return "the weather service isn't responding, please try again" than to leave an endless loading state.
+
+## Recap
+
+- Every integration follows the same pattern: translate → fetch → filter → present
+- Filter aggressively: tool output should fit on one screen, never forward the raw API response
+- Add timeouts to every call, and make sure API keys can never leak into output or error messages
+
+## Assignment
+
+Build the weather tool and test it with a real location, a typo ("Amsterdm"), and a nonexistent location. Then replace Open-Meteo with an API from your lesson-1 list and build the same four layers. That's your first real MCP integration.

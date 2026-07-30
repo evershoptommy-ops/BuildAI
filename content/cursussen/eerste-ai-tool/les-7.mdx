@@ -1,0 +1,73 @@
+# Tekst selecteren en versturen naar Claude
+
+Je tool werkt, maar vat nu nog een vaste testtekst samen. In deze les pakt hij de tekst die de gebruiker écht selecteert op een webpagina — het moment waarop je extensie nuttig wordt.
+
+## Hoe je bij de selectie komt
+
+De popup zelf kan de webpagina niet lezen; die draait in zijn eigen wereldje. Daarvoor bestaat `chrome.scripting`: vanuit de popup voer je een klein stukje code uit **op de actieve pagina**, en dat stukje geeft de geselecteerde tekst terug.
+
+## Laat Claude het inbouwen
+
+Vraag Claude Code:
+
+```
+Pas popup.js aan: haal bij een klik op "Vat samen" eerst de geselecteerde
+tekst van de actieve tab op via chrome.scripting.executeScript en
+window.getSelection(). Stuur die tekst naar Claude met de instructie
+"Vat deze tekst samen in precies 3 bullets, in het Nederlands".
+Als er niets geselecteerd is, toon dan: "Selecteer eerst tekst op de pagina."
+```
+
+De kern:
+
+```javascript
+async function getSelectie() {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
+  const [{ result }] = await chrome.scripting.executeScript({
+    target: { tabId: tab.id },
+    func: () => window.getSelection().toString(),
+  })
+  return result
+}
+```
+
+En in de klik-handler:
+
+```javascript
+const selectie = await getSelectie()
+if (!selectie || selectie.trim().length < 40) {
+  resultaat.textContent = "Selecteer eerst een stuk tekst op de pagina."
+  return
+}
+```
+
+## De prompt is je product
+
+De instructie die je meestuurt bepaalt de kwaliteit van elke samenvatting:
+
+```
+Vat deze tekst samen in precies 3 bullets, in het Nederlands.
+Elke bullet maximaal 15 woorden. Begin elke bullet met het kernpunt,
+niet met "De tekst gaat over". Tekst: {selectie}
+```
+
+Vergelijk dit eens met alleen "vat samen" — het verschil is dag en nacht. Dit is prompt engineering in de praktijk: de tool is zo goed als zijn instructie.
+
+## Testen op een echte pagina
+
+1. Herlaad de extensie
+2. Open een nieuwsartikel, selecteer drie alinea's
+3. Klik op je icoon → **Vat samen**
+4. Drie strakke bullets. Op elke website. Dat is jouw product.
+
+> **Pro tip:** knip lange selecties af op zo'n 12.000 tekens voordat je ze naar de API stuurt. Iemand die per ongeluk een hele pagina selecteert kost anders onnodig veel tokens — en de samenvatting wordt er niet beter van.
+
+## Samenvatting
+
+- chrome.scripting.executeScript draait een mini-functie op de actieve pagina en geeft de selectie terug aan je popup
+- Valideer de invoer: geen selectie of te kort = duidelijke melding, geen API-call
+- De meegestuurde instructie bepaalt de kwaliteit — wees specifiek over vorm, taal en lengte
+
+## Opdracht
+
+Bouw de selectie-flow in en test hem op drie totaal verschillende sites (nieuws, Wikipedia, een webshop). Pas daarna de prompt aan: laat de derde bullet altijd een praktische conclusie zijn. Merk je hoe je product beter wordt zonder één regel code aan te raken?

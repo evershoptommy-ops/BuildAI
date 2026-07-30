@@ -1,0 +1,61 @@
+# Automating Competitor Analysis
+
+The gap analysis tells you *where* opportunities lie; the competitor analysis tells you *how strong* the opposition is. In this lesson, your agent builds a complete competitor profile for each domain.
+
+## What a competitor profile contains
+
+For each competing domain, you want four blocks of data:
+
+1. **Visibility:** how many keywords do they rank for, and how many of those are in the top 3/10/20?
+2. **Momentum:** is their visibility growing or shrinking? (ranked keywords now vs. what you stored last month)
+3. **Authority:** backlink profile — number of referring domains and their quality
+4. **Top pages:** which of their pages within your market attract the most search traffic?
+
+## The profile script
+
+```
+Write competitor_profile.py using dfs_client:
+- input: --domain competitor.com
+- block 1: ranked_keywords → count total, top 3, top 10, top 20
+- block 3: backlinks/summary → referring domains, total backlinks
+- block 4: from ranked_keywords: group by URL, sort by estimated
+  traffic (volume × CTR estimate per position), take the top 10 pages
+- output: profile_[domain].json
+```
+
+For block 2 (momentum) you need history: save each profile with a date in a `history/` folder. From the second run onward, your agent can compare — yet another reason why agents that run periodically (cron, lesson 9) are more valuable than one-off analyses.
+
+## Claude writes the strategic narrative
+
+Numbers aren't analysis. Send the profiles of the client and competitors to Claude:
+
+```
+Here are the SEO profiles of [client] and 3 competitors.
+
+Write a competitive analysis with:
+1. Ranking: who is the digital market leader and why (back it up with
+   numbers)
+2. Per competitor: their strongest weapon (authority? content volume?
+   a specific top category?) in 2 sentences
+3. The Achilles' heel: where each competitor is vulnerable
+4. The realistic path: given the difference in authority, where
+   can [client] win within 6 months, and what needs to happen to get there?
+```
+
+Point 4 is the core of it. A client with 40 referring domains isn't going to win a keyword where three sites with 4,000 domains sit at the top — the analysis has to be honest about what's achievable, or the client is buying a disappointment.
+
+## Top pages: the cheat-sheet advantage
+
+For content planning, block 4 is the most practical: competitors' top pages are proven concepts. Is their "freelance accountant cost calculator" performing exceptionally well? Then you know a (better) calculator will work for your client too. You're not copying content — you're copying proven demand.
+
+> **Pro tip:** always think of authority differences on a logarithmic scale: 40 vs. 400 referring domains is a bridgeable gap (a year of solid work), 40 vs. 4,000 is a different league entirely. In that second case, your report should advise: avoid the frontal attack and win on long-tail terms and niches the big players aren't watching. That advice is what makes your report honest — and you credible.
+
+## Recap
+
+- A profile = visibility + momentum + authority + top pages, all from two endpoints
+- Save profiles with a date: from the second run onward you have momentum, the most convincing number in any report
+- Claude translates the numbers into strategy, with a mandatory dose of honesty about what's achievable given the authority gap
+
+## Assignment
+
+Build competitor_profile.py and run it for your client case and the three competitors from lesson 5. Have Claude write the strategic analysis and critically test point 4: is the proposed path really realistic? If not, sharpen the prompt with stricter instructions about authority differences.

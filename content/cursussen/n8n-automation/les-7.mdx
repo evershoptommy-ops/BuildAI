@@ -1,0 +1,53 @@
+# Webhook-triggers instellen
+
+Tot nu toe startten je workflows op de klok of op een mailbox. Webhooks maken je workflows aanroepbaar van búiten: door formulieren, webshops, betaalproviders — en door elkaar. Dit is de les waarna alles met alles kan praten.
+
+## Wat een webhook is
+
+Een webhook is simpelweg een URL die jouw workflow start als er een HTTP-verzoek op binnenkomt. De **Webhook-node** als trigger geeft je zo'n URL:
+
+```
+https://jouw-n8n.up.railway.app/webhook/nieuwe-aanmelding
+```
+
+Elk systeem dat "stuur een bericht naar een URL bij gebeurtenis X" ondersteunt — en dat zijn er duizenden: Typeform, Shopify, Stripe, Calendly, WordPress — kan nu jouw workflows starten, met de gebeurtenis-data als payload.
+
+## Bouwen: van formulier naar opgevolgde lead
+
+Het klassieke voorbeeld, meteen nuttig:
+
+**1. Webhook-node** als trigger, methode POST, pad `nieuwe-aanmelding`.
+
+**2. Test- vs productie-URL — het eerste struikelblok.** In de editor luistert alleen de **Test URL**, en maar voor één aanroep per keer (klik "Listen for test event"). De **Production URL** werkt pas als de workflow op Actief staat. Negen van de tien "webhook doet niets"-vragen zijn dit onderscheid.
+
+**3. Koppel een bron.** Maak een gratis Tally- of Typeform-formulier ("Vraag een offerte aan") en zet bij de integraties de webhook-URL erin. Verstuur een testinzending en zie de data binnenkomen in n8n: naam, e-mail, bericht — als item, klaar voor gebruik.
+
+**4. De opvolging.** Nu het bekende patroon: Claude beoordeelt de aanvraag (serieus/spam, welke dienst, urgentie) → Sheets-log → Slack-melding bij serieuze aanvragen → en een gepersonaliseerde ontvangstbevestiging als concept.
+
+Van formulier-inzending tot beoordeelde, gelogde, opgevolgde lead: drie seconden.
+
+## Antwoorden vanuit de workflow
+
+Een webhook kan ook iets terúggeven (Respond to Webhook-node). Daarmee wordt n8n een mini-API: een verzoek komt binnen, Claude verwerkt, het antwoord gaat terug naar de aanroeper. Zo kun je bijvoorbeeld vanaf je eigen website een "stel een vraag"-veld rechtstreeks op een n8n-workflow aansluiten — je eerste eigen AI-endpoint zonder één regel backend-code.
+
+## Beveiliging: de deur zit nu open
+
+Een productie-webhook-URL is een openbare deur naar je server. Minimaal:
+
+- **Onraadbaar pad:** gebruik het lange automatisch gegenereerde pad, of plak er zelf een random reeks aan (`nieuwe-aanmelding-8f3k2p`)
+- **Header-authenticatie:** de Webhook-node ondersteunt Header Auth — spreek een geheime header af met de aanroepende partij en weiger al het andere
+- **Valideer de payload:** eerste node na de trigger checkt of de verwachte velden bestaan; onverwachte vorm → stoppen en loggen
+
+Zonder dit vult een bot die toevallig je URL vindt je Sheets met rommel — of erger, je laat hem Claude-calls op jouw kosten afvuren.
+
+> **Pro tip:** webhooks zijn ook de nette manier om wérkstromen aan elkaar te knopen: workflow A eindigt met een HTTP Request naar de webhook van workflow B. Waarom niet alles in één grote workflow? Om dezelfde reden als sub-agents en losse scripts: kleine workflows met één verantwoordelijkheid zijn testbaar, herbruikbaar en overleven wijzigingen. "De intake-workflow" die "de opvolg-workflow" aanroept is architectuur; een canvas van veertig nodes is een wandkleed.
+
+## Samenvatting
+
+- Een webhook-URL maakt je workflow startbaar door elk extern systeem, met de gebeurtenis-data als payload
+- Test-URL (editor, één aanroep) versus Production-URL (alleen bij actieve workflow) — hét instap-struikelblok
+- Beveilig met onraadbare paden, header-auth en payload-validatie; en gebruik webhooks om workflows modulair aan elkaar te knopen
+
+## Opdracht
+
+Bouw de formulier-naar-lead-workflow met een gratis Tally-formulier, inclusief header-authenticatie. Test daarna het ketting-patroon: laat deze workflow via een tweede webhook een aparte "bedank-mail"-workflow aanroepen. Twee kleine workflows die samenwerken — dat is de architectuur die je bij klanten neerzet.

@@ -1,0 +1,59 @@
+# Generating A/B test variants: 10 variants per ad
+
+Nobody — no marketer, no AI — reliably predicts which ad will win. Winners aren't invented, they're discovered. In this lesson you'll build the variant machine: for each winning angle, ten systematic variants, structured so that every test teaches you something instead of just handing you a winner.
+
+## The golden rule: vary one element
+
+A test where the hook, image, and CTA all differ gives you a winner but no knowledge — you won't know what actually won. Vary just one dimension per test:
+
+- **Hook variants** (same body): test which opening stops your target audience
+- **Angle variants** (same structure): pain angle vs. desire angle vs. objection angle
+- **CTA variants** (same ad): "schedule a call" vs. "download the checklist"
+- **Proof variants:** a number ("€1,400 on average") vs. a story ("Sandra got...") vs. authority ("127 reviews, 4.9★")
+
+## The 10-variants prompt
+
+```
+Here's my base ad: [paste — your strongest from lesson 7]
+
+Generate 10 variants that change ONLY the hook (first 2 lines).
+The body and CTA stay literally identical.
+
+Distribution:
+- 3x pain-mirror (different pains from my audience document: [paste])
+- 3x unexpected number (only use numbers I provided: [facts])
+- 2x callout (different sub-audiences)
+- 2x objection-upfront (the two biggest objections from the document)
+
+Number them and note behind each variant which pain/number/objection
+it uses — that becomes my test label.
+```
+
+The test label is the learning mechanism: if variant 4 wins, you want to know it was "the fear-of-missing-out pain," not just "variant 4."
+
+## Testing without fragmenting your budget
+
+Running ten variants live at once with €10/day means €1 per variant — nobody learns anything. The workable approach:
+
+1. **Pre-selection:** pick the best 3-4 of the 10 yourself (or with a Story poll for your followers)
+2. **Test:** those 3-4 in one ad set, Meta automatically shifts spend toward the winner
+3. **Decision point:** after roughly 2,000 impressions per variant or one week — whichever comes first — turn off the losers
+4. **Next round:** the winner becomes the new baseline; generate 10 new variants on the next dimension
+
+This way, in round 1 you test the hook, in round 2 the angle of the winner, in round 3 the CTA. Each round inherits from the previous one — after three rounds, your ad has been validated three times over.
+
+## The test log
+
+Save for each round: date, dimension, variants with labels, numbers, winner, and a one-sentence conclusion ("number hooks beat pain hooks with my audience, 2x CTR"). You'll feed this log to Claude in lesson 11 for the pattern analysis — and it's literally sellable knowledge if you ever do this for clients.
+
+> **Pro tip:** run a "cannibal check" when generating variants: after producing the 10 variants, ask Claude to cluster them by similarity ("which variants are essentially the same hook worded differently?"). Often 10 variants turn out to be 6 real variants plus 4 rephrasings. Only test genuine differences — rephrasings of the same idea split that idea's data and make it artificially lose.
+
+## Recap
+
+- Vary one dimension per test (hook, angle, CTA, or proof) and give each variant a substantive test label — otherwise you find winners without gaining knowledge
+- Work rhythm: generate 10 → pre-select 3-4 → test for one week or 2,000 impressions → winner becomes the base for the next dimension
+- The test log turns isolated tests into cumulative knowledge about your market
+
+## Assignment
+
+Generate 10 hook variants of your strongest ad, run the cannibal check, and select your test trio. Create your test log with round 1 in it (labels + expectation). If you can already go live: start the test. If not: save everything for lesson 10.

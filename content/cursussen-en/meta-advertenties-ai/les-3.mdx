@@ -1,0 +1,55 @@
+# Audience Research with Claude: who are your customers
+
+Meta's targeting has gotten smarter, but it optimizes based on what *you* feed it: your ad determines who responds. Audience research these days is therefore less about checkboxes in Ads Manager and more about language — the words, doubts, and desires of your customer — so your ads attract the right people.
+
+## Why language beats targeting
+
+Meta's Advantage+ targeting finds the people who respond on its own — but based on *who* responds to your ad. Write vaguely, and the wrong people respond, teaching the algorithm the wrong lesson. Write in the exact language of your ideal customer ("that nagging feeling every quarter that you're missing something"), and exactly the right people feel spoken to — and every click trains the algorithm in your direction. Your ad copy *is* your targeting.
+
+## The three raw material sources
+
+**1. Your own customers.** Emails, reviews, intake conversations, DMs. The question that opens the most goldmines: what did the customer say right before they became a customer?
+
+**2. The places where your audience talks.** Competitor reviews (especially the 3-star reviews: honest about both the pros and cons), relevant Facebook groups, Reddit, forums. Copy literal sentences, not summaries.
+
+**3. The ad library (lesson 1).** What are competitors promising who've been running ads for months? What objections do they address? Long-running ads reveal what works in your market.
+
+## Doing the research with Claude
+
+Gather 20-30 raw fragments from those sources and let Claude do the heavy lifting:
+
+```
+Below are literal statements from/about my target audience
+(customer emails, reviews, forum posts): [paste everything]
+
+My product: [description]
+
+Analyze this as an advertising strategist:
+1. PAIN: which frustrations come up repeatedly? Rank by frequency,
+   quote the strongest literal phrasings
+2. DESIRE: what do they really want (the result behind the result)?
+3. OBJECTIONS: why would they NOT buy? Both spoken and unspoken
+4. LANGUAGE: 15 words/phrases they use that I should adopt
+5. TRIGGER: what moment turns this dormant problem into an
+   urgent problem?
+
+Build a target audience document from this for my ads.
+```
+
+Point 5 — the trigger — is often skipped and is the most important for ads: people rarely buy because of a problem, they buy because of the moment the problem became urgent (the tax letter, the customer complaint, the competitor who's actually visible).
+
+## From document to ad input
+
+Save the result as `audience.md`, alongside your `funnel-map.md` from lesson 2. Together, these become the standard attachments for every writing assignment in the rest of this course: the funnel map determines the angle, the audience document supplies the language. From lesson 5 onward, you'll see the effect directly — ads written *with* this document land differently than ads written off the cuff.
+
+> **Pro tip:** the 3-star-review method deserves a permanent place in your routine. Five-star reviews are too nice, one-star reviews too angry — but three stars means: "it worked, but..." That "but" is exactly where you'll find what your market is missing and what your ad can promise. Find the ten best 3-star reviews of your biggest competitor and you'll have the unmet promises of your entire market lined up — including the phrasing to use in your headlines.
+
+## Recap
+
+- Your ad copy is your targeting: your customer's language attracts the right responses and trains the algorithm in your direction
+- Three sources: your own customers, places where the audience talks (3-star reviews!), and long-running competitor ads
+- The audience document (pain, desire, objections, language, trigger) is now the standard attachment for every writing assignment
+
+## Assignment
+
+Collect at least 20 literal audience fragments from the three sources and build your `audience.md` using the research prompt. Underline the five strongest literal customer sentences — at least two of these will become an ad headline in lesson 6.

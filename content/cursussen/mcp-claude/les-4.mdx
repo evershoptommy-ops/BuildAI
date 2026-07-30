@@ -1,0 +1,73 @@
+# Tools definiëren: schema's en handlers
+
+Een MCP-server is zo goed als zijn tool-definities. In deze les leer je de twee helften beheersen: het schema (wat Claude ziet) en de handler (wat er gebeurt).
+
+## Het schema is voor Claude, niet voor jou
+
+Claude beslist op basis van drie dingen of en hoe hij je tool gebruikt: de **naam**, de **beschrijving** en de **parameterbeschrijvingen**. Dit is prompt engineering vermomd als API-ontwerp.
+
+Vergelijk:
+
+```typescript
+// Zwak — Claude gokt wanneer en hoe
+server.tool("zoek", "Zoekt dingen", { q: z.string() }, ...)
+```
+
+```typescript
+// Sterk — Claude weet precies wanneer en hoe
+server.tool(
+  "zoek_facturen",
+  "Zoekt facturen in de boekhouding op klantnaam of factuurnummer. " +
+  "Gebruik dit als de gebruiker vraagt naar een factuur, betaling of openstaand bedrag.",
+  {
+    zoekterm: z.string().describe("Klantnaam of factuurnummer, bijv. 'Bakkerij Jansen' of 'F2026-041'"),
+    status: z.enum(["alle", "open", "betaald"]).default("alle")
+      .describe("Filter op betaalstatus"),
+  },
+  ...
+)
+```
+
+De regels: naam in werkwoord_onderwerp-vorm, beschrijving die zegt **wanneer** de tool bedoeld is, en elke parameter met een voorbeeld erin.
+
+## Handlers: streng ontvangen, rijk teruggeven
+
+De handler is gewone TypeScript. Twee principes maken hem goed:
+
+**1. Vertrouw de invoer niet.** Zod valideert het type, maar niet de logica. Een datum in de toekomst, een lege zoekterm, een limiet van 100.000 — vang het af en geef een dúidelijke melding terug.
+
+**2. Geef Claude leesbare resultaten.** De tool-output gaat terug de context van Claude in. Kale data dumpen werkt, maar gestructureerde tekst werkt beter:
+
+```typescript
+async ({ zoekterm, status }) => {
+  const facturen = await zoekInBoekhouding(zoekterm, status)
+
+  if (facturen.length === 0) {
+    return { content: [{ type: "text", text: `Geen facturen gevonden voor "${zoekterm}".` }] }
+  }
+
+  const regels = facturen.map(f =>
+    `${f.nummer} | ${f.klant} | €${f.bedrag} | ${f.status}`
+  ).join("\n")
+
+  return { content: [{ type: "text", text: `${facturen.length} facturen:\n${regels}` }] }
+}
+```
+
+## Hoeveel tools, hoe groot?
+
+- **Eén tool = één intentie van de gebruiker.** "Factuur zoeken" en "factuur aanmaken" zijn twee tools; niet één tool met een `actie`-parameter.
+- **Vijf goede tools verslaan twintig matige.** Elke tool die je toevoegt, maakt de keuze voor Claude moeilijker. Snoei net zo hard als je bouwt.
+- **Begrens de output.** Een tool die 500 records teruggeeft, blaast de context op. Geef er 20 en meld: "nog 480 resultaten — verfijn de zoekterm."
+
+> **Pro tip:** test je beschrijvingen los van je code. Geef Claude (gewoon in een chat) alleen je toolnamen en beschrijvingen, en vraag: "welke tool zou je gebruiken bij deze vijf gebruikersvragen?" Kiest hij verkeerd, dan is je beschrijving het probleem — en dat repareer je zonder één regel handler-code te wijzigen.
+
+## Samenvatting
+
+- Het schema is prompt engineering: naam, beschrijving en parameterbeschrijvingen bepalen of Claude je tool goed gebruikt
+- Handlers valideren streng aan de voorkant en geven compacte, leesbare resultaten terug
+- Eén tool per intentie, begrensde output, en liever weinig sterke tools dan veel zwakke
+
+## Opdracht
+
+Ontwerp de tools voor jouw server uit les 2: schrijf per tool de naam, de wanneer-beschrijving en de parameters mét voorbeelden. Doe de beschrijvingen-test bij Claude met vijf realistische gebruikersvragen en scherp aan tot hij vijf uit vijf goed kiest.

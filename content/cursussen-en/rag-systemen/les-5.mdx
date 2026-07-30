@@ -1,0 +1,61 @@
+# Generating and storing embeddings
+
+Chunks + embeddings + database — today you'll weld the three together into an ingestion pipeline that can handle real volumes and real failures. This is the production lesson: from script to system.
+
+## The pipeline
+
+```
+chunks.jsonl → batch-embed → store in Supabase → report
+```
+
+Sounds like three lines; the professionalism is in the details:
+
+```
+Write ingest.py:
+- read chunks.jsonl
+- IDEMPOTENCY first: compute a hash per chunk (source + content);
+  skip chunks that are already in the database
+- embed in BATCHES of 100 chunks per API call (the embeddings API
+  accepts arrays — 100 separate calls are 100x slower and more
+  expensive in overhead)
+- retry with backoff on rate limits (you know the pattern)
+- insert per batch into Supabase, with source and metadata
+- report: X new, Y skipped (already existed), Z failed + reasons
+```
+
+## Batching: the difference between minutes and hours
+
+The embeddings API accepts up to thousands of inputs per request. Batch by 100, and a document set of 2,000 chunks takes 20 API calls — a minute's work. Do a call per chunk, and you'll wait half an hour and pay extra in overhead. For every pipeline you build, this is the first optimization question: *can this be batched?*
+
+## Cost: calculate it once, then sleep easy
+
+text-embedding-3-small costs about $0.02 per million tokens. A solid knowledge base of 2,000 chunks × 500 tokens = 1 million tokens = **two cents**. Embedding is essentially free; the point of idempotency and bookkeeping isn't money then, but **data hygiene** — no duplicates, no gaps, no surprises.
+
+## Updating: documents change
+
+Knowledge bases live and evolve: a return policy changes, a manual gets a new version. Your pipeline needs to handle three cases:
+
+- **New document** → just ingest it (the hash already covers this)
+- **Changed document** → first delete all chunks from that source, then re-ingest. Diffing chunk-by-chunk sounds smarter but is error-prone; replacing source-by-source is bulletproof, and embedding costs nothing anyway
+- **Deleted document** → delete the chunks (otherwise your bot keeps advising on a policy that no longer exists!)
+
+```
+Extend ingest.py with --replace source.pdf (delete + insert)
+and --delete source.pdf
+```
+
+## The fresh-knowledge check
+
+As a finishing touch, build a mini report: which sources are in the database, how many chunks per source, when was each last updated? One query, one small table — and the answer to the question every client will eventually ask: *"does the bot already know about the new product lineup?"*
+
+> **Pro tip:** never run the ingestion pipeline "manually now and then" — that's the recipe for an outdated knowledge base and the creeping loss of trust that comes with it. Tie it to the source: a weekly cron that scans the document folder for changes (file date + hash), or — more elegantly — the Google Drive trigger approach from the n8n course. In RAG, freshness isn't a feature — it's the whole reason for existing.
+
+## Recap
+
+- Batch-embed (100 per call) with retry and an idempotency hash: fast, cheap, and safely re-runnable
+- Replace changed documents source-by-source (delete + insert) — simple beats clever
+- Automate ingestion on changes and maintain a sources report: freshness is the reason RAG exists
+
+## Assignment
+
+Build the complete ingestion pipeline and load your document set. Test the three cases: add a new document, change one (and replace it), delete one. Check the sources report after each action. Then run your ten test questions from lesson 1 against the search function — do the right chunks come up? That answer determines whether you're ready for lesson 6.

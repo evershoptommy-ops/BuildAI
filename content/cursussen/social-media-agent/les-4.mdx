@@ -1,0 +1,54 @@
+# Facebook API koppelen voor pagina-beheer
+
+De derde koppeling is de snelste: je hebt de Meta developer-app en de OAuth-flow al uit les 3 — Facebook-pagina's publiceren via dezelfde Graph API. In deze les bouw je de pagina-client, en bepaal je wat Facebook in jouw platform-mix eigenlijk moet doen.
+
+## Waarom Facebook nog meedoet
+
+Eerlijk is eerlijk: voor de meeste merken is Facebook niet meer het groeikanaal. Maar er zijn drie redenen waarom hij in de agent thuishoort: het **publiek is er nog steeds gigantisch** (en ouder — voor veel niches precies de koopkrachtige doelgroep), **lokale bedrijven en groepen** functioneren er als nergens anders, en — de pragmatische reden — **het kost bijna niets**: dezelfde content die je toch al maakt, met een platform-specifieke caption, via een API die je al gekoppeld hebt. Lage kosten, gratis extra bereik: precies het soort kanaal dat een agent moet dragen terwijl jij je aandacht op de groeikanalen richt.
+
+## Page tokens: het laatste OAuth-detail
+
+Facebook-pagina's werken met een eigen token-soort: je wisselt je gebruikers-token (les 3) om voor een **page access token** per pagina die je beheert. Dat token publiceert namens de pagina — niet namens jou als persoon. De permissions die erbij horen: `pages_manage_posts` (publiceren), `pages_read_engagement` (cijfers en comments) en `pages_manage_engagement` (reageren, voor les 10).
+
+## De client bouwen
+
+```
+Bouw facebook_client.py met Claude Code, patroon van les 2-3:
+
+- Haal via /me/accounts de pagina's op waar mijn token bij kan;
+  sla het page access token op in geheugen/tokens_facebook.json
+- Functies:
+  - publiceer_post(tekst, link=None): tekstpost, optioneel met link
+  - publiceer_foto(beeld_pad, tekst)
+  - publiceer_video(video_pad, beschrijving, titel) — Facebook
+    accepteert directe upload (geen container-flow zoals Instagram);
+    Reels kunnen via het aparte video_reels-endpoint
+  - get_posts(limit) en get_post_insights(post_id): bereik, reacties,
+    klikken
+- Zelfde discipline: rate-limit-afhandeling, duidelijke fouten,
+  Facebook toevoegen aan check_koppelingen.py
+```
+
+Facebook is technisch de mildste van de drie: directe uploads, ruime limieten, volwassen documentatie. Na de TikTok- en Instagram-ervaring bouw je deze client in een avond.
+
+## Facebook-content: hergebruik met een twist
+
+De contentstrategie voor Facebook binnen de agent: **hergebruik met platformvertaling**, geen apart productiespoor. De regels voor `platformregels.md`:
+
+- Video's: dezelfde Reels als op de andere platformen (Facebook Reels bestaan en delen de video-vijver met Instagram)
+- Tekstposts: hier onderscheidt Facebook zich — langere verhalen werken er nog wél; de orchestrator kan van een videoscript een geschreven variant maken ("de LinkedIn-behandeling, maar warmer")
+- Afsluiter: altijd een gespreksvraag — de Facebook-algoritme-valuta is comments, en het oudere publiek reageert daadwerkelijk in zinnen
+
+Daarmee is het patroon voor de hele agent rond: **één kernboodschap → drie platformvertalingen**, elk volgens de eigen regels uit platformregels.md.
+
+> **Pro tip:** activeer in je Facebook-client ook het cross-posten van Reels naar Instagram níét — ook al biedt Meta die knop. De verleiding is groot ("één call, twee platformen!"), maar je verliest de per-platform captions, de aparte insights en de onafhankelijke planning die je agent juist zo zorgvuldig opbouwt. Twee aparte publicaties met elk hun eigen caption en tijdstip presteren vrijwel altijd beter dan één cross-post — en je meetdata blijft schoon, wat in les 11 (zelflerend) goud waard is.
+
+## Samenvatting
+
+- Facebook draait op page access tokens (omgewisseld via /me/accounts) met de pages_manage-permissions — technisch de mildste van de drie koppelingen
+- De rol in de mix: gratis extra bereik voor een ouder, koopkrachtig publiek — hergebruik met platformvertaling, nooit een apart productiespoor
+- Tekstposts met gespreksvragen zijn Facebooks onderscheidende format; cross-posten vermijd je omwille van schone data en eigen planning
+
+## Opdracht
+
+Bouw facebook_client.py, koppel je pagina en test alle drie de publicatievormen (tekst, foto, video). Rond daarna platformregels.md af met de Facebook-sectie — en draai check_koppelingen.py: drie groene vinkjes betekent dat het fundament van je agent compleet is.

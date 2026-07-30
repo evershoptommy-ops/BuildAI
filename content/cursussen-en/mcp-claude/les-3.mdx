@@ -1,0 +1,76 @@
+# Your First MCP Server in TypeScript
+
+Today's the day it comes to life: a working MCP server that you connect to Claude Code. We're starting deliberately small — one tool — so you can see the entire chain from start to finish, just once, in full.
+
+## Setting up the project
+
+Create a new folder and let Claude Code set up the project:
+
+```
+Set up a TypeScript project for an MCP server:
+- npm project with typescript and @modelcontextprotocol/sdk
+- tsconfig for Node, ES modules
+- src/index.ts as entry point
+- npm scripts: build and start
+```
+
+The `@modelcontextprotocol/sdk` package is Anthropic's official SDK — it handles all the protocol work from lesson 2.
+
+## The minimal server
+
+Here's a complete MCP server with one tool:
+
+```typescript
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
+import { z } from "zod"
+
+const server = new McpServer({
+  name: "my-first-server",
+  version: "1.0.0",
+})
+
+server.tool(
+  "greet",
+  "Greets a person by name",
+  { name: z.string().describe("The name of the person") },
+  async ({ name }) => ({
+    content: [{ type: "text", text: `Hello ${name}, your MCP server works!` }],
+  })
+)
+
+const transport = new StdioServerTransport()
+await server.connect(transport)
+```
+
+Read it from top to bottom: create the server → register a tool (name, description, parameters, execution) → connect via stdio. That's the entire skeleton — every server you'll ever build is this skeleton with more tools added.
+
+## Connecting to Claude Code
+
+Build first (`npm run build`), then register the server:
+
+```
+claude mcp add my-first-server -- node /path/to/project/dist/index.js
+```
+
+Start a new Claude Code session and ask: *"Greet Tommy."* Claude recognizes your tool, calls it, and you'll see your own text come back. That moment — Claude calling *your* code — is what this protocol is all about.
+
+## If it doesn't work
+
+The three usual suspects, in order of likelihood:
+
+1. **Wrong path** — use the absolute path to `dist/index.js`, not a relative one
+2. **Not built** — TypeScript needs to be compiled to JavaScript (`npm run build`) after *every* change
+3. **console.log in your code** — stdio is the communication channel! Anything you print to stdout disrupts the protocol. Log to stderr instead: `console.error(...)`
+
+> **Pro tip:** that third one deserves a gold plaque on the wall. The most confusing MCP bugs ("server connects but does nothing") are caused by a single stray console.log. Make it a habit: in MCP servers, only console.error exists.
+
+## Recap
+
+- An MCP server is a small Node program: create the server, register tools, connect via stdio
+- The official SDK plus zod handle the protocol and validation — you only write the tool logic
+- Register with Claude Code using claude mcp add; logging must only go to stderr
+
+## Assignment
+
+Build and register the greet server. Then add a second tool yourself: `calculate_vat`, which takes an amount and returns the amount including 21% VAT. Test both tools in a single conversation with Claude Code.

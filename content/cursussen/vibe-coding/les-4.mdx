@@ -1,0 +1,60 @@
+# Claude Code gebruiken voor maatwerk
+
+Elk vibe-coding-project bereikt het punt waar het platform-chatten stroef wordt: die ene aanpassing die maar niet lukt, dat gedrag dat nét anders moet. Dan pak je het preciezere gereedschap: Claude Code, rechtstreeks op je codebase. Vandaag bouw je de brug.
+
+## Waarom een tweede gereedschap?
+
+Lovable werkt op gezichtsafstand: jij beschrijft, het platform interpreteert en herbouwt stukken. Meestal prima — maar soms wil je chirurgie in plaats van verbouwing:
+
+- **Precisie:** "verander alléén de sortering van deze lijst" zonder risico dat de pagina eromheen meebeweegt
+- **Inzicht:** vragen wat er eigenlijk staat ("waarom laadt deze pagina traag?") en antwoord krijgen op basis van de échte code
+- **Dingen die het platform niet kan:** een externe API koppelen, een import-script, een slimme berekening — de grenzen van de klik-integraties voorbij
+
+De combinatie is de kracht: Lovable voor de grote lijnen en de snelheid, Claude Code voor de laatste 20% die je product onderscheidt (les 1-belofte, hier ingelost).
+
+## De brug: GitHub-sync
+
+Uit les 2 heb je de GitHub-koppeling al staan. Zo werkt de kringloop:
+
+1. **Lovable → GitHub:** elke wijziging in Lovable komt automatisch als commit in je repository
+2. **Lokaal werken:** clone de repository (`git clone ...`), open de map in VS Code, start `claude`
+3. **Claude Code → GitHub → Lovable:** commit en push je lokale wijzigingen; Lovable ziet ze en werkt de preview bij
+
+Twee gereedschappen, één codebase, git als scheidsrechter. (Werk niet op beide plekken tegelijk aan hetzelfde stuk — net als met twee koks op één pan.)
+
+## Je eerste Claude Code-sessie op de app
+
+Begin met begrijpen in plaats van bouwen:
+
+```
+Verken deze codebase en leg me in gewone taal uit:
+- welke pagina's en componenten zijn er?
+- waar wordt de data beheerd?
+- wat valt je op als verbeterpunt?
+```
+
+Dat overzicht — jouw app, uitgelegd alsof een senior developer even meekijkt — is op zichzelf al goud. Pak daarna de haperingen uit les 3:
+
+```
+Op de projectenpagina: als ik een project verwijder, blijft de
+teller bovenaan op het oude aantal staan. Zoek de oorzaak en
+repareer alleen dat.
+```
+
+Let op de formulering: symptoom + "zoek de oorzaak" + "alleen dat". Claude Code onderzoekt de echte code, vindt de echte oorzaak en wijzigt minimaal — precies het chirurgische werk waarvoor je hem haalt.
+
+## Wat je wél en niet zelf hoeft te snappen
+
+Je hoeft nog steeds geen code te schrijven. Wat je wél opbouwt door Claude Code te gebruiken: **structuurgevoel** — welke bestanden er zijn, dat een pagina uit componenten bestaat, dat data ergens vandaan komt. Dat gevoel maakt je prompts op béíde gereedschappen beter, en het groeit vanzelf door de uitleg-vragen te blijven stellen ("leg uit wat je veranderd hebt en waarom" na elke wijziging).
+
+> **Pro tip:** maak in je projectmap een CLAUDE.md met de spelregels van jouw project: "Interface-taal Nederlands; wijzig nooit de database-structuur zonder het expliciet te vragen; leg elke wijziging uit in gewone taal." Claude Code leest dat bestand automatisch bij elke sessie — het is de projectkennis van les 3, maar dan voor je tweede gereedschap. Dezelfde regels op twee plekken = consistentie zonder herhalen.
+
+## Samenvatting
+
+- Lovable voor snelheid en grote lijnen; Claude Code voor precisie, inzicht en alles voorbij de klik-integraties
+- GitHub is de brug: Lovable synct erheen, jij werkt lokaal met Claude Code, pushes verschijnen terug in de preview
+- Formuleer chirurgisch (symptoom → oorzaak zoeken → minimaal wijzigen) en laat je alles uitleggen — structuurgevoel is het bijproduct dat alles beter maakt
+
+## Opdracht
+
+Zet de brug op (clone, VS Code, CLAUDE.md) en laat Claude Code je codebase uitleggen. Repareer daarna de twee openstaande haperingen uit les 3 via de chirurgische aanpak. Vergelijk het gevoel met het platform-chatten: wanneer zou je welk gereedschap pakken? Dat onderscheid is precies wat een vibe-coder senior maakt.

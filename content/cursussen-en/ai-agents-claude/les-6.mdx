@@ -1,0 +1,73 @@
+# Self-annealing loops: automatically recovering from errors
+
+The difference between a demo agent and a production agent is what happens when something fails. In this lesson, you'll build the mechanism that lets your agent heal itself — self-annealing.
+
+## What self-annealing means
+
+"Annealing" comes from metalworking: steel becomes stronger through heating and controlled cooling. A self-annealing agent gets stronger from errors: every error is analyzed, resolved, and — this is the key part — **remembered**, so the same error isn't an error the next time around.
+
+## The recovery loop
+
+If a script returns `"status": "error"`, your orchestrator doesn't grind to a halt. It's shown the error along with this instruction in the system prompt:
+
+```
+If a script fails:
+1. Read the error message.
+2. Determine the category:
+   - TEMPORARY (network, rate limit, timeout) → retry, max 3 times,
+     wait 10, 30, 60 seconds between attempts
+   - INPUT (incorrect parameters) → correct the parameters and retry once
+   - STRUCTURAL (bug, missing file, API changed) → skip the step,
+     log the issue in problems.md and continue with what does work
+3. If a step fails after all attempts: finish the run with a report,
+   never with a crash.
+```
+
+Three categories, three strategies. Temporary errors resolve themselves with patience; input errors the orchestrator can often correct itself; structural errors belong on your desk — but should never hold the entire run hostage.
+
+## The memory: problems.md
+
+The file `problems.md` is where the anneal gains live:
+
+```
+## 2026-07-03 — fetch_news.py
+Error: feed X has been returning 404 since today.
+Action: skipped, other feeds worked fine.
+Suggestion: check or remove the feed URL.
+```
+
+Every run, the orchestrator reads this file along with everything else. So it knows: feed X is broken, no need to keep banging its head against it. And you get a maintenance list that writes itself.
+
+## Retry with intelligence
+
+Have Claude Code build the retry logic in `agent.py`:
+
+```
+Add to agent.py: if a script returns exit code 1, send the
+error message to the orchestrator for classification. For TEMPORARY:
+retry with wait times of 10/30/60 seconds. For STRUCTURAL:
+write an entry to problems.md and continue. The run always ends
+with a report, even if steps have failed.
+```
+
+## The report: failure is information
+
+A run that partially succeeds and reports that clearly is worth infinitely more than a run that crashes silently:
+
+```
+Run 07:00 — 3 of 4 steps succeeded.
+News fetched (12 articles), summarized, sent.
+Failed: archiving (disk full) → logged in problems.md.
+```
+
+> **Pro tip:** also put limits on the recovery process itself. An agent that keeps retrying one broken step for 40 minutes is worse than an agent that just skips it. Hard rules: maximum 3 attempts per step, maximum 2 recovered steps per run — beyond that, something structural is going on and a human needs to take a look.
+
+## Recap
+
+- Self-annealing = classifying errors (temporary / input / structural), resolving them in a targeted way, and remembering them in problems.md
+- The orchestrator reads problems.md on every run, so it doesn't fall into the same trap twice
+- Every run ends with a report — never with a crash, and recovery attempts are hard-capped
+
+## Assignment
+
+Build in the recovery loop and sabotage your agent three times: pull the network cable (temporary), give a script an impossible parameter (input), and rename a file a script needs (structural). Check that all three runs end with a report and that problems.md contains the correct entries.

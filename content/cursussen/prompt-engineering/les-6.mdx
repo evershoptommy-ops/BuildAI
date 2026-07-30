@@ -1,0 +1,59 @@
+# Few-shot prompting: voorbeelden geven
+
+Als uitleggen niet lukt, doe het dan voor. Few-shot prompting — voorbeelden meesturen van hoe het moet — is vaak effectiever dan welke regelset dan ook, omdat het aansluit op wat een taalmodel diep van binnen doet: patronen voortzetten.
+
+## Waarom voorbeelden regels verslaan
+
+Probeer "professioneel maar warm, niet stijf" maar eens in regels te vangen. Tien regels later klinkt het nog steeds niet goed. Twee voorbeeldmails erbij, en het zit meteen. Toon, stijl, formaat, detailniveau — alles wat moeilijk te beschrijven maar makkelijk te herkennen is, breng je over met voorbeelden.
+
+## Het formaat (les 4 in actie)
+
+```
+Herschrijf klantreacties in onze merkstem.
+
+<voorbeeld>
+<input>Uw pakket is vertraagd door drukte bij de vervoerder.</input>
+<output>Balen — je pakket is later dan beloofd. De vervoerder heeft
+het druk, maar dat is ons probleem, niet het jouwe. We houden het
+voor je in de gaten en je hoort morgen waar het staat.</output>
+</voorbeeld>
+
+<voorbeeld>
+<input>Wij hanteren een retourtermijn van 30 dagen.</input>
+<output>Je hebt 30 dagen om te bedenken of het echt bij je past.
+Niet goed? Terugsturen is gratis en geregeld binnen twee minuten.</output>
+</voorbeeld>
+
+Herschrijf nu:
+<input>{tekst}</input>
+```
+
+## De regels voor goede voorbeelden
+
+**1. Twee tot vijf stuks.** Eén voorbeeld kan toeval lijken; twee tonen een patroon; vijf dekken de variatie. Meer dan vijf voegt zelden iets toe en kost context.
+
+**2. Dek de spreiding, niet alleen het gemiddelde.** Kies voorbeelden die verschíllen: een korte en een lange, een makkelijke en een lastige. Het model generaliseert over je voorbeelden — geef het de hele bandbreedte.
+
+**3. Voorbeelden overrulen regels.** De belangrijkste wet: bij conflict tussen wat je zégt en wat je vóórdoet, wint het voorbeeld. Zeg je "maximaal 50 woorden" maar zijn je voorbeelden 120 woorden — dan krijg je 120. Controleer je voorbeelden dus tegen je eigen regels; deze inconsistentie is de meest voorkomende few-shot-bug.
+
+**4. Neem ook een moeilijk geval op.** Eén voorbeeld van hoe om te gaan met een randgeval (lege input, boze klant, ontbrekende informatie) leert meer dan drie extra regels bij "Grenzen".
+
+## Few-shot voor gestructureerde output
+
+Bij JSON- of tag-output (les 4) zijn voorbeelden dubbel nuttig: ze tonen het formaat én de gewenste vulling. Eén compleet ingevuld voorbeeld-object voorkomt meer parse-fouten dan welk schema dan ook — en het laat meteen zien hoe lang lijstjes moeten zijn en welk detailniveau velden krijgen.
+
+## Waar halen je voorbeelden vandaan?
+
+Uit de praktijk: de beste voorbeelden zijn **gecureerde echte gevallen** — de klantmail waar iedereen van zei "zó moet het". Bouw je een tool voor een klant, vraag dan altijd: "geef me drie voorbeelden van hoe jullie het het liefst zien". Dat kwartiertje verzamelen bepaalt de kwaliteit meer dan een dag prompt-sleutelen.
+
+> **Pro tip:** ververs je voorbeelden als levende documentatie. Elke keer dat je tool een uitzonderlijk goed resultaat aflevert (of een gebruiker iets handmatig verbetert), is dat kandidaat-voorbeeld nummer één voor de volgende promptversie. Zo wordt je few-shot-set vanzelf beter — het is het dichtst bij "leren van feedback" dat je zonder training kunt komen.
+
+## Samenvatting
+
+- Voorbeelden brengen over wat regels niet kunnen vangen: toon, stijl, detailniveau — patronen boven principes
+- Twee tot vijf gevarieerde, gelabelde voorbeelden inclusief één randgeval; en check ze tegen je eigen regels, want voorbeelden winnen altijd
+- De beste voorbeelden zijn gecureerde echte gevallen — verzamel ze bij elke klant en ververs ze bij elk uitschieter-resultaat
+
+## Opdracht
+
+Kies een schrijftaak waar toon ertoe doet (klantreacties, productteksten, socials). Bouw de prompt eerst met alleen regels, dan met alleen drie voorbeelden, dan gecombineerd. Test op vijf nieuwe gevallen. Let vooral op de alleen-voorbeelden-variant — de meeste mensen zijn verrast hoe ver je komt zonder ook maar één regel.

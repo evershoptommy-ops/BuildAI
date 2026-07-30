@@ -1,0 +1,63 @@
+# CRO agent: analyzing heatmaps with Claude
+
+Value area three: conversion. Every online store collects behavioral data — heatmaps, session recordings, funnel numbers — and at nearly every online store, nobody looks at it. Today you'll build the agent that does look, every month, and turns the findings into testable improvements.
+
+## What CRO is (and why it got neglected)
+
+Conversion Rate Optimization: systematically removing friction from your store so more visitors become customers. The process is well known — collect data, find bottlenecks, form hypotheses, test, measure — but it requires analysis hours that a store owner simply doesn't have. That's exactly where your agent fits: the analysis hours become API calls, and the owner only handles the decisions.
+
+Why this is value area three and not one: at 1,000 visitors/month, a 1% conversion gain is 10 extra orders — nice, but modest. At 50,000 visitors, it's a salary. CRO pays off in proportion to traffic; so build it once the foundation (content, support) is in place.
+
+## The data sources
+
+**Microsoft Clarity** — free, and that's why it's our choice: heatmaps (where people click/scroll), session recordings, and ready-made frustration signals (rage clicks, dead clicks, excessive scrolling). Install the tracking snippet and you'll have data within a week. Alongside that: **Shopify's funnel numbers** (visit → product → cart → checkout → order) and your own dashboards from earlier lessons.
+
+## The agent flow: from pixels to hypotheses
+
+Analyzing heatmap images can be done with vision, but the smarter route is Clarity's **data export/API**: structured numbers per page (click elements, scroll depth, frustration events) — and structured data is more reliable Claude input than screenshots (though vision remains useful for layout context: feed the agent both).
+
+```
+Monthly CRO run:
+- for each of the top 10 pages, retrieve: Clarity metrics + funnel numbers +
+  (vision) a screenshot of the page
+- Claude analyzes per page:
+  1. Where are people clicking on things that aren't clickable? (dead clicks =
+     expectations the page creates but doesn't deliver on)
+  2. How far do people scroll — and what's just below the fold?
+  3. Frustration signals: where, and what's located there?
+  4. Funnel: which transition is leaking the most compared to last month?
+- output per finding: observation → hypothesis → concrete test
+```
+
+The format of that output is the core of professional CRO:
+
+```
+OBSERVATION: 34% of mobile visitors dead-click on the
+product photos in category X.
+HYPOTHESIS: people expect a zoom/gallery feature that isn't there
+on mobile; they miss product detail and drop off.
+TEST: enable the mobile photo gallery; measure conversion
+for category X mobile, 2 weeks, expected +8%.
+```
+
+An observation without a hypothesis is trivia; a hypothesis without a test is an opinion. The agent always delivers the full trio.
+
+## Testing: being honest about scale
+
+Real A/B tests require serious traffic (thousands of visitors per variant). Below that scale, you work with **before/after measurements**: one change, measure for two weeks, compare with the same period before — statistically more modest but practically valuable, provided you (1) make one change at a time and (2) account for seasonal effects (don't compare Black Friday week with a regular week). The same discipline you know from every lesson, here with revenue as the test score.
+
+## The monthly cycle
+
+The agent runs monthly and delivers a report with the top 5 findings (trio format), the results of last month's tests, and one recommendation for the coming month. The owner (or you, as a service provider) chooses which test to run. Recognize the rhythm? It's the run report + weekly-numbers-hour pattern — CRO is simply the most valuable version of it.
+
+> **Pro tip:** always have the agent check the checkout first, every single month — even if "nothing ever changes there." Checkout friction has the highest leverage on the entire site (everyone who drops off there already wanted to buy), and that's exactly where regressions sneak in: a required-fields change, a shipping-cost surprise, a slow-loading payment button after an app update. At the practice store, the monthly checkout check caught two conversion leaks twice that would otherwise have gone unnoticed for weeks — together worth more than all the other CRO gains that year.
+
+## Recap
+
+- CRO analysis is the perfect agent job: Clarity (free) + funnel numbers + vision go in, observation → hypothesis → test comes out
+- Below A/B-test scale, you work with before/after measurements: one change, two weeks, comparing with seasonal awareness
+- Monthly cycle with top 5 findings and test results; and the checkout gets priority every single month — that's where the leverage is greatest
+
+## Assignment
+
+Install Clarity on your practice store (or a real store you have access to), collect two weeks of data, and build the monthly CRO run. Critically evaluate the first report: are all five findings genuine trios (observation-hypothesis-test)? Run the best test and measure for two weeks. One proven improvement from your first cycle — that's the proof that makes CRO sellable as a service.

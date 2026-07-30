@@ -1,0 +1,74 @@
+# Retourberichten automatisch verwerken
+
+Retouren zijn de minst geliefde mailstroom van elke webshop: administratief, emotioneel beladen en er zit geld aan vast. Precies daarom is het de perfecte kandidaat voor de gestructureerde aanpak — automatiseer het proces, houd de mens op de beslismomenten die ertoe doen.
+
+## De retourstroom ontleed
+
+Een retourbericht ("dit wil ik terugsturen") doorloopt altijd dezelfde stappen:
+
+```
+bericht binnen → begrijpen (wat, waarom, welke order) →
+toetsen aan beleid → besluit (accepteren/weigeren/twijfel) →
+afhandelen (label, instructies, administratie) → terugkoppelen
+```
+
+Handmatig kost dit 5-15 minuten per retour. Jouw pipeline: seconden voor de heldere gevallen, en een voorbereid dossier voor de twijfelgevallen.
+
+## Stap 1: begrijpen en verifiëren
+
+De extractie-taak die je kent, met de e-commerce-velden:
+
+```
+Analyseer dit klantbericht. JSON:
+{
+  "type": "retour|ruil|klacht|anders",
+  "ordernummer": "indien genoemd",
+  "product": "wat willen ze terugsturen",
+  "reden": "te_klein|te_groot|anders_dan_verwacht|defect|
+            spijt|verkeerd_geleverd|onbekend",
+  "emotie": "neutraal|teleurgesteld|boos",
+  "citaten": ["de relevante zinnen letterlijk"]
+}
+```
+
+Daarna deterministisch (laag 3!): order opzoeken via de Shopify API, en toetsen wat een script kán toetsen — bestaat de order, zit het product erin, valt hij binnen de retourtermijn? Datums vergelijken is geen AI-werk.
+
+## Stap 2: het besluit — met de mens op de juiste plek
+
+De beslisboom, expliciet ontworpen:
+
+- **Automatisch accepteren:** binnen termijn + standaardreden (maat, spijt) + geen schade-claim → direct het retourlabel en de instructies. Dit is 70-80% van alle retouren, en er valt niets te beslissen: het beleid ís het besluit
+- **Naar de mens, mét dossier:** defect-claims (foto opvragen doet de bot alvast), buiten de termijn, boze klanten, en alles boven een bedrag-drempel (bijv. >€150). De mens krijgt: het bericht, de orderdata, de beleids-toets en een concept-antwoord — beslissen kost dan één minuut in plaats van vijftien
+- **Nooit automatisch weigeren.** Een geweigerde retour is een boze klant en een potentiële chargeback; die afweging (coulance of regel?) is per definitie mensenwerk. De bot bereidt voor, de mens weigert
+
+Die laatste regel is de belangrijkste ontwerpkeuze van deze les. Automatiseer het gunnen, nooit het afwijzen.
+
+## Stap 3: afhandelen en terugkoppelen
+
+Voor het geaccepteerde pad: retourlabel genereren (via je vervoerder-API of Shopify's retour-flow), een instructiemail in de merkstem (Claude, met het reden-veld als context: een "te klein"-retour krijgt een ruil-suggestie naar de maat groter — de stille omzet-redder), en de administratie bijwerken (Shopify return aanmaken, status in je dashboard-sheet).
+
+## De goudmijn: retourredenen als data
+
+Elke maand draait er een analyse over de verzamelde reden-data:
+
+```
+Hier zijn de retouren van deze maand (product, reden, citaten).
+1. Welke producten hebben een afwijkend hoog retourpercentage?
+2. Clusters in de redenen per product? ("valt klein" 12× bij
+   product X = maattabel-probleem, geen klant-probleem)
+3. Top 3 concrete acties om retouren te verminderen
+```
+
+Bij de €250k-winkel kwam hier de beste ROI van de hele retour-pipeline vandaan: één maattabel-correctie en twee aangepaste productfoto's haalden meer retouren weg dan alle proces-optimalisatie samen. **Retouren verwerken is kosten besparen; retouren voorkómen is marge.**
+
+> **Pro tip:** stuur bij elk "te klein/te groot"-retour de ruil-optie vóór de terugbetaal-optie — inclusief de check of de andere maat op voorraad is ("De maat L ligt klaar; zal ik hem reserveren terwijl jouw retour onderweg is?"). Een ruil behoudt de omzet én de klant; een terugbetaling verliest beide. Bij de praktijkwinkel converteerde 30% van de maat-retouren naar een ruil sinds de bot het actief aanbiedt — dat is een verschil van duizenden euro's per maand, uit één promptregel.
+
+## Samenvatting
+
+- Ontleed de stroom: AI begrijpt en extraheert, scripts toetsen termijnen en orders, en het besluit volgt de beslisboom
+- Automatiseer accepteren (70-80% van de gevallen), bereid twijfel voor als dossier, en weiger nóóit automatisch
+- De reden-data is de echte winst: maandelijkse analyse voorkomt retouren bij de bron, en ruil-vóór-terugbetaling redt omzet
+
+## Opdracht
+
+Bouw de retour-pipeline voor je oefenwinkel: extractie, order-toets, beslisboom en de geaccepteerd-flow met ruil-suggestie. Test met acht zelfgeschreven retourberichten die alle takken raken (standaard, defect-claim, buiten termijn, boos, hoog bedrag). Controleer: eindigt elk bericht op de juiste plek, en bevat elk mens-dossier alles om in één minuut te beslissen?

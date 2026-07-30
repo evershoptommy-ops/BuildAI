@@ -6,7 +6,11 @@ const ADMIN_EMAILS = (process.env.ADMIN_EMAILS ?? '')
   .filter(Boolean)
 
 export async function getIsAdmin(): Promise<boolean> {
+  // Alleen het PRIMAIRE en GEVERIFIEERDE adres telt. emailAddresses[0] is de
+  // aanmaakvolgorde en kan een onbevestigd adres zijn (audit G10).
+  if (ADMIN_EMAILS.length === 0) return false
   const user = await currentUser()
-  const email = user?.emailAddresses?.[0]?.emailAddress?.toLowerCase() ?? ''
-  return ADMIN_EMAILS.includes(email)
+  const primair = user?.primaryEmailAddress
+  if (!primair || primair.verification?.status !== 'verified') return false
+  return ADMIN_EMAILS.includes(primair.emailAddress.toLowerCase())
 }

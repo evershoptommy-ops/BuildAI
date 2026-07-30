@@ -1,0 +1,74 @@
+# Claude verbinden met je MCP-server
+
+Je server draait in Claude Code — maar je gebruikers zitten misschien in Claude Desktop, of in VS Code. In deze les sluit je je server aan op alle drie de clients en leer je de configuratie beheersen.
+
+## Claude Code (wat je al kent, nu volledig)
+
+```
+claude mcp add mijn-server -- node /pad/naar/dist/index.js
+```
+
+Handige beheer-commando's:
+
+- `claude mcp list` — alle geregistreerde servers en hun status
+- `claude mcp get mijn-server` — details van één server
+- `claude mcp remove mijn-server` — verwijderen
+
+Servers kun je per project registreren (standaard) of globaal met `--scope user` — handig voor tools die je overal wilt, zoals een notitie-server.
+
+## Claude Desktop
+
+Claude Desktop leest zijn servers uit een configuratiebestand:
+
+- **Windows:** `%APPDATA%\Claude\claude_desktop_config.json`
+- **Mac:** `~/Library/Application Support/Claude/claude_desktop_config.json`
+
+```json
+{
+  "mcpServers": {
+    "mijn-server": {
+      "command": "node",
+      "args": ["C:/projecten/mijn-server/dist/index.js"],
+      "env": {
+        "API_SLEUTEL": "..."
+      }
+    }
+  }
+}
+```
+
+Na elke wijziging: Claude Desktop volledig afsluiten en opnieuw starten (ook uit het systeemvak). Je herkent een werkende server aan het gereedschap-icoontje onder het invoerveld.
+
+## Secrets via env
+
+Zie je het `env`-blok hierboven? Dáár horen API-sleutels en wachtwoorden thuis — niet hardcoded in je servercode. Je server leest ze als gewone environment variables:
+
+```typescript
+const apiSleutel = process.env.API_SLEUTEL
+if (!apiSleutel) {
+  console.error("API_SLEUTEL ontbreekt in de MCP-configuratie")
+  process.exit(1)
+}
+```
+
+Die vroege controle met een duidelijke melding scheelt je gebruikers (en jou) veel raadselwerk.
+
+## Dezelfde server, drie clients
+
+Dit is het moment waarop de belofte uit les 1 concreet wordt: registreer je server in Claude Code, Claude Desktop én VS Code, en stel in alle drie dezelfde vraag. Drie keer hetzelfde antwoord, uit dezelfde code, zonder één aanpassing. Schrijf één keer, gebruik overal.
+
+## Voor je gebruikers: de installatie-instructie
+
+Als je straks een server levert aan een klant, lever dan altijd een `INSTALLATIE.md` mee met: waar het configuratiebestand staat, het exacte JSON-blokje om te plakken, waar de API-sleutel vandaan komt, en hoe je controleert dat het werkt. De beste MCP-server ter wereld is waardeloos als de klant hem niet aangesloten krijgt.
+
+> **Pro tip:** gebruik in configuraties altijd absolute paden en voorwaartse slashes (C:/projecten/... werkt óók op Windows). De helft van alle "server doet het niet"-meldingen is een relatief pad dat vanuit de client ergens anders uitkomt, of backslashes die in JSON ge-escaped hadden gemoeten.
+
+## Samenvatting
+
+- Claude Code registreert via de CLI (claude mcp add), Claude Desktop en VS Code via een JSON-configuratiebestand
+- API-sleutels gaan in het env-blok van de configuratie; je server controleert ze bij de start met een duidelijke foutmelding
+- Lever bij elke server een INSTALLATIE.md — de aansluiting is voor gebruikers het moeilijkste deel
+
+## Opdracht
+
+Sluit jouw server aan op minimaal twee clients (Claude Code + Claude Desktop) en stel in beide dezelfde vraag. Schrijf daarna de INSTALLATIE.md alsof je hem naar een klant zonder technische kennis stuurt — en laat iemand anders hem testen.

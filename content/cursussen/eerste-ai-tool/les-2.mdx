@@ -1,0 +1,63 @@
+# VS Code + Claude Code installeren
+
+In deze les zet je je werkplek op. Na 12 minuten heb je precies dezelfde omgeving als waarin professionele AI-tools worden gebouwd — en dat is gratis.
+
+## Stap 1: VS Code installeren
+
+Visual Studio Code is de teksteditor waarin je al je projecten bouwt.
+
+1. Ga naar **code.visualstudio.com**
+2. Klik op de grote downloadknop (de site herkent zelf of je Windows of Mac gebruikt)
+3. Open het gedownloade bestand en klik door de installatie — de standaardinstellingen zijn prima
+4. Start VS Code op
+
+Je ziet nu een donker scherm met een welkomsttab. Dat is alles wat je nodig hebt.
+
+## Stap 2: Claude Code installeren
+
+Claude Code is de AI-assistent die straks de code voor je schrijft, rechtstreeks in je projectmap.
+
+Open in VS Code de ingebouwde terminal via **Terminal → New Terminal** en typ:
+
+```
+npm install -g @anthropic-ai/claude-code
+```
+
+Krijg je een foutmelding dat `npm` niet bestaat? Dan mis je Node.js:
+
+1. Ga naar **nodejs.org** en download de LTS-versie
+2. Installeer met de standaardinstellingen
+3. Sluit VS Code volledig af en open het opnieuw
+4. Probeer het commando nogmaals
+
+## Stap 3: Inloggen bij Claude
+
+Typ in dezelfde terminal:
+
+```
+claude
+```
+
+Er opent een browservenster waarin je inlogt met je Claude-account. Heb je die nog niet, maak hem dan aan op **claude.ai**. Na het inloggen zie je in de terminal het Claude Code welkomstscherm.
+
+## Stap 4: Test dat alles werkt
+
+Open je projectmap in VS Code via **File → Open Folder** en kies `mijn-eerste-extensie`. Start `claude` in de terminal en typ:
+
+```
+Maak een bestand hallo.txt met de tekst "Het werkt!"
+```
+
+Zie je het bestand verschijnen in de verkenner links? Dan is je werkplek compleet.
+
+> **Pro tip:** zet VS Code vast op je taakbalk. Alles in deze cursus — en alle volgende cursussen — gebeurt vanuit dit ene programma. Hoe sneller het openen een gewoonte wordt, hoe lager de drempel om te bouwen.
+
+## Samenvatting
+
+- VS Code is je werkplek, Claude Code is je AI-assistent die code schrijft in je projectmap
+- Node.js is de enige randvoorwaarde; daarna is het één npm-commando
+- Met de test "maak een bestand" weet je zeker dat de hele keten werkt
+
+## Opdracht
+
+Laat Claude Code een tweede bestand aanmaken: `plan.md` met daarin drie regels over wat jouw extensie moet kunnen. Lukt dat, dan ben je klaar voor je eerste echte API-call in les 3.

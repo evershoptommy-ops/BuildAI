@@ -1,0 +1,71 @@
+# Je MCP-server publiceren op npm
+
+Tot nu toe installeer je je server met paden en build-stappen. Na deze les doet elke gebruiker het met één regel: `npx jouw-server`. Publiceren op npm is wat je hobbyproject een product maakt.
+
+## Waarom npm?
+
+npm is het pakkettenregister van de JavaScript-wereld — en dé distributiemethode voor MCP-servers. Het voordeel zit in `npx`: dat downloadt en start een pakket in één beweging. De configuratie van je gebruikers verandert van "clone, build, absoluut pad" naar:
+
+```json
+{
+  "mcpServers": {
+    "boekhouding": {
+      "command": "npx",
+      "args": ["-y", "@jouwnaam/mcp-boekhouding"],
+      "env": { "API_SLEUTEL": "..." }
+    }
+  }
+}
+```
+
+Geen git, geen build, geen paden. Dit is het verschil tussen "leuk voor developers" en "installeerbaar door je klant".
+
+## Je pakket klaarmaken
+
+Laat Claude Code het inrichten:
+
+```
+Maak mijn MCP-server klaar voor npm-publicatie:
+- package.json: naam @jouwnaam/mcp-boekhouding, versie 1.0.0,
+  beschrijving, keywords (mcp, claude), licentie MIT
+- een "bin"-veld dat naar dist/index.js wijst
+- een shebang (#!/usr/bin/env node) bovenaan src/index.ts
+- "files": alleen dist en README meesturen
+- een prepublishOnly-script dat eerst bouwt
+```
+
+De twee regels die alles bepalen: het **bin**-veld (maakt je pakket start-baar via npx) en de **shebang** (vertelt het systeem dat Node hem moet draaien). Vergeet je één van de twee, dan faalt npx zonder duidelijke reden.
+
+## De README is je verkooppagina
+
+Op npmjs.com ziet een potentiële gebruiker alleen je README. De vier verplichte onderdelen:
+
+1. **Wat het doet** — één zin, meteen bovenaan
+2. **Installatie** — het config-blokje om te kopiëren, voor Claude Desktop én Claude Code
+3. **Welke tools erin zitten** — naam plus één regel per tool
+4. **Configuratie** — welke env-variabelen, en waar de gebruiker die sleutels haalt
+
+## Publiceren
+
+```
+npm login          # eenmalig, account op npmjs.com
+npm publish --access public
+```
+
+Binnen een minuut staat je server live en werkt `npx -y @jouwnaam/mcp-boekhouding` wereldwijd. Updates publiceer je met een opgehoogd versienummer (`npm version patch && npm publish`).
+
+## Versiebeheer met verstand
+
+Volg semver zoals gebruikers het verwachten: **patch** (1.0.1) voor fixes, **minor** (1.1.0) voor nieuwe tools, **major** (2.0.0) zodra bestaand gedrag verandert — bijvoorbeeld een hernoemde tool of gewijzigde parameters. MCP-gebruikers merken breaking changes hard: hun werkende workflows stoppen ineens.
+
+> **Pro tip:** wil je een server níét publiek hebben (klant-specifiek, met bedrijfslogica), publiceer dan privé of lever een tarball: npm pack maakt een .tgz die de klant lokaal installeert. Zelfde npx-gemak, geen openbaar register. Voor betaald maatwerk is dit de standaardvorm.
+
+## Samenvatting
+
+- npm + npx reduceert installatie tot één config-regel — essentieel voor niet-technische gebruikers
+- Het bin-veld en de shebang maken je pakket startbaar; de README is je verkooppagina
+- Semver serieus nemen: breaking changes = major, want gebruikers hebben draaiende workflows op jouw server
+
+## Opdracht
+
+Publiceer jouw server (publiek, of als npm pack-tarball als er klantlogica in zit). Test daarna de volledige gebruikerservaring op een andere machine of in een schone map: config plakken, Claude herstarten, tool gebruiken. Elke hapering die jij nu voelt, voelt straks je gebruiker.

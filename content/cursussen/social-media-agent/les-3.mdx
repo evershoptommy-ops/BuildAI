@@ -1,0 +1,66 @@
+# Instagram Graph API koppelen voor automatisch publiceren
+
+Instagram publiceren loopt — verrassend voor veel bouwers — via Meta's Graph API en een gekoppelde Facebook-pagina. In deze les zet je die keten op, bouw je de Instagram-client volgens hetzelfde patroon als les 2, en leer je de eigenaardigheden die Instagram uniek maken: de container-flow en de publieke video-URL.
+
+## De vereisten-keten
+
+Instagram's API publiceert alleen naar **Professional-accounts** (Business of Creator) die gekoppeld zijn aan een **Facebook-pagina**, benaderd via een **Meta developer-app**. De opzet-volgorde:
+
+1. Instagram-account omzetten naar Professional (in de app: instellingen → accounttype)
+2. Koppelen aan een Facebook-pagina (heb je er geen: maak er een — hij mag leeg blijven, les 4 gaat hem vullen)
+3. Op developers.facebook.com een app aanmaken en de producten "Instagram Graph API" en "Facebook Login" toevoegen
+4. Permissions: `instagram_basic`, `instagram_content_publish`, `pages_show_list`, `pages_read_engagement`, en voor les 9-10: `instagram_manage_comments` en `instagram_manage_insights`
+
+Net als bij TikTok: development-modus werkt direct voor je eigen accounts; app-review is pas nodig als je dit voor andermans accounts draait (les 12).
+
+## De container-flow: Instagrams eigenaardigheid
+
+Waar TikTok video-bytes accepteert, wil Instagram een **publiek bereikbare URL**: je geeft de API een link naar je video, Instagram haalt hem zelf op. De flow:
+
+```
+1. Video uploaden naar publieke opslag (Supabase Storage ken je al —
+   een bucket met publieke links volstaat)
+2. POST /{ig-user-id}/media → media-container aanmaken
+   (media_type=REELS, video_url, caption)
+3. Status pollen tot de container klaar is (Instagram verwerkt de video)
+4. POST /{ig-user-id}/media_publish → live
+```
+
+## De client bouwen
+
+```
+Bouw instagram_client.py met Claude Code, zelfde patroon als
+tiktok_client.py:
+
+- OAuth via Facebook Login; wissel het korte token om naar een
+  long-lived token (±60 dagen) en ververs het periodiek —
+  sla op in geheugen/tokens_instagram.json
+- Functies:
+  - publiceer_reel(video_pad, caption): upload naar Supabase-bucket →
+    container aanmaken → pollen (timeout 10 min) → publiceren →
+    tijdelijke upload opruimen
+  - publiceer_afbeelding(beeld_pad, caption): zelfde flow, media_type IMAGE
+  - get_media_lijst(limit) en get_media_insights(media_id):
+    bereik, likes, comments, saves, shares
+- Let op de publicatielimiet (±25 API-publicaties per 24 uur) —
+  houd een teller bij in het geheugen en weiger netjes daarboven
+- Voeg Instagram toe aan check_koppelingen.py
+```
+
+De opruimstap verdient aandacht: de publieke URL is een tijdelijke noodzaak, geen archief. Video staat na publicatie bij Instagram; jouw bucket blijft leeg en je opslagkosten nul.
+
+## Caption-verschillen per platform
+
+Dit is het moment om platformverschillen in je content-laag vast te leggen: Instagram-captions mogen langer en dragen hashtags (les 8-praktijken uit de scripts-cursus), TikTok-captions zijn korter met 3-5 tags. De orchestrator (les 5) genereert straks per platform een eigen caption uit hetzelfde bronscript — leg de regels per platform vast in `strategie/platformregels.md`, dan hoeft geen enkele prompt ze te herhalen.
+
+> **Pro tip:** bouw in publiceer_reel() een "voorvertoning-check": haal ná het aanmaken van de container maar vóór het publiceren de container-status op — Instagram meldt daar al of de video is afgekeurd (verkeerde codec, te lang, beleidsschending) mét reden. Wie direct publiceert zonder die check, ontdekt afkeuringen pas als de post nooit verschijnt en niemand weet waarom. De check is één extra API-call en maakt van Instagrams zwijgzaamste faalmodus een leesbare foutmelding in je log.
+
+## Samenvatting
+
+- De keten is Professional-account → Facebook-pagina → developer-app met de juiste permissions; development-modus volstaat voor eigen accounts
+- Instagram wil een publieke video-URL: upload naar je Supabase-bucket, container aanmaken, pollen, publiceren, opruimen — en respecteer de ±25/dag-limiet
+- Leg caption- en formaatverschillen per platform vast in platformregels.md — de orchestrator gebruikt ze straks automatisch
+
+## Opdracht
+
+Zet de vereisten-keten op, bouw instagram_client.py en publiceer één test-Reel via de volledige container-flow (inclusief opruimstap en voorvertoning-check). Schrijf daarna je eerste versie van platformregels.md met de caption-regels voor TikTok en Instagram naast elkaar.

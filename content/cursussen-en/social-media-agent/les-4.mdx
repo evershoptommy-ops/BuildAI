@@ -1,0 +1,54 @@
+# Connecting the Facebook API for page management
+
+The third integration is the fastest: you already have the Meta developer app and OAuth flow from lesson 3 — Facebook pages publish through the same Graph API. In this lesson, you'll build the page client and decide what Facebook should actually do in your platform mix.
+
+## Why Facebook still has a role
+
+Let's be honest: for most brands, Facebook is no longer the growth channel. But there are three reasons it still belongs in the agent: the **audience is still massive** (and older — for many niches, exactly the audience with purchasing power), **local businesses and groups** function there like nowhere else, and — the pragmatic reason — **it costs almost nothing**: the same content you're already making, with a platform-specific caption, through an API you've already connected. Low cost, free extra reach: exactly the kind of channel an agent should carry while you focus your attention on the growth channels.
+
+## Page tokens: the last OAuth detail
+
+Facebook pages work with their own type of token: you exchange your user token (lesson 3) for a **page access token** for each page you manage. That token publishes on behalf of the page — not on behalf of you as a person. The permissions that come with it: `pages_manage_posts` (publishing), `pages_read_engagement` (metrics and comments), and `pages_manage_engagement` (replying, for lesson 10).
+
+## Building the client
+
+```
+Build facebook_client.py with Claude Code, following the pattern from lessons 2-3:
+
+- Use /me/accounts to fetch the pages my token has access to;
+  store the page access token in memory/tokens_facebook.json
+- Functions:
+  - post_text(text, link=None): text post, optionally with a link
+  - post_photo(image_path, text)
+  - post_video(video_path, description, title) — Facebook
+    accepts direct upload (no container flow like Instagram);
+    Reels can go through the separate video_reels endpoint
+  - get_posts(limit) and get_post_insights(post_id): reach, reactions,
+    clicks
+- Same discipline: rate-limit handling, clear errors,
+  add Facebook to check_connections.py
+```
+
+Facebook is technically the mildest of the three: direct uploads, generous limits, mature documentation. After the TikTok and Instagram experience, you'll build this client in an evening.
+
+## Facebook content: reuse with a twist
+
+The content strategy for Facebook within the agent: **reuse with platform translation**, not a separate production track. The rules for `platformrules.md`:
+
+- Videos: the same Reels as on the other platforms (Facebook Reels exist and share the video pool with Instagram)
+- Text posts: this is where Facebook stands apart — longer stories still work there; the orchestrator can turn a video script into a written variant ("the LinkedIn treatment, but warmer")
+- Closer: always a conversation question — the currency of the Facebook algorithm is comments, and the older audience actually responds in full sentences
+
+With that, the pattern for the whole agent comes full circle: **one core message → three platform translations**, each following its own rules from platformrules.md.
+
+> **Pro tip:** don't enable cross-posting Reels to Instagram in your Facebook client — even though Meta offers that button. The temptation is real ("one call, two platforms!"), but you lose the per-platform captions, the separate insights, and the independent scheduling that your agent is so carefully built around. Two separate posts, each with its own caption and timing, will almost always outperform one cross-post — and your measurement data stays clean, which is worth its weight in gold in lesson 11 (self-learning).
+
+## Recap
+
+- Facebook runs on page access tokens (exchanged via /me/accounts) with the pages_manage permissions — technically the mildest of the three integrations
+- Its role in the mix: free extra reach for an older audience with purchasing power — reuse with platform translation, never a separate production track
+- Text posts with conversation questions are Facebook's distinguishing format; you avoid cross-posting for the sake of clean data and independent scheduling
+
+## Assignment
+
+Build facebook_client.py, connect your page, and test all three post types (text, photo, video). Then finish platformrules.md with the Facebook section — and run check_connections.py: three green checkmarks means the foundation of your agent is complete.

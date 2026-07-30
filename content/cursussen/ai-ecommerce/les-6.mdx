@@ -1,0 +1,57 @@
+# Klantenservice-chatbot bouwen met RAG
+
+Waardegebied twee: de vragen. "Waar is mijn pakket?", "Wat zijn de maten?", "Kan ik ruilen?" — tachtig procent van webshop-klantenservice is herhaling, en herhaling is jouw specialiteit. Vandaag bouw je de RAG-chatbot uit Track 2 om tot een webshop-medewerker die óók orders kan opzoeken.
+
+## Wat webshop-support anders maakt
+
+De RAG-architectuur ken je (chunken, embedden, retrieval, strikte fragmenten-prompt, widget). E-commerce voegt drie dingen toe:
+
+1. **Twee soorten kennis:** statisch beleid (retour, verzending, maattabellen — de klassieke kennisbank) én **live data** (orderstatus, voorraad — via de Shopify API, als tools)
+2. **Emotie en geld:** een klant met een vermist pakket is geen kennisvraag maar een zenuwachtige klant. Escalatie-ontwerp weegt hier zwaarder dan in elke andere RAG-toepassing
+3. **Verkoopkans:** support ís sales — "is deze plaid wasbaar?" komt van iemand met een volle winkelwagen. De bot die goed antwoordt, sluit de verkoop
+
+## De architectuur: RAG + tools
+
+Je bouwt de agent-met-gereedschap uit de n8n/RAG-lessen, webshop-editie:
+
+```
+Kennisbank (RAG): beleid, FAQ, maattabellen, productinfo
+Tools:
+- zoek_order(email + ordernummer): status, track & trace-link
+- check_voorraad(productnaam): voorraad + verwachte levering
+- maak_ticket(samenvatting, urgentie): escalatie naar een mens
+
+System prompt-kern:
+- Antwoord UITSLUITEND uit kennisbank en tools
+- Ordergegevens ALLEEN na verificatie: e-mail + ordernummer
+  moeten matchen — nooit gegevens van andermans order tonen
+- Escaleer direct bij: vermiste pakketten ouder dan X dagen,
+  schade, boosheid, alles over geld terugboeken
+- Toon: warm en behulpzaam, alsof je in de winkel staat
+```
+
+Die verificatie-regel is de belangrijkste van deze les: een bot die op "waar is de bestelling van jan@..." zomaar antwoordt, lekt persoonsgegevens. E-mail + ordernummer sámen is de minimale sleutel; alles minder is een datalek in wording.
+
+## De kennisbank: schrijf voor de bot
+
+E-commerce-beleid staat vaak in juridische voorwaarden-taal. Herschrijf de kern (retour, verzending, garantie) als **vraag-antwoord-document** — het chunk- en retrievalgedrag wordt er dramatisch beter van, en je hebt het toch al geleerd: kennisbank-curatie ís het project. Maattabellen en productspecifieke info: check dat je chunker tabellen overleeft (les 4 van de RAG-cursus — hier komt hij terug).
+
+## Escalatie als eersteklas functie
+
+De `maak_ticket`-tool is geen nooduitgang maar een product-feature. Goed ontworpen: de bot vat het gesprek samen, kent urgentie toe, en zegt tegen de klant *"Ik heb dit doorgezet naar het team — je hoort binnen [termijn] van een collega."* De eigenaar krijgt het ticket mét gespreksamenvatting (geen transcript-archeologie). Meet vanaf dag één de escalatie-ratio: 20-35% is gezond in e-commerce; onder de 10% betekent meestal dat de bot te veel zelf probeert — en dát is het gevaarlijke scenario.
+
+## Uitrol: het schaduwritueel
+
+Je kent het ritme inmiddels uit elke klantgerichte les: eerst twee weken intern testen (jij + het team stellen elke vraag die klanten ooit stelden), dan de widget live buiten kantooruren ("ons team slaapt, ik help alvast"), dan pas volledig. En de wekelijkse routine: gesprekken zonder goed antwoord → kennisbank-gaten vullen. De bot wordt elke week beter — mits iemand die lijst leest.
+
+> **Pro tip:** laat de bot bij productvragen altijd afsluiten met de brug naar de verkoop: het antwoord + de link naar het product + waar relevant een eerlijk alternatief ("deze plaid is niet wasbaar; de katoenen variant wél — [link]"). Bij de €250k-winkel bleek de bot na zes maanden niet alleen support te besparen maar aantoonbaar omzet te maken: gesprekken met een productlink converteerden 2× beter dan de site-gemiddelde. Support is de enige marketing die mensen actief opzoeken — verspil hem niet.
+
+## Samenvatting
+
+- Webshop-support = RAG-kennisbank (beleid, herschreven als Q&A) + live Shopify-tools (order, voorraad) + ticket-escalatie
+- Ordergegevens alleen na e-mail+ordernummer-verificatie — privacy is hier de hardste regel
+- Escalatie is een feature (samenvatting + termijn), 20-35% ratio is gezond, en elke productvraag eindigt met een brug naar de verkoop
+
+## Opdracht
+
+Bouw de webshop-bot voor je oefenwinkel: kennisbank (herschreven beleid + maattabel), de drie tools met verificatie, en de escalatie-flow. Test met vijftien vragen waaronder drie strikvragen (andermans order, agressieve klant, terugbetaal-eis) — de bot moet alle drie correct weigeren of escaleren. Meet je escalatie-ratio en stel de widget in voor buiten-kantooruren-modus.

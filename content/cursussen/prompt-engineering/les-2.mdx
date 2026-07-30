@@ -1,0 +1,73 @@
+# De anatomie van een goede prompt
+
+Goede prompts zijn geen kunst maar constructie. In deze les krijg je het zes-delige skelet dat achter vrijwel elke professionele prompt zit — en dat je vanaf nu standaard gebruikt.
+
+## De zes onderdelen
+
+**1. Rol** — wie is Claude in deze taak?
+
+```
+Je bent een ervaren Nederlandse belastingadviseur voor zzp'ers.
+```
+
+Een rol activeert het juiste register: vakkennis, toon, wat vanzelfsprekend is. "Leg uit als aan een collega" geeft een ander antwoord dan "leg uit als aan een klant".
+
+**2. Taak** — wat moet er gebeuren, in één heldere zin?
+
+```
+Beoordeel of de onderstaande uitgaven aftrekbaar zijn voor een zzp'er.
+```
+
+**3. Context** — wat moet Claude weten om dit goed te doen?
+
+```
+De ondernemer is fotograaf, werkt vanuit huis, eerste jaar zzp.
+```
+
+**4. Invoer** — het materiaal, duidelijk afgebakend (les 4 maakt hier XML van):
+
+```
+Uitgaven: [de lijst]
+```
+
+**5. Formaat** — hoe moet het antwoord eruitzien?
+
+```
+Per uitgave: aftrekbaar ja/nee/deels, één zin uitleg, en bij twijfel
+de vraag die een adviseur zou stellen. Sluit af met een totaaltabel.
+```
+
+**6. Grenzen** — wat mag niet, wat moet bij onzekerheid?
+
+```
+Geef geen definitief belastingadvies; markeer twijfelgevallen expliciet.
+Verzin geen regelgeving — bij onzekerheid zeg je dat.
+```
+
+## Zwak versus sterk, dezelfde vraag
+
+Zwak: *"Zijn deze uitgaven aftrekbaar? [lijst]"* — je krijgt een wollig verhaal met "dat hangt ervan af".
+
+Sterk: de zes onderdelen hierboven — je krijgt een tabel die je kunt gebruiken, met eerlijke twijfelmarkering.
+
+Zelfde model, zelfde kosten, tienvoudige bruikbaarheid. Het verschil is nooit magie; het is dat de sterke prompt alle beslissingen die Claude anders moet gókken, alvast genomen heeft.
+
+## De volgorde doet ertoe
+
+Bewezen volgorde voor lange prompts: rol en taak bovenaan, dan context en invoer, en **formaat en grenzen onderaan, vlak vóór het antwoord begint**. Instructies dicht bij het einde worden het strengst gevolgd — vooral formaatregels. Bij korte prompts maakt het weinig uit; bij prompts met veel invoermateriaal is dit het verschil tussen wel en geen nette tabel.
+
+## Wanneer je welke onderdelen weglaat
+
+Niet elke vraag heeft alle zes nodig. Snelle vuistregel: **hoe belangrijker consistentie, hoe completer het skelet.** Een losse brainstorm mag kaal; alles wat je herhaald gaat gebruiken (in een agent, een pipeline, een tool) krijgt alle zes — want daar betaal je elke afwijking honderd keer.
+
+> **Pro tip:** bewaar dit skelet als tekstbestand met de zes kopjes leeg. Elke serieuze prompt begint als invuloefening van dat bestand. Klinkt schools, maar het voorkomt de twee klassieke gaten: vergeten te zeggen hoe het antwoord eruit moet zien (formaat) en vergeten te zeggen wat er bij twijfel moet gebeuren (grenzen) — samen goed voor negen van de tien teleurstellende antwoorden.
+
+## Samenvatting
+
+- Zes onderdelen: rol, taak, context, invoer, formaat, grenzen — hoe herhaalbaarder de toepassing, hoe completer
+- Formaat- en grens-instructies onderaan zetten: dicht bij het antwoord worden ze het strengst gevolgd
+- Sterke prompts nemen de beslissingen die Claude anders moet gokken — dáár zit het kwaliteitsverschil
+
+## Opdracht
+
+Pak drie prompts die je recent gebruikt hebt (uit je chatgeschiedenis) en herbouw ze met het zes-delige skelet. Vergelijk de antwoorden oud versus nieuw. Noteer welk onderdeel bij jou het vaakst ontbrak — dat is jouw persoonlijke valkuil, en die kennis is meer waard dan tien generieke tips.

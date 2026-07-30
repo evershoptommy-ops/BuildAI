@@ -1,0 +1,59 @@
+# Apollo.io API koppelen voor e-mailverificatie
+
+Je weet wíé je wilt bereiken — nu nog een e-mailadres dat écht aankomt. Apollo.io is de contactdatabase die daarvoor de standaard is, en verificatie is de stap die je domein-reputatie beschermt. Vandaag maak je de benader-fase mogelijk.
+
+## Wat Apollo is
+
+Apollo.io combineert een database van honderden miljoenen zakelijke contacten met verrijkings- en outreach-tools. Jij gebruikt twee stukken via de API:
+
+- **People/Organization enrichment:** geef een bedrijfsdomein + naam of functietitel, krijg het zakelijke e-mailadres en profielgegevens terug
+- **E-mailstatus:** Apollo levert bij elk adres een status (verified/guessed) — het verschil tussen "dit adres bestaat" en "dit is een gok op basis van patronen"
+
+Prijzen: er is een gratis tier met beperkte credits; serieuze volumes vragen een betaald plan (~$49+/maand). Voor de 50-per-dag-machine volstaat een instapplan ruim.
+
+## De verrijkings-flow
+
+```
+Schrijf verrijk_contact.py:
+- input: leads_verrijkt.jsonl (met domein + beslisser-naam of
+  functietitel uit les 3)
+- per lead: Apollo people match op domein + naam; geen naam?
+  zoek dan op functietitel ("owner", "founder", "directeur")
+  binnen de organisatie
+- bewaar: e-mail, e-mailstatus, functietitel, LinkedIn-URL
+- leads zonder verified adres: markeer "geen_contact" —
+  die krijgen géén e-mail (wel evt. een belnotitie)
+- credits-teller bijhouden en loggen (je kent het patroon)
+```
+
+## Waarom verificatie heilig is
+
+Hier gaat het bij doe-het-zelvers mis. E-mails naar niet-bestaande adressen **bouncen**, en mailproviders houden je bounce-percentage bij: boven de ~3% daalt je domein-reputatie en belanden ook je échte mails — offertes, facturen — in de spammap. Van álles wat je verstuurt.
+
+Daarom de harde regels van elke professionele outreach-operatie:
+
+1. **Alleen geverifieerde adressen mailen.** "Guessed" adressen zijn voor een tweede verificatieronde (een dienst als NeverBounce/ZeroBounce als dubbelcheck bij twijfel), niet voor de verzendlijst
+2. **Nooit vanaf je hoofddomein.** Koop een variant (jouwbedrijf-online.nl) voor outreach; als daar ooit iets mee gebeurt, blijft jouwbedrijf.nl schoon. Les 7 regelt de technische opzet
+3. **Catch-all domeinen** (accepteren alles, verifiëren onmogelijk) behandel je als "guessed": kleine volumes, extra voorzichtig
+
+## AVG: het huiswerk dat je één keer doet
+
+Je verwerkt nu namen + zakelijke e-mailadressen van personen — dat is persoonsgegevensverwerking. De verplichte basis (één avond werk, daarna herbruikbaar voor elke klant):
+
+- **Grondslag:** gerechtvaardigd belang — documenteer de afweging (zakelijk aanbod, relevant voor de functie, minimale gegevens, opt-out geboden)
+- **Verwerkingsregister:** welke gegevens, waarvandaan (Apollo, publieke bronnen), hoe lang bewaard, hoe verwijderd
+- **In elke mail:** duidelijke afzender en een werkende afmeld-mogelijkheid; wie zich afmeldt gaat op een suppressielijst die élke run gecheckt wordt
+
+Als je dit als dienst verkoopt (les 9), is dit huiswerk bovendien een verkoopargument: jij bent de aanbieder die het wél netjes geregeld heeft.
+
+> **Pro tip:** bouw de suppressielijst vanaf dag één, ook al heb je nog niemand gemaild. Eén tabel (e-mail, reden, datum): afmelders, bounces, "niet benaderen"-verzoeken, en klanten (die wil je niet koud mailen!). Elke verzendrun begint met een check tegen deze lijst. Dit tien-regels-scriptje is het verschil tussen een professionele operatie en het soort partij waar mailproviders — en toezichthouders — een hekel aan hebben.
+
+## Samenvatting
+
+- Apollo verrijkt domein + naam/functietitel naar een zakelijk e-mailadres mét verificatiestatus
+- Alleen verified adressen mailen, altijd vanaf een apart outreach-domein — je bounce-percentage is je reputatie
+- Doe het AVG-huiswerk één keer (grondslag, register, afmelding, suppressielijst) en hergebruik het bij elke klant
+
+## Opdracht
+
+Koppel Apollo en verrijk je top-50. Meet: welk percentage kreeg een verified adres? (30-60% is normaal — wees niet teleurgesteld.) Zet de suppressielijst-check op en schrijf je gerechtvaardigd-belang-afweging uit in tien zinnen. Je machine kan nu vinden, verrijken én bereiken — les 5 leert hem kiezen.

@@ -1,0 +1,64 @@
+# Getting Claude to Write Scripts That HeyGen Can Read Directly
+
+A script for a human can be messy — they'll interpret it themselves. A script for HeyGen gets spoken exactly as written, including every awkward sentence. In this lesson, you'll build the script format and the standard prompt that gets Claude to deliver text HeyGen can voice correctly on the first try.
+
+## What HeyGen Does and Doesn't Read
+
+HeyGen speaks the text aloud and supports a few control mechanisms: **pauses** (via punctuation and explicit pause markers in the editor), **emphasis** (partly through capitalization and sentence structure), and **pronunciation** (spelling out tricky words phonetically — your list from lesson 3). What it does *not* read: direction notes in brackets. Those are useful — but for the editing phase, not the speech. That's why your script format uses two layers that you'll separate later.
+
+## The Two-Layer Script Format
+
+```
+[SPEECH]
+Okay, let's be honest. Most freelancers pay too much tax.
+Not a little. Hundreds of dollars. Per year.
+And the strange thing is... it's their own fault. But not how you think.
+
+[DIRECTION]
+0-3s: text on screen "Paying too much tax?" — close-up avatar
+3-8s: b-roll: someone behind a laptop doing admin
+8s: back to avatar, zoom-in on "their own fault"
+```
+
+The SPEECH layer goes to HeyGen (clean, no brackets), the DIRECTION layer goes to CapCut (lesson 8) — or to your future automated editing workflow.
+
+## The Standard Script Prompt
+
+```
+Write a HeyGen video script of [30-45] seconds about: [topic]
+
+My speaking profile: [paste it — or build it in the TikTok Scripts course]
+My signature phrases (use 1-2, verbatim): [paste from lesson 3]
+Phonetic list: [word → pronunciation, paste from lesson 3]
+
+SPEECH layer rules:
+- Short sentences. A period is a pause — use periods where I'd take a breath
+- Ellipses... for a thinking pause
+- No sentence longer than 12 words (TTS loses intonation in long sentences)
+- Numbers spelled out the way I want them spoken ("fourteen hundred dollars")
+- Replace technical terms from the phonetic list with their pronunciation form
+
+DIRECTION layer: every 3-5 seconds, what happens on screen (on-screen text
+max 5 words, b-roll suggestions, zoom moments)
+
+Structure: hook (no brand name) → 2-3 points each with a mini-payoff
+→ casual CTA.
+```
+
+The punctuation rules are the secret: TTS voices get their naturalness from punctuation marks. A script full of commas becomes a breathless wall of words; a script with periods and thinking pauses sounds like someone thinking while they talk.
+
+## The Test Loop: Write → Listen → Adjust
+
+Generate the script, paste the SPEECH layer into HeyGen, and listen before rendering the full video (the audio preview is faster and cheaper). Watch for the three classic issues: pace too fast (→ more periods and pauses), wrong emphasis (→ rephrase the sentence or spell the word out phonetically), and robotic rhythm (→ vary sentence lengths more). Feed your findings back to Claude as format rules — after three videos, your script prompt will be dialed in so well that the first generation is almost always right on the spot.
+
+> **Pro tip:** build a "golden scripts" folder: save every script in full that sounded right in a single pass. From script five onward, include two golden scripts with every new request as few-shot examples ("write in exactly this style and format"). Claude then learns not from your rules but from your proven results — and you'll hear the difference: the scripts get the rhythm that makes your voice clone sound its best.
+
+## Recap
+
+- Two layers: SPEECH (clean, to HeyGen) and DIRECTION (bracketed, to editing) — never mix them
+- Punctuation *is* intonation for TTS: short sentences, periods as breathing points, ellipses for thinking pauses, phonetic spellings for technical terms
+- Listen to the audio preview before rendering and feed your findings back as format rules; golden scripts become few-shot examples
+
+## Assignment
+
+Build your script prompt with your own speaking profile, signature phrases, and phonetic list. Generate three scripts on your topics, run each one through the test loop in HeyGen, and render the best one into a full video. Start your golden-scripts folder with the winner.

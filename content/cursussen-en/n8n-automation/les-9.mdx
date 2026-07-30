@@ -1,0 +1,66 @@
+# Automating social media: LinkedIn and Instagram
+
+Posting consistently is the most postponed marketing task for every business owner. In this lesson, you'll build a content machine that takes over the "keeping it up" part — without turning your feed into a robot feed.
+
+## The architecture: calendar → generation → approval → publication
+
+The proven pattern combines everything you already know:
+
+```
+Google Sheet "content calendar"     (lesson 6: config in Sheets)
+  → Schedule Trigger (every morning at 08:00)
+  → grab today's row with status "scheduled"
+  → Claude: write the post (with tone examples!)
+  → approval via Telegram             (lesson 5: the human checkpoint)
+  → publish to the channel
+  → status to "published" + link in the Sheet
+```
+
+The calendar Sheet has columns: date, channel, topic, core message, status. You fill this in once a month in about half an hour — or you have Claude generate a month ahead based on your services and the season.
+
+## The post prompt that doesn't smell like AI
+
+Social posts are the genre where AI tics stand out the most. The brief:
+
+```
+Write a LinkedIn post for [name], [role] at [company].
+
+Topic: {{ $json.onderwerp }}
+Core message: {{ $json.kernboodschap }}
+
+<examples>
+[3 real previous posts from the person — this determines everything]
+</examples>
+
+Rules:
+- Open with a concrete observation or event, never with a question to the audience
+- No "I help companies with...", no emoji rain, maximum 1 hashtag
+- 80-150 words, short paragraphs, conversational tone
+- End with a single thought, not with "What do you think? 👇"
+```
+
+The three real examples aren't optional. Without them, every post sounds like the LinkedIn average; with them, it sounds like the sender.
+
+## Publishing: the channels
+
+**LinkedIn** — n8n has a LinkedIn node (OAuth connection, posting to a personal profile or company page). Five-minute setup.
+
+**Instagram** — runs through the Facebook/Meta Graph API and requires a Business account plus a linked Facebook page. The flow: upload an image (URL), create a container, publish — n8n handles it with two HTTP Request nodes. A bit more setup, but just as reliable once it's running.
+
+For visuals on Instagram posts: the Unsplash pattern from the content track, or — more professionally — a folder of your own brand images in Google Drive that the workflow pulls one from.
+
+## Why the approval step stays
+
+For email, the human checkpoint was temporary; for social media, I recommend making it permanent. One badly timed post (a light-hearted post on a day with bad news in your industry) is public damage. The Telegram approval costs you five seconds a day — swipe, yes, done — and keeps you the editor-in-chief of your own voice. Automate the consistency, not the judgment.
+
+> **Pro tip:** build a second, small workflow that responds instead of sends: every morning, pull the comments on yesterday's posts, have Claude summarize them ("3 serious questions, 1 potential lead: [name] asked about pricing"), and send it to your Telegram. Sending builds reach; responding builds customers — and keeping up with responses is exactly what business owners let slip first.
+
+## Recap
+
+- Calendar in Sheets → daily generation with real tone examples → approval via Telegram → automatic publication
+- Three of your own posts as examples and an anti-tic rule set make the difference between a robot feed and your own voice
+- Keep the approval checkpoint permanent for social media — automate the consistency, not the judgment
+
+## Assignment
+
+Build the LinkedIn machine: fill the calendar with five posts for the coming week, gather three real example posts, and run the chain with Telegram approval. Publish at least three posts through the workflow. After a week, measure the most honest number: how many posts would you have published without this system?

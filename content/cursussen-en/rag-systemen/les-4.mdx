@@ -1,0 +1,59 @@
+# Chunking documents: strategy and best practices
+
+Chunking looks like the most boring part of RAG — just cutting things up, how hard can it be? Yet this is exactly where most RAG systems fail or excel. The quality of your answers is capped by the quality of your chunks.
+
+## Why chunk size determines everything
+
+Think back to lesson 2: an embedding is a single coordinate for the *entire* chunk. That creates a fundamental tension:
+
+- **Chunks that are too large** (whole pages): multiple topics in one chunk → the coordinate becomes a vague average → a question about topic A doesn't find the chunk, because B and C dilute the meaning
+- **Chunks that are too small** (individual sentences): a sharp coordinate, but the retrieved chunk lacks the context to support the answer — "This does not apply to sale items" retrieved without knowing what "this" refers to
+
+The sweet spot for most applications: **300–800 tokens per chunk** (roughly half a paragraph group to a full one), with **10–15% overlap** so sentences at a cut boundary appear in both chunks.
+
+## Cut along meaning, not characters
+
+The naive method — cutting every 1,000 characters — hacks straight through sentences and ideas. The professional approach tries to respect boundaries, working from coarse to fine:
+
+1. First cut on **headings/sections** (a chapter in a manual is a natural unit)
+2. Sections that are still too large: cut on **paragraphs**
+3. Paragraphs that are still too large: cut on **sentences**
+4. Only if there's truly no other option: cut on characters
+
+This is called recursive splitting, and it's exactly what you'll have Claude Code build:
+
+```
+Write chunker.py:
+- input: a folder with .txt/.md files (we'll handle PDF extraction separately)
+- recursive splitting: sections (markdown headings) → paragraphs → sentences
+- target size 500 tokens, max 800, overlap 80 tokens
+- each chunk gets metadata: source file, section heading, chunk number
+- output: chunks.jsonl
+```
+
+## The metadata trick that improves everything
+
+Prepend the **section heading and document title to the text** of each chunk before embedding it:
+
+```
+[Return Policy — Exceptions]
+Sale items can only be exchanged, not returned...
+```
+
+Two benefits: the embedding coordinate becomes more precise (the heading gives context to vague references), and later, when answering, Claude immediately sees where the chunk came from. It costs almost nothing, and it noticeably improves retrieval quality.
+
+## PDFs: the raw reality
+
+The document set from lesson 1 likely contains PDFs — and PDF extraction is notorious: columns getting jumbled, headers and footers bleeding into the text, tables turning to mush. Use `pymupdf` for extraction and build one cleanup step: strip out headers/footers (repeating lines), fix broken sentences. For tricky cases, there's a more modern route: have a vision model "read" the PDF page into clean markdown. More expensive, but worth the investment for important documents.
+
+> **Pro tip:** after chunking, always look at twenty random chunks with your own eyes (print them, read them). Each chunk should be readable and understandable on its own — the "would a colleague understand this chunk without the source document" test. Ten minutes of reading catches the errors that would otherwise linger for weeks as "the bot gives weird answers." Almost no one does this; do it anyway.
+
+## Recap
+
+- Chunk size is a trade-off: too large dilutes the embedding, too small loses context — aim for 300–800 tokens with overlap
+- Cut recursively along meaning boundaries (sections → paragraphs → sentences) and prepend the section heading + title to each chunk
+- PDF extraction deserves its own cleanup step, and manually reading twenty chunks is the best quality check there is
+
+## Assignment
+
+Build the chunker and run it on your document set. Do the twenty-chunk reading test and note: how many were readable on their own? Adjust your cutting settings until you're above 90%. Then embed all the chunks and load them into your Supabase table — your database is now filled with real knowledge.

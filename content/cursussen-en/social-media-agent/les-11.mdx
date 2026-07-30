@@ -1,0 +1,65 @@
+# Making the agent self-learning: more of what works
+
+All the components are running — but so far, mostly *you* are learning (through reports and dials). In this lesson, the agent itself gets a memory for what works: a learning layer that reinforces proven patterns, avoids failures, and tests its own assumptions. This is what sets a good agent apart from an expensive cronjob.
+
+## What "self-learning" means here (and what it doesn't)
+
+No mysterious machine learning — just the discipline you know from your content strategy course (the strategy log with active/experiment/retired), now carried out by the agent instead of by you. The agent maintains its own version of that document: `memory/lessons.json` — structured, proven statements about what works for your audience, each backed by evidence.
+
+```
+Structure of a lesson in lessons.json:
+{
+  "statement": "carousels about [pillar X] get 2-3x the saves of videos
+                on the same topic",
+  "evidence": {"posts": 11, "effect": "+140% saves", "period": "..."},
+  "status": "active",          // hypothesis → active → retired
+  "application": "format choice in the daily plan",
+  "last_confirmed": "..."
+}
+```
+
+## The monthly learning round
+
+```
+Add a monthly learning round to orchestrator.py:
+
+Input: performance.json (all), lessons.json (current), the weekly reports
+for the month.
+
+"You are the strategist for this account. Test and update the lessons:
+1. CONFIRM or REJECT each active lesson based on the new data —
+   a lesson without new confirmation within 60 days becomes a hypothesis
+2. PROMOTE hypotheses that now have sufficient evidence (5+ posts,
+   consistent effect) to active
+3. FORMULATE a maximum of 2 new hypotheses from patterns this month —
+   including the experiment that could test them
+4. Maximum of 7 active lessons total: this forces choices — which one gets dropped?
+Output: updated lessons.json + a readable monthly report for me."
+```
+
+You know these rules from your own strategy log — a maximum of seven active lessons, evidence before promotion — but now the system enforces them itself. Your role: read the monthly report and exercise veto power.
+
+## The lessons drive the daily plan
+
+It only becomes truly self-learning when the lessons change *behavior*. Two connections:
+
+1. **The daily plan** (lesson 5) gets lessons.json as context: "follow the active lessons; indicate for each daily plan item which lesson you applied." The agent thus more often chooses the format, pillar angle, and timing that are proven to work
+2. **The experiments:** every active hypothesis reserves a spot in the daily plan (the 10-15% experimentation budget from lesson 7 — the same exploration discipline). The agent tests its own hunches, in a structured way
+
+This creates the full circle: publish → measure → learn → applied lessons → publish better. Every month it runs through the loop once, and every round raises the baseline a little.
+
+## The boundaries of learning
+
+Three things the learning layer is explicitly *not* allowed to do: adjust the constitution (that's yours), formulate lessons about sensitive categories ("posts about [competitor] perform well" shouldn't become strategy without your judgment), and "optimize" the tone of voice (recognizability beats every micro-optimization — a brand that sounds different every month because the numbers said so isn't a brand). Set these boundaries as fixed rules in the learning round prompt.
+
+> **Pro tip:** give every lesson in lessons.json a "shelf-life context": under what conditions was it proven (season, follower count, platform era)? A lesson proven with 800 followers might be nonsense at 20,000; a December lesson fails in July. Have the monthly round explicitly check whether the context still holds — "outdated context" is the most common reason self-learning systems slowly get worse while everyone thinks they're still learning.
+
+## Recap
+
+- Self-learning = the strategy-log principle carried out by the agent: hypotheses → evidence → active lessons (max 7) → applied in every daily plan
+- The monthly learning round tests, promotes, and retires lessons based on data; you read the report and hold veto power
+- Hard boundaries: the constitution and tone of voice are yours, and every lesson carries its shelf-life context — otherwise the system learns from the past
+
+## Assignment
+
+Build the learning round and the daily plan connection, and seed lessons.json with three hypotheses from your own weekly reports so far. After a month, run the first real learning round and evaluate the report: would you have drawn the same lessons? Wherever you disagree, there's either a prompt improvement or a blind spot of your own — both valuable.

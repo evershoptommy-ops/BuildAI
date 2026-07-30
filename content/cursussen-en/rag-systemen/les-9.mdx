@@ -1,0 +1,62 @@
+# Placing the chatbot as a widget on your website
+
+An API is for developers; a chat button in the bottom-right corner is for everyone. Today your RAG system gets its face: a widget that fits on *any* website with two lines of code — the form in which you'll actually deliver this product to clients.
+
+## The architecture of a widget
+
+Three parts, all things you already know:
+
+1. **The chat API** (lesson 8) — runs on your server, now with a public endpoint
+2. **widget.js** — a single JavaScript file that injects the chat button and window into the page
+3. **The embed code** — what the client pastes in:
+
+```html
+<script src="https://your-server.com/widget.js"
+        data-bot="client-x" defer></script>
+```
+
+The `data-bot` attribute determines which knowledge base and brand styling gets loaded — one widget codebase, all your clients.
+
+## Building the widget
+
+```
+Build widget.js (vanilla JavaScript, no frameworks):
+- injects a chat button in the bottom-right corner (position/color
+  from a config that comes from the server per data-bot)
+- click → chat window: message list, input field, typing indicator
+- talks to POST /chat, supports streaming (words appear as they
+  come in)
+- session_id in localStorage: the conversation survives a page
+  change
+- shows source citations compactly below each answer
+- all styling in a Shadow DOM so the site's CSS and the widget's
+  CSS never touch each other
+```
+
+That last line is the most important technical decision: without a Shadow DOM, your widget inherits every client site's button styling — and breaks on half of them. With a Shadow DOM, it looks exactly the same everywhere.
+
+## The server side: from demo to service
+
+For a widget on someone else's site, your API needs three extra capabilities:
+
+- **CORS:** only accept requests from the domains that belong to that bot (a domains column in the bot config)
+- **Rate limiting:** a maximum of X messages per session per minute — you pay per token, and the internet has its share of pranksters
+- **A system boundary per bot:** a config table with, per bot: name, welcome message, colors, knowledge base filter (the metadata filtering from lesson 6!), and the monthly message cap
+
+That cap is both your cost protection and the foundation of your pricing model: the "up to 500 conversations per month" package is literally a number in this table.
+
+## Testing on a real page
+
+Create a bare-bones test HTML page with some lorem ipsum and your embed line, and test: chatting, refreshing the page (is the conversation still intact?), mobile size, and a site with aggressive CSS (add `* { border: 3px solid red }` — your Shadow DOM laughs it off). Then ask someone else to use the bot for five minutes with no explanation. Whatever they don't understand, client visitors won't understand either.
+
+> **Pro tip:** give the widget a configurable welcome message with three clickable example questions ("What's your return policy?"). An empty chat window is a barrier for visitors — example questions triple usage in practice, steer visitors toward questions your knowledge base handles well, and immediately show what the bot can do. It's the cheapest conversion improvement in this entire product.
+
+## Recap
+
+- Widget = chat API + one injectable JS file + two lines of embed code; Shadow DOM keeps the styling intact everywhere
+- Production side: CORS per domain, rate limiting, and a bot configuration table with a message cap (= your pricing model)
+- A welcome message with clickable example questions triples usage — build it in by default
+
+## Assignment
+
+Build the widget and place it on a test page (or your real site). Run through the test protocol, including the fresh-eyes test. Then create a second bot config with different colors and a filtered knowledge base — if you can pull that off in five minutes without changing any code, your product is multi-client-ready for lesson 10.

@@ -1,0 +1,59 @@
+# De agent inplannen met een cron-job
+
+Een rapport op aanvraag is een dienst; een rapport dat er elke maandag vanzelf is, is een abonnement. In deze les rijg je alle scripts aaneen tot één agent en plan je hem in.
+
+## De hoofdpijplijn
+
+Tijd om alles uit les 3 t/m 8 te verbinden:
+
+```
+Schrijf seo_agent.py:
+- input: een config-bestand klanten/[naam].json met domein,
+  concurrenten, seeds en e-mailadres
+- pijplijn: zoekwoorden → SERP-analyses → gaps → profielen →
+  backlinks → rapport → PDF
+- elke stap schrijft zijn output naar runs/[klant]/[datum]/
+- als een stap faalt: log, sla over wat afhankelijk is, en
+  vermeld het in het rapport (geen crash)
+- na afloop: mail de PDF via verstuur_mail.py en ping de heartbeat
+```
+
+Herken je de patronen? Config per klant, output per run in datummappen, doorwerken bij fouten, heartbeat — alles uit de agents-cursus komt hier samen in een verkoopbaar product.
+
+## Kosten per run bewaken
+
+Eén volledige run doet al snel 30–60 DataForSEO-calls plus een handvol Claude-calls. Laat de agent zijn eigen kosten optellen (DataForSEO geeft de kosten per call terug in de respons; Claude's tokengebruik ken je uit de usage-velden) en zet het totaal onderaan het logbestand:
+
+```
+Run klant-bakkerij 2026-07-06: geslaagd in 4m12s.
+Kosten: DataForSEO $0.31, Claude ~€0.18. Totaal ± €0.47.
+```
+
+Een maandrapport dat je €0,50 kost en €150 oplevert — dat besef verandert hoe je over schalen denkt.
+
+## Inplannen
+
+Op je VPS (of Pi), via crontab:
+
+```
+# Elke maandag 06:00 alle klanten
+0 6 * * 1 cd /home/tommy/seo-agent && python3 run_alle_klanten.py >> logs/cron.log 2>&1
+```
+
+Waarbij `run_alle_klanten.py` simpelweg over de map `klanten/` loopt en `seo_agent.py` per config aanroept. Nieuwe klant = nieuw JSON-bestand, meer niet. Maandag 08:00 liggen alle rapporten in de mailboxen — terwijl jij ontbijt.
+
+## Spreiding en beleefdheid
+
+Draai klanten na elkaar, niet parallel, met een korte pauze ertussen. DataForSEO kan parallel prima aan, maar serieel draaien maakt je logs leesbaar, je kosten per klant traceerbaar en voorkomt dat één rate limit alle runs tegelijk raakt. Bij tien klanten is het verschil een half uur — om 06:00 maakt dat niemand iets uit.
+
+> **Pro tip:** genereer naast de klant-PDF ook een intern weekoverzicht voor jezelf: één mail met per klant de status (geslaagd/gefaald), de kosten en één opvallende verandering ("bakkerij: +14 zoekwoorden in top 10"). Die ene mail is je maandag-ochtend-dashboard én een bron van proactieve klantberichten — "ik zag dat jullie mooi stijgen op X" is het goedkoopste klantbehoud dat er bestaat.
+
+## Samenvatting
+
+- Eén hoofdscript rijgt alle analyses aaneen: config per klant in, PDF + mail uit, alles gelogd per run
+- De agent telt zijn eigen kosten (±€0,50 per volledig rapport) — essentiële informatie voor je prijsstelling
+- Cron op maandagochtend + serieel draaien + intern weekoverzicht = een dienst die zichzelf uitvoert
+
+## Opdracht
+
+Assembleer seo_agent.py, maak twee klant-configs (je eigen site + je oefencase) en plan de cron-job in. Laat hem één echte maandagrun draaien zonder dat jij ernaar kijkt. Twee PDF's in de mail zonder handwerk? Dan heb je een product met terugkerende omzet — les 10 gaat over het verkopen ervan.

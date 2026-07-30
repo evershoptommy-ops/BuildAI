@@ -1,0 +1,67 @@
+# Automatisch video's genereren via de HeyGen API
+
+Tot nu toe klik je in de HeyGen-interface. Vanaf deze les niet meer: je bouwt met Claude Code een script dat de HeyGen API aanroept — script erin, video eruit. Dit is het scharnierpunt van de cursus: hierna is elke stap programmeerbaar.
+
+## Hoe de HeyGen API werkt
+
+Het patroon is eenvoudig en asynchroon:
+
+1. **POST** naar het generate-endpoint met je script, avatar-ID en voice-ID → je krijgt een `video_id`
+2. **Pollen:** periodiek de status opvragen (`processing` → `completed`)
+3. **Downloaden:** bij `completed` krijg je een video-URL — binnenhalen en lokaal opslaan
+
+Genereren kost afhankelijk van de lengte enkele minuten; je script wacht netjes tot het klaar is. De API-kosten lopen via credits — check je tegoed in het dashboard en reken: één credit-bundel is doorgaans ruim voldoende voor tientallen korte video's per maand.
+
+## De generator bouwen met Claude Code
+
+```
+Bouw heygen_generator.py:
+
+- Configuratie uit .env: HEYGEN_API_KEY, standaard avatar_id en voice_id
+  (mijn vaste cast uit de casting-sessie)
+- Functie genereer_video(script_tekst, output_pad):
+  1. POST naar de HeyGen video generate API (v2): script als input_text,
+     dimension 1080x1920 (9:16), mijn avatar en stem
+  2. Poll de status elke 30 seconden, log de voortgang, timeout na 20 min
+  3. Download de video bij completed naar output_pad
+  4. Return een dict: {status, video_pad, duur, credits_gebruikt}
+- Foutafhandeling: nette meldingen bij ongeldige key, te weinig credits,
+  content-afwijzing; retry met backoff bij netwerkfouten
+- CLI: python heygen_generator.py script.txt output.mp4
+```
+
+Laat Claude Code de actuele API-documentatie volgen (docs.heygen.com) — endpoints en veldnamen wijzigen weleens, en Claude Code kan de docs erbij pakken terwijl het bouwt. Test met de SPREEK-laag van je gouden script uit les 4.
+
+## Van één naar reeks: de batch-generator
+
+Het echte werk is bulk. Breid uit:
+
+```
+Voeg batch-modus toe aan heygen_generator.py:
+- Input: een map scripts/ met .txt-bestanden (SPREEK-laag per video)
+- Genereer ze één voor één (HeyGen verwerkt beperkt parallel),
+  output naar videos/[scriptnaam].mp4
+- Sla per video de metadata op in een productie-log (JSON):
+  scriptnaam, video_id, duur, status, datum
+- Sla scripts over die al een completed video in het log hebben
+  (hervatbaar, zoals we dat altijd doen)
+- Eindrapport: X gegenereerd, Y overgeslagen, Z mislukt + reden
+```
+
+Herken het patroon uit de vertaal- en agent-scripts van eerdere cursussen: idempotent, logboek, hervatbaar. Tien scripts in de map, één commando, koffie halen — tien video's in de uitvoermap.
+
+## De keten tot nu toe
+
+Met les 4 en 5 gecombineerd staat er al een halve pipeline: Claude schrijft scripts (via de chat of straks via de API in les 10) → `scripts/`-map → batch-generator → `videos/`-map. De komende lessen bouwen aan de achterkant verder: captions erop, b-roll erin, en publiceren.
+
+> **Pro tip:** sla in je productie-log ook de gebruikte script-tékst op, niet alleen de bestandsnaam. Over een maand wil je vragen kunnen beantwoorden als "welke scripts leverden de video's op die goed presteerden?" — en dan moet script en video onlosmakelijk gekoppeld zijn. Dit ene JSON-veld nu is in les 11 (kwaliteitscontrole) en in je latere prestatie-analyses het verschil tussen data en anekdotes.
+
+## Samenvatting
+
+- De HeyGen API werkt asynchroon: genereren → pollen → downloaden; Claude Code bouwt de wrapper in een middag
+- De batch-modus met productie-log (idempotent, hervatbaar) maakt bulk mogelijk: map met scripts erin, map met video's eruit
+- Koppel script-tekst en video in het log — die koppeling is straks je analysegoud
+
+## Opdracht
+
+Bouw de generator met Claude Code en test hem met één gouden script. Vul daarna de scripts-map met de drie scripts uit les 4 en draai de batch. Controleer het productie-log: staan alle metadata en de script-teksten erin?

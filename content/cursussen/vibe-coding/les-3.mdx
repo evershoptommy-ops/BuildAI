@@ -1,0 +1,68 @@
+# Je eerste app bouwen in Lovable
+
+Vandaag ontstaat je product. Aan het einde van deze les draait de eerste versie van je cursus-idee — met de werkwijze die het verschil maakt tussen 20 credits en 200 credits voor hetzelfde resultaat.
+
+## De openingsprompt: je belangrijkste 5 minuten
+
+De eerste prompt zet de architectuur van je hele app neer. Steek er tijd in — dit is het skelet waar alles op groeit:
+
+```
+Bouw [app-naam]: [je één-zin-idee uit les 1].
+
+Doelgroep: [wie, met welk kennisniveau]
+
+Kernfunctie (alleen dit, in versie 1):
+- [de ene hoofdflow, in 3-5 concrete stappen beschreven]
+
+Pagina's: [homepage/landing, de hoofdfunctie-pagina, instellingen]
+
+Stijl: [strak/warm/zakelijk], [kleurvoorkeur], Nederlands als taal
+van de interface
+
+NIET in versie 1: [je vijf niet-lijst uit les 1]
+```
+
+Die laatste sectie is geen grap: platformen bouwen gráág te veel, en elke ongevraagde feature is ruis die je straks moet wegwerken. De niet-lijst houdt het skelet schoon.
+
+## De iteratie-discipline: klein, kijken, sturen
+
+Na de eerste generatie begint het echte werk. De drie regels van efficiënt vibe-builden:
+
+**1. Eén wijziging per prompt.** "Maak de knop groter, voeg een filterveld toe en verander het menu" = drie kansen op misverstand in één credit-dure beurt. Splits. Kleine prompts zijn goedkoper én beter te beoordelen — het testen-ritueel dat je uit elke cursus kent.
+
+**2. Beschrijf gedrag, geen implementatie.** Jij bent de producteigenaar, niet de techneut. "Als een gebruiker een lege lijst heeft, toon dan een vriendelijke uitleg met een startknop" werkt beter dan gokken naar technische termen. Het platform kiest de implementatie; jij bewaakt de ervaring.
+
+**3. Test na élke wijziging de hoofdflow.** Dertig seconden klikken door je kernfunctie. Regressies (iets dat werkte en nu stuk is) zijn bij AI-generatie normaal — vroeg gevonden zijn ze één prompt, laat gevonden een archeologische opgraving.
+
+## Als het misgaat (en dat gaat het)
+
+Het platform bouwt soms iets heel anders dan je bedoelde, of raakt in een fix-lus waarin elke reparatie iets nieuws breekt. Het escalatie-recept:
+
+1. **Herformuleer met een voorbeeld:** "Zoals het nu is: [wat je ziet]. Zoals het moet: [concreet voorbeeld, desnoods een schets of screenshot — Lovable leest afbeeldingen]"
+2. **Vraag om diagnose vóór reparatie:** "Repareer nog niets. Leg eerst uit waarom [probleem] gebeurt" — het antwoord stuurt je volgende prompt
+3. **De noodrem: rol terug.** Lovable bewaart versies; teruggaan naar de laatste goede versie en het anders aanvliegen is vaak sneller (en goedkoper) dan een zesde fix-poging. Verlies-nemen is een vaardigheid
+
+## De structuur-truc: een Knowledge-bestand
+
+Lovable ondersteunt projectkennis (instructies die bij élke prompt meegaan — herken je de system prompt?). Vul hem meteen:
+
+```
+- Alle interface-tekst in het Nederlands, je-vorm
+- Stijl: [je keuzes], consistent op elke pagina
+- Elke pagina werkt op mobiel
+- Foutmeldingen zijn vriendelijk en concreet, nooit technisch
+```
+
+Vier regels die je anders in tien losse prompts had moeten herhalen.
+
+> **Pro tip:** bouw eerst de hele app met nep-data ("toon vijf voorbeeld-projecten") en koppel pas in les 5 de echte database. Zo scheid je twee soorten problemen: interface-problemen (goedkoop, snel itereren) en data-problemen (vragen zorgvuldigheid). Platformen verleiden je om alles tegelijk te doen — de gefaseerde route is bij elke serieuze app sneller gebleken. Eerst het toneel, dan de waarheid.
+
+## Samenvatting
+
+- De openingsprompt bepaalt het skelet: kernflow concreet, stijl expliciet, en een harde NIET-lijst
+- Discipline wint: één wijziging per prompt, gedrag beschrijven in plaats van techniek, na elke stap de hoofdflow testen
+- Bij problemen: voorbeeld geven → diagnose vragen → durven terugrollen; en projectkennis vullen tegen herhaal-prompts
+
+## Opdracht
+
+Bouw versie 1 van je app: openingsprompt, projectkennis, en maximaal vijftien iteratie-prompts. Werk met nep-data. Doorloop daarna je kernflow als de doelgroep-persoon uit les 1 — noteer de drie grootste haperingen, maar repareer ze nog niet. Twee daarvan lossen we in les 4 op met preciezer gereedschap.

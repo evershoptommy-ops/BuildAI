@@ -1,0 +1,50 @@
+# Testing and debugging your extension
+
+There will come a moment when your extension "suddenly" stops working. In this lesson you'll learn the three places where Chrome tells you exactly what's wrong — and the fixed sequence for solving any problem.
+
+## The three places to look
+
+**1. The popup console.** Right-click your open popup → **Inspect**. All errors from `popup.js` show up here, including failed API calls.
+
+**2. The extensions page.** On `chrome://extensions`, a red **Errors** button appears next to your extension the moment the manifest or load process fails.
+
+**3. The Network tab.** In that same inspect view, the Network tab shows every request to the Claude API: what you sent, what came back, and the status code.
+
+## The fixed debug sequence
+
+If something isn't working, always walk through these steps:
+
+1. **Reload.** 80% of "bugs" are just an extension that hasn't been reloaded. Reload it on chrome://extensions and close/reopen the popup.
+2. **Read the console.** Is there a red line? Copy it exactly.
+3. **Hand it to Claude.** Paste the error into Claude Code with the question: *"I'm getting this error in my extension, here's popup.js — what's wrong?"*
+4. **Check the network.** No console error but also no result? Check the Network tab to see whether the API call is even going out, and what status code it returns.
+
+## The status codes you'll run into
+
+- `401` — your API key is wrong or wasn't sent
+- `400` — your request is malformed (often a typo in the JSON or input that's too large)
+- `429` — too many requests in a row; wait a bit
+- `529` — Anthropic is overloaded; try again
+
+Build a human-friendly message for each of these. Ask Claude:
+
+```
+Catch status codes 401, 400, 429, and 529 in popup.js and show a
+clear, user-friendly message for each one.
+```
+
+## Test like a user, not like a builder
+
+You know how your tool is supposed to work — your future customer doesn't. So test it wrong on purpose: click the button without a selection, select a single word, select an entire page, enter a space as the API key. Every crash you catch now is one your customer never will.
+
+> **Pro tip:** keep a file called `bugs.md` in your project folder. Every bug you fix gets logged in one line: symptom → cause. On your next extension, you'll solve the same bugs in seconds — and that list becomes gold once you start building tools for clients.
+
+## Recap
+
+- The popup console, the Errors button on chrome://extensions, and the Network tab together always tell you what's wrong
+- Fixed sequence: reload → read the console → hand the error to Claude → check the network
+- Catch API status codes with human-friendly messages, and deliberately test broken behavior
+
+## Assignment
+
+Break your extension on purpose in three ways (wrong key, no selection, a typo in popup.js) and fix all three using the debug sequence. Log them in bugs.md. Anyone who can fix their own tool can sell it too.

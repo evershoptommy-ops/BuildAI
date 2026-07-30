@@ -1,0 +1,58 @@
+# Google Maps scrapen met Python
+
+Voor lokale B2B-leads is Google Maps de rijkste bron die er bestaat: elk bedrijf met een vestiging staat erin, mét reviews, website, telefoonnummer en openingstijden. Vandaag bouw je de vind-fase van je machine.
+
+## De slimme route: de officiële API en Apify
+
+"Scrapen" hoeft niet te betekenen dat jij HTML zit te ontleden. Twee volwassen routes:
+
+**Route 1: Google Places API (officieel).** Google's eigen API geeft je per zoekopdracht bedrijfsgegevens: naam, adres, website, telefoonnummer, rating, aantal reviews. Gratis maandelijks tegoed dat voor onze schaal ruim volstaat; daarboven betaal je per duizend opvragingen. Voordeel: officieel, stabiel, netjes. Beperking: maximaal 60 resultaten per zoekopdracht — daarom werk je met een raster van deelgebieden.
+
+**Route 2: Apify Google Maps Scraper.** Voor grotere volumes of extra velden (e-mailadressen van de website, meer reviews): een kant-en-klare scraper op het Apify-platform (~$0,004 per plek). Geen onderhoud, zij dragen het anti-blokkade-werk. Deze route gebruik je in les 3 ook voor LinkedIn — één platform, meerdere bronnen.
+
+Start met de Places API: leerzamer en gratis. Schakel naar Apify zodra volume of velden erom vragen.
+
+## Bouwen: de vind-module
+
+```
+Schrijf vind_bedrijven.py:
+- input: config.json (uit les 1): zoektermen ["restaurant"], regio's
+  ["Eindhoven", "Helmond", ...], en filters
+- per zoekterm × regio: Places API text search, pagineer volledig
+- verzamel per bedrijf: naam, adres, plaats, website, telefoon,
+  rating, review-aantal, place_id
+- DEDUPLICEER op place_id (regio's overlappen!)
+- filter hard in code: heeft website ja/nee, rating-range,
+  minimaal aantal reviews (uit config)
+- output: append naar leads_ruw.jsonl, sla place_id's op in
+  gezien.json zodat morgen alleen nieuwe bedrijven doorkomen
+```
+
+Dat laatste bestand — `gezien.json` — maakt van een eenmalige scrape een dagelijkse verse aanvoer: elke run levert alleen bedrijven op die je nog niet kende. Het idempotentie-principe, nu als product-feature.
+
+## De signalen zitten al in deze data
+
+Kijk nog eens naar je waarneembare signalen uit les 1 — een verrassend deel zit al in deze eerste oogst:
+
+- **Geen website** bij een bedrijf met 80 reviews → gouden lead voor een webbouwer
+- **Rating 4,8 met 200+ reviews** → drukke zaak, waarschijnlijk telefonisch overbelast (hallo, voice-agent-dienst)
+- **Lage rating** → kandidaat voor reputatie/review-diensten
+- **Review-teksten zelf** (via de details-API): klachten over bereikbaarheid, wachttijden, verouderde info — letterlijke koopsignalen in mensentaal
+
+Sla daarom bij veelbelovende bedrijven ook de laatste vijf review-teksten op: les 5 laat Claude er goud uit vissen.
+
+## Netjes blijven
+
+De regels uit les 1 in de praktijk: gebruik je eigen API-sleutel met een uitgavenlimiet (Google Cloud Console → budget alert), respecteer de rate limits (de client-libraries doen dit grotendeels voor je), en cache resultaten — dezelfde zoekopdracht twee keer op een dag afvuren is verspilling van tegoed en beleefdheid.
+
+> **Pro tip:** zoek per regio met meerdere synoniemen en aangrenzende categorieën ("kapper", "kapsalon", "barbershop", "haarstudio") — Google Maps categoriseert wispelturig en elke term vangt een nét andere populatie. En bewaar bij elke lead de zoekterm waarmee hij gevonden is: als straks blijkt dat "barbershop"-leads drie keer beter converteren dan "kapsalon"-leads, is dat één groupby in je data — en een direct bijstuurbare machine.
+
+## Samenvatting
+
+- Google Places API (officieel, gratis tegoed) voor de start; Apify voor volume en extra velden — nooit zelf HTML ontleden
+- Dedupliceren op place_id plus een gezien.json maakt er een dagelijkse verse-leads-machine van
+- De eerste signalen (geen website, review-aantallen, klacht-teksten) zitten al in deze data — sla ze op voor de kwalificatie
+
+## Opdracht
+
+Bouw vind_bedrijven.py voor jouw doelprofiel en draai hem op drie regio's. Bekijk de eerste vijftig leads met de hand: hoeveel passen op het oog bij je profiel? Noteer welke velden je mist voor een goed oordeel — die lijst is je boodschappenbriefje voor de verrijking in les 3 en 4.

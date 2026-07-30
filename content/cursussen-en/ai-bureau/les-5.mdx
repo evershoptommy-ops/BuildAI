@@ -1,0 +1,73 @@
+# Writing proposals that convert
+
+The proposal is the moment where most agency deals die — not because of the price, but because of the document itself: sent too late, too technical, too many options, too little certainty. Today you'll build the proposal system that closes deals instead of creating hesitation.
+
+## The truth about proposals: won before you write them
+
+A proposal should be a **confirmation** of what's already been agreed in the conversation — not an opening bid in a negotiation. The rule: never send a proposal without having heard and summarized these four things in the conversation:
+
+1. The problem in their words and its cost ("so about six hours a week go into...")
+2. What success looks like to them (the measurement point!)
+3. Who decides and what the decision process looks like
+4. The budget range, at least as a bandwidth ("projects like this run between X and Y — is that the order of magnitude you're thinking of?")
+
+Anyone who doesn't dare ask these four writes proposals like lottery tickets. And the closing line of the conversation: *"I'll send you the proposal on Wednesday — shall we set up fifteen minutes on Friday to go through it together?"* Scheduling the walkthrough before you send the proposal is the strongest conversion trick there is: no proposal disappears into a drawer ever again.
+
+## The structure: their story, then your offer
+
+```
+1. THE SITUATION (½ page): their problem, in their words from the
+   conversation, with the cost quantified. This is the most
+   important section — the client should think "they really
+   understood this"
+2. THE RESULT: what things look like after the project, in
+   measurement points ("within 6 weeks: [system] live, measured
+   against [criteria]")
+3. THE APPROACH: your lesson-3 package, in phases with
+   deliverables per phase — concrete enough to build confidence,
+   not so detailed that it becomes a technical document
+4. THE INVESTMENT: one recommended option (see below), payment
+   schedule, and the payback calculation right next to it
+5. GUARANTEES: the measurement-point evaluation (lesson 4!),
+   guarantees, what happens if it falls short
+6. PRACTICAL DETAILS: timeline, what you need from the client,
+   validity (14 days — really), next step (one sentence, one action)
+```
+
+Length: 3-4 pages. Every page beyond that is hesitation; every technical appendix is a question you should have answered in the conversation.
+
+## One recommendation, not a menu
+
+In the proposal, present **one recommended route** ("based on our conversation, we recommend package X, phased as follows") — possibly with one smaller fallback option. The three-package psychology is for your website and your menu (lesson 3); in the proposal, the client has already chosen to talk to *you*, and every extra option reopens the doubt. Advising is the service; letting them choose is avoiding it.
+
+## Claude as your proposal factory
+
+This is where your prompt engineering craft pays off in agency speed:
+
+```
+Build a proposal template following the six sections + a prompt
+that fills it in from my conversation notes:
+
+<template>[your six-section A4 layout, brand style]</template>
+<conversation_notes>[problem in their words, numbers, measurement
+points, decision-maker, budget signal]</conversation_notes>
+<package>[the lesson-3 A4 of the recommended package]</package>
+
+Rules: section 1 uses ONLY phrasing from the notes. No jargon
+(lesson-5 translation ritual). The payback calculation next to
+the price. English, formal tone.
+```
+
+From conversation notes to draft proposal: ten minutes. Your work shifts to where it belongs: the conversation beforehand and the follow-through afterward. Sending proposals within 24 hours of the conversation — while your competitor still "needs to sit down and get to it" — wins deals on speed alone.
+
+> **Pro tip:** put a concrete start date in every proposal ("if approved before [date], we start on [date]") instead of a timeline promise. This has two effects: it makes the project real (the client sees it in their calendar), and it creates honest urgency — your calendar isn't a pressure tactic but a fact, and capacity filling up *is* scarcity without any tricks. "Could we also start in September?" is a buying question; silence after a vague timeline is not.
+
+## Recap
+
+- The proposal confirms what the conversation already decided: four questions asked, walkthrough scheduled before sending
+- Six sections, 3-4 pages, their story first, one recommended route, and the payback calculation next to the price
+- Claude fills your template from conversation notes in ten minutes — send within 24 hours, with a concrete start date
+
+## Assignment
+
+Build your proposal template and the fill-in prompt. Use it to write a complete practice proposal for your proof-of-concept client from lesson 4 (fictional or real) — including the four conversation insights you made up or gathered. Read it as the decision-maker: would you sign, or do you still have a question? Every question that comes up belongs in the conversation or the template — not in the client's head.

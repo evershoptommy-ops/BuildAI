@@ -1,0 +1,64 @@
+# Sub-agents bouwen: taakverdeling
+
+Eén orchestrator die alles beslist wordt bij groeiende taken een flessenhals. De oplossing is dezelfde als in elk bedrijf: delegeren aan specialisten. In deze les splits je je agent op in sub-agents.
+
+## Wanneer heb je sub-agents nodig?
+
+Herken de signalen:
+
+- Je directive wordt langer dan een A4 en bevat eigenlijk twee verschillende processen
+- De orchestrator maakt slechtere keuzes omdat zijn context vol zit met details van deelstappen
+- Verschillende delen van de taak hebben verschillende regels ("nieuws selecteren" mag creatief zijn, "mail versturen" absoluut niet)
+
+Vuistregel: **één agent per verantwoordelijkheid**, net als bij de scripts.
+
+## De architectuur: hoofdagent + specialisten
+
+```
+hoofdagent (dirigent)
+├── sub-agent: verzamelaar   → haalt en filtert nieuws
+├── sub-agent: schrijver     → vat samen en redigeert
+└── sub-agent: verzender     → controleert en verstuurt
+```
+
+De hoofdagent kent alleen de grote lijn: "verzamelaar, geef me de artikelen van vandaag" — en krijgt een eindresultaat terug. Hoe de verzamelaar dat intern aanpakt (welke feeds, welke filters, welke herstelpogingen) blijft binnen de verzamelaar.
+
+## Sub-agents zijn gewoon... agents
+
+Het mooie: een sub-agent is technisch identiek aan wat je al hebt. Eigen directive, eigen scriptjes, eigen aanroep naar Claude. De hoofdagent roept hem aan zoals hij een script aanroept:
+
+```
+python subagents/verzamelaar/agent.py --opdracht "artikelen laatste 24 uur"
+```
+
+En de sub-agent antwoordt volgens hetzelfde JSON-contract als elk script: `{"status": "ok", "resultaat": ...}`. Voor de hoofdagent is een sub-agent gewoon een slim script.
+
+## Context-isolatie: het echte voordeel
+
+Elke sub-agent begint met een schone, kleine context: alleen zijn eigen directive en zijn eigen taak. Geen ruis van de andere deeltaken. Dat betekent:
+
+- **Betere beslissingen** — de schrijver wordt niet afgeleid door verzend-regels
+- **Lagere kosten** — drie kleine contexten zijn goedkoper dan één opgeblazen context
+- **Parallel werk** — verzamelaar en archiveerder kunnen tegelijk draaien
+
+## Bouw het met Claude Code
+
+```
+Herstructureer mijn agent: maak een map subagents/ met verzamelaar/,
+schrijver/ en verzender/, elk met een eigen directive.md en agent.py
+volgens hetzelfde patroon als de hoofdagent. De hoofdagent roept
+sub-agents aan via subprocess en behandelt hun JSON-antwoord exact
+zoals script-output.
+```
+
+> **Pro tip:** geef sub-agents nooit rechtstreeks toegang tot elkaars werk — alles loopt via de hoofdagent. De verleiding is om de schrijver "even" de output-map van de verzamelaar te laten lezen. Doe het niet: zodra agents elkaars interne bestanden kennen, kun je er geen één meer los aanpassen of vervangen. Via de hoofdagent = vervangbaar en testbaar.
+
+## Samenvatting
+
+- Splits op zodra één orchestrator meerdere verantwoordelijkheden of tegenstrijdige regels draagt
+- Een sub-agent is een gewone agent die zich voor de hoofdagent gedraagt als een slim script (zelfde JSON-contract)
+- Context-isolatie geeft betere beslissingen, lagere kosten en parallelliseerbaarheid
+
+## Opdracht
+
+Splits jouw agent in minimaal twee sub-agents met elk een eigen directive. Draai de hoofdagent en vergelijk het logboek met de oude situatie: zie je dat elke beslissing nu genomen wordt met alleen relevante context?

@@ -1,0 +1,70 @@
+# Fetching and Analyzing SERP Data with Claude
+
+Whoever ranks in position 1 determines what it takes to get there. In this lesson, your agent learns to read the search results itself: what kind of content wins, and why?
+
+## More Than Ten Blue Links
+
+The SERP response from lesson 1 contains much more than positions. For each keyword, you also see:
+
+- **SERP features:** is there a featured snippet, a "people also ask" block, a local pack, shopping results?
+- **Per result:** title, description, URL structure, and whether it's a homepage or a deep page
+
+Those features are strategic information. A local pack means: Google sees local intent — a nationwide page will never win this one. A featured snippet means: there's an opportunity to grab "position 0" with a sharply worded answer.
+
+## The Analysis Script
+
+```
+Write serp_analyse.py using dfs_client:
+- input: --keyword "accounting software freelancer"
+- fetch the full SERP (top 20)
+- extract per result: position, title, url, domain, type
+  (homepage/category/article), and present SERP features
+- output: compact JSON, ready for analysis
+```
+
+## Claude as SEO Strategist
+
+Now for the thinking work. Send the compact SERP data to Claude with a prompt that puts it to work as an analyst:
+
+```
+You are an SEO strategist. Here is the top 20 on Google for
+"[keyword]", plus the SERP features.
+
+Analyze:
+1. Dominant content type: what kind of pages win here?
+   (comparison sites, product pages, blogs, tools?)
+2. Search intent according to Google: what does Google think the
+   searcher wants?
+3. Weak spots: positions 5-15 with mediocre titles or outdated
+   content that a better page could outrank
+4. Featured snippet opportunity: yes/no, and which format
+   (list/table/definition)
+5. Advice in 3 sentences: what should a new page be and have
+   to realistically reach top 5 here?
+```
+
+This is the analysis work agencies charge hours for — and it gets better the cleaner your data extraction is (the lesson 6 principle: filter before you think).
+
+## Batch: Analyze Your Entire Cluster List
+
+The real power comes from combining this with lesson 3: run the SERP analysis for the top keyword of *every* cluster:
+
+```
+Write batch_serp.py that, for each cluster in onderzoek_[seed].json,
+takes the highest-volume keyword, runs serp_analyse.py, adds the
+Claude analysis, and bundles everything into strategie_[seed].json
+```
+
+Result: for each cluster, you now know the winning content type, the intent, and the opportunity. That's no longer a keyword list — that's a content strategy.
+
+> **Pro tip:** when analyzing, pay extra attention to the ratio of homepages versus deep pages in the top 10. If homepages win, it's an authority keyword that's hard to break into with content alone — if articles and comparison sites win, there's room for anyone with better content. Have Claude explicitly call out that ratio; it's the fastest feasibility indicator there is.
+
+## Recap
+
+- The SERP contains strategy: features (snippet, local pack) and the nature of the winning pages reveal the intent
+- First extract compactly (script), then analyze (Claude as SEO strategist with a fixed five-point brief)
+- Combined with the clusters from lesson 3, you get a concrete, well-founded content strategy for each topic
+
+## Assignment
+
+Run the batch analysis on your clusters from lesson 3. Pick the cluster with the best combination of volume and weak competition — can you explain in one paragraph which page you would build and why it would win? Then your agent has done its job.

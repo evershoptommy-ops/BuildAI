@@ -1,0 +1,58 @@
+# TikTok API koppelen: authenticatie en permissions
+
+De eerste van de drie platform-koppelingen — en meteen de leerzaamste, want TikTok's OAuth-flow leert je het patroon dat de andere twee ook volgen. Aan het einde van deze les kan je agent namens jouw account posten en cijfers lezen, met tokens die zichzelf verversen.
+
+## De TikTok developer-omgeving
+
+Ga naar developers.tiktok.com en maak een developer-account. Daarbinnen registreer je een **app** — de identiteit waarmee jouw agent zich bij TikTok meldt. Bij de registratie kies je scopes (permissies); voor de agent heb je nodig:
+
+- `user.info.basic` — accountgegevens lezen
+- `video.publish` / `video.upload` — de Content Posting API (publiceren)
+- `video.list` — je eigen video's en hun basisgegevens ophalen
+
+Nieuwe apps starten in sandbox/unaudited-modus: functioneel maar met beperkingen (uploads kunnen bijvoorbeeld als privé/concept binnenkomen). Bouw en test gewoon in die modus; vraag de audit aan zodra je flow stabiel is — met een werkende demo is die aanvraag een formaliteit.
+
+## OAuth begrijpen (één keer goed, drie keer profijt)
+
+Alle drie de platformen gebruiken OAuth 2.0. Het patroon:
+
+1. **Autorisatie:** jij (de accounteigenaar) logt éénmalig in via een TikTok-toestemmingsscherm en geeft jouw app de gevraagde scopes
+2. **Tokens:** de app ontvangt een `access_token` (kort geldig, ±24 uur bij TikTok) en een `refresh_token` (langer geldig) waarmee nieuwe access tokens gehaald worden
+3. **Verversen:** je agent ververst tokens automatisch vóór ze verlopen — dit is het deel dat hobbyprojecten overslaan en waar ze op stuklopen
+
+## De koppeling bouwen
+
+```
+Bouw tiktok_client.py met Claude Code:
+
+- Eenmalige autorisatie-flow: start een lokale callback-server,
+  open de TikTok-autorisatie-URL, vang de code op en wissel hem in
+  voor tokens; sla tokens op in geheugen/tokens_tiktok.json
+- Token-management: check vóór elke API-call de vervaltijd, ververs
+  automatisch met de refresh token, log elke verversing
+- Functies (dunne wrappers, geen logica):
+  - upload_video(pad, caption, privacy) via de Content Posting API
+    (init → chunks uploaden → publiceren)
+  - get_eigen_videos(limit) — id's, beschrijvingen, aanmaakdatum
+  - get_video_stats(video_id) — views, likes, comments, shares
+- Foutafhandeling: rate limits met backoff, verlopen refresh token →
+  duidelijke melding "herautorisatie nodig" (nooit stil falen)
+```
+
+Test de keten: autoriseer, upload een testvideo als privé, haal zijn stats op. Werkt dat drieluik, dan is de koppeling af.
+
+## Veiligheid: tokens zijn sleutels
+
+De tokens in `geheugen/tokens_tiktok.json` geven volledige publicatiemacht over je account. Behandel ze zo: het bestand staat in `.gitignore` (nooit in een repository), rechten op het bestand beperkt, en op een server liever in een secrets-manager of environment-variabelen. En de grondwet-regel uit les 1 geldt hier concreet: het upload-script controleert vóór elke publicatie of de laatste-blik-klep (of de `STOP`-noodstop) actief is.
+
+> **Pro tip:** bouw vandaag ook `check_koppelingen.py` — een mini-script dat voor elk platform één onschuldige call doet (profielinfo ophalen) en rapporteert: ✓ werkt / ✗ token verlopen / ✗ API onbereikbaar. Draai het als eerste stap van elke agent-dagcyclus. API-koppelingen falen zelden op het moment dat je kijkt en altijd op dag veertien om 6 uur 's ochtends — dit ene script maakt het verschil tussen "de agent mailde dat TikTok heraut­orisatie nodig heeft" en drie dagen niet-gepubliceerde content ontdekken.
+
+## Samenvatting
+
+- Registreer een app op developers.tiktok.com met de publish- en list-scopes; sandbox-modus is prima om in te bouwen, audit volgt later
+- OAuth-patroon: eenmalig autoriseren → access + refresh tokens → automatisch verversen vóór verval — dit patroon hergebruik je bij Instagram en Facebook
+- Tokens zijn sleutels: buiten git houden, en elke publicatie-call checkt eerst de klep en de noodstop
+
+## Opdracht
+
+Bouw tiktok_client.py, doorloop de autorisatie en test het drieluik: privé-testvideo uploaden, je videolijst ophalen, stats van één video lezen. Bouw daarna check_koppelingen.py met TikTok als eerste deelnemer — Instagram en Facebook schuiven er in les 3 en 4 bij aan.

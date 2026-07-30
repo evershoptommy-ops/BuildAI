@@ -1,0 +1,44 @@
+# Voice agents explained: architecture and possibilities
+
+A phone that answers itself, talks to customers and books appointments — that's no longer science fiction, but a stack of APIs you'll be able to connect after this course. First: how does such a system work, and what can it *really* do?
+
+## The chain of an AI phone call
+
+Every voice conversation continuously runs through four steps, in a loop:
+
+1. **Telephony** — the call itself: someone dials a number, audio streams in (Twilio, lesson 4)
+2. **Speech-to-text** — the audio is converted to text live (Deepgram or similar)
+3. **The brain** — Claude reads the text, decides what should be said or done (your specialty by now)
+4. **Text-to-speech** — the answer becomes a natural voice (ElevenLabs, lessons 2–3)
+
+And that loop has to be **fast**: everything together under ~1 second, otherwise the conversation feels like talking over a satellite link. That latency requirement is the big difference from everything you've built before — and the reason the architecture choice in this course matters so much.
+
+## Build it yourself or use a platform?
+
+You can wire the four steps together yourself (educational, maximum control, lots of latency tuning) — or use a **conversational platform** that has already optimized the chain. ElevenLabs has one of its own (Conversational AI), and that's the route we take: you configure the voice, the knowledge, the tools and the conversation rules; the platform handles the milliseconds. That way you spend your time on what the conversation *does* instead of on audio plumbing — and the end result is more professional for it.
+
+So what's left to build? Everything that makes the conversation valuable: the conversation flow (lesson 5), the calendar integration (lesson 6) and the business integration. The platform is the receptionist; you build her job description.
+
+## What a voice agent does well today
+
+Realistic expectations sell better than hype:
+
+- **Strong:** booking and rescheduling appointments, frequently asked questions, opening hours and availability, taking orders following a fixed pattern, qualifying leads with a short questionnaire, taking callback requests
+- **Weak:** emotional conversations, complaint handling, anything requiring improvisation outside the script
+- **The golden rule:** the agent must be able to **transfer the call or take a callback request** flawlessly — the human escape hatch matters even more in voice than in chat, because a stuck caller hangs up and dials the competitor
+
+## Why this is commercially interesting
+
+Do the math for a dental practice: the front-desk assistant spends 30–40% of her day on the phone, mostly appointment traffic. Outside opening hours, missed calls go straight to voicemail — and 70% of callers leave no message and call someone else. A voice agent that answers 24/7 and books appointments literally fills the calendar while the practice is closed. The same math applies to hair salons, restaurants (reservations!), garages and trade businesses. Lesson 8 works out the pricing.
+
+> **Pro tip:** start this course by making phone calls. Seriously — call three businesses in your area outside opening hours and listen to what happens: voicemail, endless ringing, or a recording saying "we're available on weekdays". Each of those three calls is a sales opportunity you'll be able to fill in eight lessons — and you'll know exactly what the status quo sounds like that your agent is competing against.
+
+## Recap
+
+- Voice = telephony → speech-to-text → Claude → text-to-speech, in a loop under one second
+- We build on a conversational platform (ElevenLabs) and invest our time in flow, tools and integrations — where the value is
+- Strong at structured conversations (appointments, FAQ, qualification); the human escape hatch is sacred
+
+## Assignment
+
+Do the three-phone-calls test outside opening hours and note what happened for each business. Then pick the industry for your course project (hair salon, dentist, restaurant — or something from your own network) and write out five phone conversations the agent must handle, including one where the caller wants something unexpected. Those five scripts are your yardstick for the whole course.

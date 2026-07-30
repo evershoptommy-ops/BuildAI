@@ -1,0 +1,69 @@
+# Error Handling and Validation in MCP
+
+A server that only works when everything goes right is a demo. In this lesson, you'll make your server mature: every conceivable error gets a response that Claude — and therefore the user — can actually work with.
+
+## The golden principle: errors are information too
+
+In MCP, your error message goes back into Claude's context. Claude can actually *do* something with a good message: retry, ask the user for clarification, choose a different tool. So a good error isn't a confession — it's a signpost:
+
+```typescript
+// Weak: Claude and the user are left empty-handed
+throw new Error("Request failed")
+
+// Strong: Claude knows what the next step is
+return {
+  content: [{
+    type: "text",
+    text: "The accounting API rejected the date '2026-13-01' (month 13 doesn't exist). " +
+          "Ask the user for a valid date in YYYY-MM-DD format.",
+  }],
+  isError: true,
+}
+```
+
+The `isError: true` field marks the result as an error within the protocol, while the text tells Claude how to proceed.
+
+## The three lines of defense
+
+**Line 1: the schema (zod).** Catch as much as possible before your handler even runs:
+
+```typescript
+{
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Format: YYYY-MM-DD"),
+  limit: z.number().int().min(1).max(50).default(10),
+}
+```
+
+**Line 2: logical validation in the handler.** The schema doesn't know that an end date should come after a start date, or that customer number 999 doesn't exist. You handle those checks, with specific messages.
+
+**Line 3: the safety net around everything.** External systems fail in ways you can't anticipate. Wrap every handler in a try/catch that *always* returns a clean MCP response:
+
+```typescript
+try {
+  // ... the actual logic
+} catch (e) {
+  console.error("get_weather failed:", e)  // detail to stderr, for you
+  return {
+    content: [{ type: "text", text: "The weather service is temporarily unreachable. Please try again in a minute." }],
+    isError: true,
+  }
+}
+```
+
+Notice the split: the **technical details** go to stderr (your log), the **actionable message** goes to Claude. Stack traces in the context help no one and leak internal paths.
+
+## Validate what comes back too
+
+The external API can say 200 OK and still deliver nonsense: an empty object, an outdated format, an error page as JSON. Check the shape of the response before you process it — a `data?.daily?.time` that turns out to be undefined is something you want to catch at the source, not three lines later as a cryptic crash.
+
+> **Pro tip:** create a small helper file, errors.ts, with a single function errorResponse(message: string) that builds the isError object, and use it everywhere. Consistent error shape means: one place to improve things, and logs you can actually search. Copy this file into every server you build.
+
+## Recap
+
+- Error messages go into Claude's context — make them actionable (what went wrong + what's the next step), with isError: true
+- Three lines of defense: zod schema, logical validation in the handler, and a try/catch safety net that never crashes bare
+- Technical details go to stderr for you; a clean message goes to Claude; and validate the response from external APIs too
+
+## Assignment
+
+Arm your integration server from lesson 6 with the three lines of defense. Then test five sabotages: invalid format, impossible logic (end date before start date), API unreachable (turn off your wifi), empty response, and a timeout. Every sabotage should end in a message that lets Claude meaningfully help the user move forward.

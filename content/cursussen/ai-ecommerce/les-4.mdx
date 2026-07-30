@@ -1,0 +1,59 @@
+# Pinterest-contentpipeline bouwen
+
+Pinterest is het best bewaarde geheim van e-commerce-marketing: bezoekers komen er met koopintentie ("ideeën voor de babykamer"), content blijft er maanden werken (geen 24-uurs-feed zoals Instagram), en de concurrentie slaapt. Vandaag bouw je de pipeline die er wekelijks verse pins in pompt — vrijwel zonder handwerk.
+
+## Waarom Pinterest voor webshops werkt
+
+De cijfers uit de praktijk (de €250k-winkel haalt er een serieus deel van zijn organische verkeer): een goede pin genereert 6-12 maanden lang klikken, pins met producten linken rechtstreeks naar de productpagina, en de zoekmachine-achtige werking betekent dat SEO-denken (les 3!) hier hergebruikt wordt. Pinterest is geen social platform maar een **visuele zoekmachine met kooplust** — en dat maakt het automatiseerbaar op een manier die Instagram nooit wordt.
+
+## De pipeline-architectuur
+
+```
+producten + collecties (Shopify)
+  → pin-concepten genereren (Claude: welke invalshoeken?)
+  → beelden samenstellen (template + productfoto)
+  → titels & beschrijvingen (SEO-stijl)
+  → publiceren via de Pinterest API
+  → wekelijkse cron + resultaten terug in het dashboard
+```
+
+## Stap 1: van product naar pin-concepten
+
+Eén product is meerdere pins. Laat Claude per product invalshoeken bedenken:
+
+```
+Product: [titel, beschrijving, categorie, prijs]
+Bedenk 4 pin-concepten met verschillende invalshoeken:
+- productfocus ("Wollen plaid terracotta")
+- context/lifestyle ("5 manieren om je bank herfstklaar te maken")
+- probleem-oplossing ("Koude avonden? ...")
+- seizoen/moment ("Cadeau-idee voor housewarming")
+Per concept: pin-titel (max 100 tekens, zoekwoord voorin),
+beschrijving (max 400, met 2-3 zoektermen), tekst-op-beeld (max 6 woorden)
+```
+
+Die spreiding is het geheim: het productfocus-pin vangt de gerichte zoeker, de lifestyle-varianten vangen de browser — en samen dekken ze het zoekgedrag op Pinterest af.
+
+## Stap 2: beelden op schaal
+
+Geen designer nodig; wel discipline. De werkbare route: **2-3 vaste templates** (in Canva of HTML/CSS-naar-afbeelding met Playwright — het PDF-trucje uit de SEO-cursus, nu voor pins): productfoto + tekstvlak + logo, in de 2:3-verhouding (1000×1500) die Pinterest beloont. Je script vult per concept de template met de productfoto (die heb je al in Shopify) en de tekst-op-beeld. Consistente templates zijn bovendien merkopbouw: jouw pins worden herkenbaar in de feed.
+
+## Stap 3: publiceren via de API
+
+Pinterest heeft een nette API: apps.pinterest.com → app aanmaken → OAuth. Je script publiceert per pin: het beeld, de titel/beschrijving, het **doel-URL** (de productpagina — mét UTM-tags zodat je in Shopify ziet wat Pinterest oplevert) en het juiste bord. Borden organiseer je per categorie/thema ("Woonkamer inspiratie", niet "Onze producten") — Pinterest beloont thematische consistentie.
+
+## Het ritme: druppelen, niet dumpen
+
+Pinterest beloont regelmaat boven volume: **5-15 pins per week, gespreid**, verslaat 100 pins op één dag (die het algoritme als spam leest). Je cron-job pakt wekelijks een mix: nieuwe producten, seizoensrelevante herhalers (hetzelfde product, verse pin — mag en werkt), en de best presterende concepten in nieuwe varianten. De wachtrij-architectuur die je kent, met een kalendertwist: seizoenscontent 45-60 dagen vóór het moment pinnen — Pinterest-gebruikers plannen vooruit (kerstpins renderen vanaf oktober).
+
+> **Pro tip:** kijk maandelijks in de Pinterest-analytics welke pins outbound clicks leveren (niet impressies — kliks naar je winkel zijn de enige metric die telt) en voer de top-10 terug in je concepten-prompt als few-shot-voorbeelden: "pins in deze stijl presteren het best bij ons publiek". De pipeline gaat dan vanzelf meer maken van wat werkt — je eigen feedback-lus, het patroon dat je uit elke cursus kent, hier toegepast op gratis verkeer dat maanden blijft stromen.
+
+## Samenvatting
+
+- Pinterest is een visuele zoekmachine met koopintentie: content werkt maanden en SEO-denken wordt hergebruikt
+- Pipeline: 4 invalshoeken per product (Claude) → vaste templates (2:3) → API-publicatie met UTM's → wekelijkse druppel-cron
+- Ritme en seizoen winnen: 5-15 pins/week gespreid, seizoenscontent 45-60 dagen vooruit, en maandelijks de klik-toppers terugvoeren als voorbeelden
+
+## Opdracht
+
+Zet de Pinterest-app en twee beeld-templates op, genereer concepten voor tien producten (40 pins) en publiceer de eerste week-batch via de API. Plan de cron. Noteer over vier weken de eerste outbound-click-cijfers in je dashboard — en vergelijk over drie maanden eens wat een uur Pinterest-pipeline-onderhoud oplevert versus een uur Instagram-posten. Die vergelijking wint Pinterest vrijwel altijd.

@@ -1,0 +1,56 @@
+# Automatically publishing to TikTok and Instagram via API
+
+The videos are rolling out of the machine — now for the final stretch: publishing without manual work. In this lesson, you'll connect the official APIs of TikTok and Instagram, with an honest explanation of what they allow, and build the publish module that handles caption, hashtags, and scheduling.
+
+## The reality of the publishing APIs
+
+Both platforms have official routes, both with conditions:
+
+**TikTok — Content Posting API.** Requires a developer account (developers.tiktok.com) and an app you register. New apps often start in an "unaudited" mode with restrictions (for example: uploads arrive as drafts/private until your app has passed a review). That's not a blocker but a path: you can build and test right away, and request the audit once your flow is working.
+
+**Instagram — Graph API.** Publishing is possible to a **Professional account** (Business or Creator) linked to a Facebook page, via a Meta developer app. Publishing Reels is a two-step process: creating a media container with a video URL (the video needs to be publicly reachable somewhere — temporary cloud storage is enough), and then publishing the container.
+
+Both APIs require a one-time click-through in developer portals. Expect an evening of setup frustration — that's part of the process, and once it's done, it's done.
+
+## Building the publish module
+
+```
+Build publish.py with Claude Code:
+
+- Config from .env: TIKTOK_ACCESS_TOKEN, IG_ACCESS_TOKEN, IG_USER_ID,
+  and an upload location for the public video URL (e.g. an
+  S3/R2 bucket or Supabase storage — I already have this from earlier
+  courses)
+- Function publish(video_path, caption, platforms):
+  TikTok: Content Posting API flow (init upload → chunks → publish
+  with caption and privacy setting)
+  Instagram: upload video to public storage → create media container
+  (REELS, video_url, caption) → poll status → publish
+- Caption generation: call Claude with the script + my caption rules
+  (first line = second hook, small question as closer, hashtag sets
+  per content pillar)
+- Log every publication in the production log (platform, post ID, timestamp)
+- Dry-run mode: everything except the actual publishing
+```
+
+The dry-run mode isn't a luxury: you want to be able to test the entire chain without accidentally filling your feed with test videos.
+
+## The alternative: a scheduling tool as a middle step
+
+If you don't want to (yet) dive into developer portals, a scheduling service with an API — Buffer, Late, etc. — is a solid middle step: your script pushes video + caption to their API, and they handle the platform connections. It costs a few dollars a month, saves you the app reviews, and your pipeline code stays nearly identical (only publish.py talks to a different API). For anyone planning to run this as a service for clients (lesson 12), this is often even the better route: connecting client accounts in Buffer is easier than arranging API access per client.
+
+## Timing: when to publish
+
+Don't treat timing as an afterthought: publish when *your* audience is active (your analytics show this per platform), not whenever your pipeline happens to finish. Practically: publish.py gets a `--schedule` flag that puts the video in a queue (a simple JSON file with the desired timestamp), and a separate cron call publishes whatever is ready. This queue becomes the heart of the autonomous daily production in lesson 10.
+
+> **Pro tip:** build a "final look" option into publish.py: for every publication without `--force`, the script first sends you a message (email or Telegram) with the video, caption, and scheduled time — and only publishes after your 👍 (or automatically after X hours with no response, your choice). This one human checkpoint costs you ten seconds per video and catches exactly the rare mistakes (wrong b-roll, awkward caption) that would otherwise go public. Full autonomy is the goal of lesson 10 — but a valve you *can* close beats not having one at all.
+
+## Recap
+
+- TikTok (Content Posting API) and Instagram (Graph API, via a public video URL) have official publishing routes — expect a one-time developer portal setup
+- publish.py bundles uploading, Claude-generated captions, logging, and a dry-run; a scheduling service (Buffer, etc.) is a fully viable alternative without portals
+- Publish at audience-active times via a queue, and keep a "final look" checkpoint for your peace of mind
+
+## Assignment
+
+Choose your route (official APIs or a scheduling service) and build publish.py with dry-run mode. Actually publish one finished video from your pipeline to one platform — with a Claude-generated caption. Check the production log: the entire chain from script to post ID should now be recorded there.

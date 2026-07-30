@@ -1,0 +1,65 @@
+# Prijsoptimalisatie automatiseren
+
+Prijs is de krachtigste knop van je winkel — één procent marge-verbetering gaat rechtstreeks naar de winst — en tegelijk de engste om aan te raken. Vandaag bouw je een prijs-agent die de analyse doet en voorstellen levert, binnen grenzen die jij in beton giet.
+
+## Eerst de grenzen (voor er ook maar één cijfer beweegt)
+
+Bij prijzen geldt de strengste versie van de mens-op-de-juiste-plek-regel. De agent **analyseert en stelt voor; een mens keurt en publiceert.** En daaronder liggen harde vloeren in code:
+
+```
+prijsregels.json (per categorie):
+- minimale marge: kostprijs × [factor] — NOOIT eronder
+- maximale wijziging per keer: ±10%
+- maximale frequentie: 1 wijziging per product per 2 weken
+- uitgesloten: cadeaubonnen, bundels, producten in lopende acties
+```
+
+Deze regels zijn geen prompt-instructies maar **code-checks** (laag 3!): een voorstel dat een regel raakt komt niet eens bij de mens — het wordt geweigerd mét reden. Prijzen is het domein waar "de AI deed iets raars" geen anekdote is maar een verliespost.
+
+## De databronnen van de prijs-agent
+
+- **Eigen verkoopdata (Shopify):** verkoopsnelheid per product, voorraad, marge, conversie per productpagina — de kern
+- **Concurrentie-prijzen:** via scraping-diensten of prijsvergelijkers-API's voor je belangrijkste 20-50 producten (niet alles — concurrentie-jagen op de hele catalogus maakt je een volger)
+- **Seizoen en voorraad-druk:** hoeveel weken voorraad ligt er, en komt het seizoen eraan of loopt het af?
+
+## De maandelijkse prijs-analyse
+
+```
+Per product(groep) krijgt Claude: verkoopsnelheid (12 weken),
+marge, voorraadweken, conversie, concurrentie-range, seizoenscontext.
+
+Analyseer en categoriseer:
+1. ONDERGEPRIJSD: verkoopt zeer snel + conversie ver boven
+   gemiddeld + onder concurrentie-range → test een verhoging
+2. OVERGEPRIJSD: trage verkoop + hoge paginabezoeken maar lage
+   conversie + boven de range → test verlaging óf betere pagina
+   (les 8-koppeling: soms is de prijs niet het probleem!)
+3. VOORRAADDRUK: te veel weken voorraad + seizoen loopt af →
+   afprijzings-kandidaat, met voorgestelde trap
+4. LATEN STAAN: de rest — en dat hoort de grootste groep te zijn
+
+Per voorstel: huidige prijs, voorstel, verwachte impact op
+marge én volume, onderbouwing in twee zinnen, risico.
+```
+
+Categorie 1 is waar het geld ligt en niemand durft: producten die zó goed lopen dat ze te goedkoop zijn. Een verhoging van €24,95 naar €27,95 bij gelijkblijvend volume is pure marge — en het gebeurt nooit zonder data-agent, want "het loopt toch goed?".
+
+## Testen: één trede tegelijk
+
+Prijstesten doe je als de voor/na-methode van les 8, met extra behoedzaamheid: één categorie of productgroep tegelijk, twee weken meten, en kijk naar **marge × volume** (niet alleen conversie — een verhoging die 5% volume kost maar 12% marge brengt, wint). Verwerk de uitkomsten terug in de agent-context: na een paar cycli kent je agent de prijselasticiteit van je eigen assortiment — kennis die geen concurrent kan kopiëren.
+
+## De psychologische laag
+
+Laat Claude bij elk voorstel ook de prijs-presentatie meenemen: ankering (adviesprijs doorgestreept — mits echt en aantoonbaar, de ACM handhaaft op nep-kortingen), charm pricing (€27,95 vs €28), en bundel-suggesties ("dit product + accessoire = hogere orderwaarde met behoud van marge"). Bundels zijn vaak het betere antwoord op categorie 2: niet goedkoper maken, maar méér waarde in dezelfde prijs.
+
+> **Pro tip:** de meest onderschatte prijsknop van e-commerce is de gratis-verzending-drempel. Laat je agent maandelijks de orderwaarde-verdeling analyseren: als 30% van je orders nét onder de drempel blijft hangen, staat hij verkeerd. Bij de praktijkwinkel verhoogde één drempel-aanpassing (€50 → €59, met een "nog €X tot gratis verzending"-balkje) de gemiddelde orderwaarde met 11% — meer effect dan alle product-prijswijzigingen van dat kwartaal samen, zonder één prijs aan te raken.
+
+## Samenvatting
+
+- Harde grenzen in code (minimummarge, max ±10%, frequentie) vóór alles; de agent stelt voor, de mens publiceert
+- De maandanalyse zoekt vier categorieën — en ondergeprijsde hardlopers zijn de vergeten marge-goudmijn
+- Test op marge × volume per productgroep, leer de eigen elasticiteit, en vergeet de verzenddrempel niet — de grootste knop staat buiten de productprijzen
+
+## Opdracht
+
+Stel de prijsregels voor je oefenwinkel op (in code!) en bouw de maandanalyse. Draai hem en beoordeel de voorstellen: hoeveel vallen in categorie 1? Voer één prijsverhoging-test en één bundel-voorstel door, en analyseer de orderwaarde-verdeling voor de verzenddrempel-check. Twee weken later weet je meer over je prijzen dan de meeste winkeliers na tien jaar.

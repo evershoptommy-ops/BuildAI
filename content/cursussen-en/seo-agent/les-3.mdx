@@ -1,0 +1,74 @@
+# Automating keyword research
+
+Manual keyword research costs a specialist half a day: gathering suggestions, looking up volumes, filtering, clustering. Your agent will do it in two minutes — and with better structure.
+
+## The pipeline in four steps
+
+```
+seed keyword → fetch suggestions → volumes + difficulty → cluster with Claude
+```
+
+This is exactly the 3-layer approach in action: DataForSEO scripts fetch data deterministically (layer 3), Claude does the thinking — clustering and evaluating (layer 2).
+
+## Step 1 & 2: from seed to longlist
+
+Ask Claude Code:
+
+```
+Write keywords.py using dfs_client:
+- input: --seed "accounting software" --min-volume 50
+- fetch keyword_suggestions (limit 300)
+- filter: search volume >= min-volume
+- output: JSON list with keyword, volume, cpc, competition
+```
+
+From a single seed word, you get a longlist of dozens to hundreds of keywords, complete with numbers. That's the easy part — it only becomes valuable in step 3.
+
+## Step 3: clustering with Claude
+
+A longlist of 200 words is useless for a client. The value lies in **clusters**: groups of keywords that share the same intent and together justify a single page. This is quintessential Claude work:
+
+```
+Here is a JSON list of keywords and volumes. Group them into
+clusters with the same search intent. For each cluster, provide:
+- cluster name
+- search intent: informational / comparison / purchase
+- the keywords with their volume
+- total volume of the cluster
+- one content suggestion (what type of page wins this cluster?)
+Respond as JSON.
+```
+
+From "accounting software," you might get: the purchase cluster ("buy accounting software," "accounting software price"), the comparison cluster ("moneybird vs e-boekhouden"), and the freelancer cluster ("bookkeeping as a freelancer, do it yourself") — each with a concrete page suggestion.
+
+## Step 4: putting it all together
+
+```
+Write research.py that calls keywords.py, has the result clustered
+through the Claude API (using the prompt above as a template),
+and writes the final result as research_[seed]_[date].json
+```
+
+Test the whole chain:
+
+```
+python research.py --seed "dentist amsterdam" --min-volume 30
+```
+
+Two minutes later, you have what an agency sells as "keyword research" for €500–€1,500.
+
+## The quality check that makes the difference
+
+When clustering, have Claude also fill in a field called `"uncertain"`: keywords whose intent is unclear or that don't fit anywhere. You (or your client) review that list manually. An agent that flags its own uncertainty delivers more professional work than one that writes everything down with full confidence.
+
+> **Pro tip:** always run the research with two or three different seeds for the same topic ("accounting software," "bookkeeping software," "bookkeeping for freelancers") and deduplicate the results. A single seed systematically misses the synonym corner of the market — three seeds together capture nearly the entire playing field.
+
+## Recap
+
+- The pipeline: seed → suggestions (DataForSEO) → filter by volume → cluster by intent (Claude)
+- Clusters with search intent and content suggestions are the sellable product, not the bare list
+- Have Claude explicitly flag uncertain cases, and use multiple seeds to guard against blind spots
+
+## Assignment
+
+Build the complete pipeline and run it for an industry you know, using three seeds. Evaluate the clusters yourself: are the intents correct? Would you suggest the same page for each cluster? Note where Claude got it wrong — those observations become prompt improvements.

@@ -1,0 +1,78 @@
+# Gepersonaliseerde e-mails genereren
+
+Iedereen herkent een massamail in één oogopslag — en verwijdert hem in twee. Vandaag leert je machine berichten schrijven die de ontvanger het gevoel geven dat iemand écht naar zijn zaak heeft gekeken. Omdat dat ook zo is: jouw pipeline hééft gekeken.
+
+## Waarom jouw mails anders (kunnen) zijn
+
+Het verschil tussen 2% en 15% respons is niet de schrijfstijl — het is de **grondstof**. Jouw machine weet per prospect: het sterkste koopsignaal mét bron (beste_invalshoek uit les 5), de reviews, de vacatures, de website-eigenaardigheden. Personalisatie is bij jou geen trucje ("Ik zag dat jullie in Eindhoven zitten!") maar een geverifieerde observatie die ter zake doet.
+
+## De anatomie van een cold e-mail die werkt
+
+Kort. Extreem kort. Het bewezen skelet, vier zinnen:
+
+1. **De observatie** — over hén, specifiek, controleerbaar: *"Drie klanten noemen in recente reviews dat jullie telefonisch lastig bereikbaar zijn — vooral rond lunchtijd."*
+2. **De brug** — waarom dat logisch is, zonder verwijt: *"Herkenbaar voor elke drukke praktijk: tijdens behandelingen kán er niemand opnemen."*
+3. **De waarde** — wat jij daaraan doet, uitkomst-taal, één zin: *"Wij bouwen digitale telefonisten die 24/7 opnemen en direct afspraken boeken — praktijken missen daarna nul oproepen."*
+4. **De micro-vraag** — laagdrempelig, geen agenda-link-dwang: *"Staat u open voor een korte demo waarin u er zelf een belt?"*
+
+Onderwerpregel: kort en concreet, over hun situatie ("telefonische bereikbaarheid [praktijknaam]"), nooit clickbait.
+
+## De schrijf-prompt
+
+```
+Schrijf een cold e-mail volgens het vier-zinnen-skelet.
+
+<prospect>
+naam zaak, beslisser, beste_invalshoek (met bron!), 2-3 extra
+datapunten
+</prospect>
+
+<aanbod>[jouw dienst in twee zinnen + de kern-uitkomst]</aanbod>
+
+<voorbeelden>[3 eerdere mails die goed werkten — few-shot!]</voorbeelden>
+
+Regels:
+- Maximaal 90 woorden, geen opsommingen, geen bijlagen-taal
+- Zin 1 gebruikt UITSLUITEND de beste_invalshoek — als die
+  vaag of onbetrouwbaar is, antwoord dan "OVERSLAAN"
+- Verboden: "Ik hoop dat deze mail u goed bereikt", "quick call",
+  elke superlatief over onszelf, alles wat naar massamail ruikt
+- Toon: collegiaal en direct, u-vorm, Nederlands
+- Onderwerpregel apart, max 6 woorden
+
+Antwoord als JSON: {onderwerp, tekst} of {oordeel: "OVERSLAAN",
+reden}
+```
+
+De OVERSLAAN-uitweg is je kwaliteitsgarantie: liever tien leads niet gemaild dan één keer betrapt op nep-personalisatie ("Gefeliciteerd met jullie mooie website!" naar een zaak zonder website).
+
+## De controle-stap: lees als ontvanger
+
+Voordat er íéts verstuurd wordt, de keurmeester — je kent hem:
+
+```
+Beoordeel deze cold e-mail als de drukke eigenaar die hem ontvangt:
+1. Is de observatie in zin 1 specifiek en controleerbaar juist
+   (check tegen de prospect-data)?
+2. Zou deze mail door een mens geschreven kunnen zijn?
+3. Is de vraag beantwoordbaar met één woord?
+Oordeel: VERSTUREN / HERSCHRIJVEN / OVERSLAAN + reden.
+```
+
+Vooral check 1 is niet onderhandelbaar: een feitelijk onjuiste "observatie" is erger dan geen personalisatie — het bewijst dat je systeem liegt.
+
+## De menselijke steekproef blijft
+
+Ook met dubbele AI-controle: lees zelf de eerste vijftig mails integraal, daarna wekelijks een steekproef van tien. Cold e-mail is je bedrijf dat bij vreemden aanklopt; die verantwoordelijkheid automatiseer je nooit volledig weg. (Herken je de kalibratie-filosofie? Twee weken parallel lezen, dan pas vertrouwen.)
+
+> **Pro tip:** schrijf één variant, geen vijf. De A/B-test-reflex ("laat Claude 5 versies maken!") verleidt tot kiezen op gevoel en verdunt je data. Beter: één beproefd skelet, wekelijks één bewuste wijziging (andere micro-vraag, andere brug-formulering), en meten op respons per wijziging — het testset-ritueel, maar dan op je omzet. Na acht weken heb je een mail-formule met bewijs, geen mening.
+
+## Samenvatting
+
+- Vier zinnen: geverifieerde observatie → begripvolle brug → uitkomst-waarde → micro-vraag; maximaal 90 woorden
+- De beste_invalshoek is de enige toegestane bron voor zin 1, met OVERSLAAN als de data te dun is
+- Keurmeester-check op feitelijke juistheid vóór verzending, plus een blijvende menselijke steekproef en één-wijziging-per-week-discipline
+
+## Opdracht
+
+Bouw de schrijf- en keurstap en genereer mails voor je tien best gescoorde leads. Lees ze alle tien als ontvanger: bij hoeveel dacht je "deze zou ik beantwoorden"? Herschrijf het skelet of de voorbeelden tot je op acht van de tien zit. Verstuur nog niets — les 7 zet eerst de verzendinfrastructuur netjes op.

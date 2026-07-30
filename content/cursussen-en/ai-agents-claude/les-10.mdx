@@ -1,0 +1,57 @@
+# Setting up logging and monitoring
+
+An agent that runs unattended must be able to answer two questions: *what did you do?* and *are you doing okay?* In this lesson, you'll build logging that answers those questions — without you having to check in every day.
+
+## Two logs, two audiences
+
+**The detailed log (for you as the builder).** Every decision made by the orchestrator, every script call, every API call with duration and token usage:
+
+```
+2026-07-06 07:00:03 | decision | fetch_news --hours 24 | reason: start of run
+2026-07-06 07:00:19 | script ok  | fetch_news | 12 articles | 16.2s
+2026-07-06 07:00:24 | decision | select top 5 | reason: more than 5 relevant
+2026-07-06 07:00:31 | api        | claude-sonnet-5 | in: 3.2k tokens, out: 0.6k
+```
+
+**The run report (for the user/client).** Three to five lines of plain language, at the end of every run — you already know this one from lesson 6.
+
+Have Claude Code build this using Python's standard `logging` package: one line per event, one log file per day in `logs/`.
+
+## Monitoring: the dead man's switch principle
+
+The most dangerous kind of failure is a silent one: the agent simply stops running (server restart, cron broken, disk full) and nobody notices — until the client calls.
+
+The solution is a reversed alarm, also known as a *heartbeat*: the agent checks in with a monitoring service after every successful run. If that check-in doesn't arrive, you get notified instead.
+
+```
+Add a heartbeat to the end of agent.py: a GET request
+to my healthchecks.io URL after every successful run.
+```
+
+Healthchecks.io is free for 20 checks: you set up "expect a ping every 24 hours" and get an email (or push notification) as soon as one is missed. Five minutes of work, and silent failures are a thing of the past.
+
+## Keeping an eye on costs
+
+Log the token usage for every API call (it's in the API response under `usage`). Add it up per run and include it in the run report:
+
+```
+Run 07:00 — succeeded. Cost: ~€0.04 (8.1k tokens).
+```
+
+This way you immediately spot when a change drives up costs — and for agents built for clients, this doubles as direct billing information.
+
+## The weekly check-in
+
+With logs, reports, and a heartbeat in place, all you need is five minutes a week: read through the week's reports, scan problems.md, and check the cost trend. A well-built agent doesn't need any more maintenance than that.
+
+> **Pro tip:** send the daily run report somewhere you already check regularly — a Telegram group or an email folder with a filter. A report you have to go looking for gets read for two weeks and then never again. Monitoring only works if it comes to you.
+
+## Recap
+
+- Two levels: a detailed log per decision (for debugging) and a short run report in plain language
+- A heartbeat to healthchecks.io catches the most dangerous kind of failure: the agent that quietly stops running
+- Log token usage per run — cost tracking and billing information in one
+
+## Assignment
+
+Add logging, the run report, and a healthchecks.io heartbeat to your agent. Then deliberately disable the cron job for a day and verify that you receive an alert. Your monitoring is only complete once you've confirmed the alarm actually works.

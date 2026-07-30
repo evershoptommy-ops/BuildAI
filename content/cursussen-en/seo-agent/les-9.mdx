@@ -1,0 +1,59 @@
+# Scheduling the agent with a cron job
+
+An on-demand report is a service; a report that's simply there every Monday is a subscription. In this lesson, you'll string all the scripts from lessons 3 through 8 together into one agent and schedule it.
+
+## The main pipeline
+
+Time to connect everything from lessons 3 through 8:
+
+```
+Write seo_agent.py:
+- input: a config file clients/[name].json with domain,
+  competitors, seeds and email address
+- pipeline: keywords → SERP analyses → gaps → profiles →
+  backlinks → report → PDF
+- each step writes its output to runs/[client]/[date]/
+- if a step fails: log it, skip anything dependent on it, and
+  mention it in the report (no crash)
+- afterward: email the PDF via send_email.py and ping the heartbeat
+```
+
+Recognize the patterns? Config per client, output per run in dated folders, continuing on despite errors, heartbeat — everything from the agents course comes together here into a sellable product.
+
+## Monitoring cost per run
+
+A single full run easily runs to 30–60 DataForSEO calls plus a handful of Claude calls. Have the agent tally its own costs (DataForSEO returns the cost per call in the response; you know Claude's token usage from the usage fields) and add the total to the bottom of the log file:
+
+```
+Run client-bakery 2026-07-06: succeeded in 4m12s.
+Costs: DataForSEO $0.31, Claude ~€0.18. Total ± €0.47.
+```
+
+A monthly report that costs you €0.50 and brings in €150 — that realization changes how you think about scaling.
+
+## Scheduling
+
+On your VPS (or Pi), via crontab:
+
+```
+# Every Monday at 06:00, all clients
+0 6 * * 1 cd /home/tommy/seo-agent && python3 run_all_clients.py >> logs/cron.log 2>&1
+```
+
+Where `run_all_clients.py` simply loops over the `clients/` folder and calls `seo_agent.py` for each config. New client = new JSON file, nothing more. By Monday 08:00, all the reports are sitting in inboxes — while you're having breakfast.
+
+## Spacing and courtesy
+
+Run clients one after another, not in parallel, with a short pause in between. DataForSEO can easily handle parallel requests, but running sequentially keeps your logs readable, makes costs per client traceable, and prevents a single rate limit from hitting all runs at once. With ten clients, the difference is half an hour — at 06:00, nobody cares about that.
+
+> **Pro tip:** alongside the client PDF, also generate an internal weekly overview for yourself: one email listing each client's status (succeeded/failed), the costs, and one notable change ("bakery: +14 keywords in top 10"). That single email is your Monday-morning dashboard and a source of proactive client outreach — "I noticed you're climbing nicely on X" is the cheapest form of client retention there is.
+
+## Recap
+
+- One main script strings all the analyses together: config per client in, PDF + email out, everything logged per run
+- The agent tallies its own costs (±€0.50 per full report) — essential information for your pricing
+- Cron on Monday morning + sequential runs + internal weekly overview = a service that runs itself
+
+## Assignment
+
+Assemble seo_agent.py, create two client configs (your own site + your practice case), and schedule the cron job. Have it run one real Monday run without you watching. Two PDFs in your inbox with no manual work? Then you have a product with recurring revenue — lesson 10 is about selling it.

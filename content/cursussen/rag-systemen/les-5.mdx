@@ -1,0 +1,61 @@
+# Embeddings genereren en opslaan
+
+Chunks + embeddings + database — vandaag last je de drie aan elkaar tot een innemings-pipeline die tegen echte volumes en echte storingen kan. Dit is de productieles: van scriptje naar systeem.
+
+## De pipeline
+
+```
+chunks.jsonl → batch-embedden → opslaan in Supabase → verslag
+```
+
+Klinkt als drie regels; de professionaliteit zit in de details:
+
+```
+Schrijf innemen.py:
+- lees chunks.jsonl
+- IDEMPOTENTIE eerst: bereken per chunk een hash (bron + inhoud);
+  sla chunks over die al in de database staan
+- embed in BATCHES van 100 chunks per API-call (de embeddings-API
+  accepteert arrays — 100 losse calls zijn 100x trager en duurder
+  in overhead)
+- retry met backoff bij rate limits (je kent het patroon)
+- insert per batch in Supabase, mét bron en metadata
+- verslag: X nieuw, Y overgeslagen (bestond al), Z gefaald + redenen
+```
+
+## Batchen: het verschil tussen minuten en uren
+
+De embeddings-API accepteert tot duizenden inputs per verzoek. Batch je per 100, dan neemt een documentenset van 2.000 chunks 20 API-calls — een minuut werk. Wie per chunk een call doet, wacht een half uur en betaalt in overhead. Bij elke pipeline die je bouwt is dit de eerste optimalisatie-vraag: *kan dit in batches?*
+
+## Kosten: reken één keer, slaap daarna rustig
+
+text-embedding-3-small kost ongeveer $0,02 per miljoen tokens. Een fikse kennisbank van 2.000 chunks × 500 tokens = 1 miljoen tokens = **twee dollarcent**. Embedden is vrijwel gratis; het punt van idempotentie en administratie is dan ook geen geld maar **datahygiëne** — geen dubbelen, geen gaten, geen verrassingen.
+
+## Bijwerken: documenten veranderen
+
+Kennisbanken leven: het retourbeleid wijzigt, een handleiding krijgt een nieuwe versie. Je pipeline moet drie gevallen aankunnen:
+
+- **Nieuw document** → gewoon innemen (dekt de hash al af)
+- **Gewijzigd document** → verwijder eerst alle chunks van die bron, neem daarna opnieuw in. Chunk-gewijs diffen klinkt slimmer maar is foutgevoelig; bron-gewijs vervangen is bulletproof en embedden kost toch niets
+- **Verwijderd document** → verwijder de chunks (anders adviseert je bot over beleid dat niet meer bestaat!)
+
+```
+Breid innemen.py uit met --vervang bron.pdf (delete + insert)
+en --verwijder bron.pdf
+```
+
+## De verse-kennis-check
+
+Bouw als sluitstuk een mini-rapportage: welke bronnen zitten er in de database, hoeveel chunks per bron, wanneer voor het laatst bijgewerkt? Eén query, één tabelletje — en het antwoord op de vraag die elke klant gaat stellen: *"weet de bot al van het nieuwe assortiment?"*
+
+> **Pro tip:** draai de innemings-pipeline nooit "af en toe handmatig" — dat is de recept voor een verouderde kennisbank en het sluipende vertrouwensverlies dat erbij hoort. Koppel hem aan de bron: een wekelijkse cron die de documentenmap scant op wijzigingen (bestandsdatum + hash), of — chiquer — de Google Drive-trigger-aanpak uit de n8n-cursus. Actualiteit is bij RAG geen feature maar de bestaansreden.
+
+## Samenvatting
+
+- Batch-embedden (100 per call) met retry en idempotentie-hash: snel, goedkoop en veilig her-draaibaar
+- Gewijzigde documenten vervang je bron-gewijs (delete + insert) — simpel wint van slim
+- Automatiseer de inname op wijzigingen en houd een bronnen-rapportage bij: actualiteit is de bestaansreden van RAG
+
+## Opdracht
+
+Bouw de volledige innemings-pipeline en laad je documentenset. Test de drie gevallen: voeg een nieuw document toe, wijzig er één (en vervang), verwijder er één. Controleer na elke actie de bronnen-rapportage. Draai daarna je tien testvragen uit les 1 tegen de zoekfunctie — komen de juiste chunks boven? Dat antwoord bepaalt of je klaar bent voor les 6.

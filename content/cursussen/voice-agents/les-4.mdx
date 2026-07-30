@@ -1,0 +1,56 @@
+# Twilio koppelen voor inkomende en uitgaande gesprekken
+
+Je agent praat — maar alleen tegen je microfoon. Vandaag krijgt hij een echt telefoonnummer: bellers uit de buitenwereld, doorverbinden naar mensen, en de basis voor uitgaand bellen. Welkom bij Twilio.
+
+## Wat Twilio is (en waarom iedereen het gebruikt)
+
+Twilio is programmeerbare telefonie: telefoonnummers huren, gesprekken routeren, sms versturen — alles via API. Het is de infrastructuurlaag onder duizenden belsystemen, en ElevenLabs Conversational AI heeft er een kant-en-klare integratie mee. Kosten om te onthouden voor je businesscase: een Nederlands nummer ~€5–10/maand, gespreksminuten ~€0,01–0,02. Opgeteld bij de ElevenLabs-minuten blijft één gespreksminuut ver onder de €0,15.
+
+## Stap 1: Twilio-account en nummer
+
+1. Registreer op **twilio.com** (trial-tegoed is genoeg voor de hele cursus)
+2. Koop via **Phone Numbers → Buy a Number** een Nederlands nummer met Voice-capability
+3. Let op: voor NL-nummers vraagt Twilio adresverificatie (regelgeving) — vul het bundel-formulier meteen in, de goedkeuring kan een dag duren
+
+## Stap 2: het nummer aan je agent knopen
+
+In het ElevenLabs-dashboard:
+
+1. **Conversational AI → Phone Numbers → Import from Twilio**
+2. Vul je Twilio Account SID en Auth Token in (staan op je Twilio-dashboard)
+3. Kies het nummer en koppel het aan je agent
+
+Achter de schermen zet ElevenLabs de Twilio-webhook goed: inkomende gesprekken streamen nu rechtstreeks naar je agent. En dan het moment: **pak je telefoon en bel je eigen nummer.** Je agent neemt op met zijn first message. Dat telefoontje vergeet je niet snel.
+
+## Stap 3: doorverbinden — de heilige uitweg
+
+De gouden regel uit les 1 wordt nu techniek. ElevenLabs-agents ondersteunen **call transfer** als ingebouwde tool: jij configureert bij de agent een doorverbind-nummer (de eigenaar, de balie) en instrueert in de prompt wanneer:
+
+```
+Verbind door naar een medewerker wanneer:
+- de beller er expliciet om vraagt
+- het om een klacht of noodgeval gaat
+- je de vraag twee keer niet hebt kunnen beantwoorden
+Zeg voor het doorverbinden: "Ik verbind u door met een collega,
+een ogenblik geduld."
+Buiten kantooruren: bied een terugbelverzoek aan in plaats van
+doorverbinden.
+```
+
+Test dit grondig — een mislukte doorverbinding (dode lijn!) is de slechtst mogelijke ervaring. En het terugbelverzoek? Dat is een tool-call naar een webhook… die je in les 6 aan de agenda en in n8n-stijl aan een notificatie knoopt.
+
+## Uitgaand bellen: kort de mogelijkheden
+
+Twilio + ElevenLabs kan ook initiëren: de **outbound call API** laat je agent iemand opbellen. Legitiem gebruik: afspraakherinneringen ("u heeft morgen om 10:00 een afspraak — toets 1 om te bevestigen"), no-show-opvolging, terugbelverzoeken afhandelen. Wat je er níét mee doet: koud werven. Geautomatiseerde commerciële cold calls zijn in Nederland en de EU streng gereguleerd (en bovendien: het werkt niet). Uitgaand = service aan bestaande klanten, punt.
+
+> **Pro tip:** configureer vanaf dag één de fallback in Twilio: als de webhook naar ElevenLabs faalt (storing, config-fout), moet het nummer niet in stilte sterven maar doorschakelen naar een echt nummer of een nette voicemail. In Twilio heet dit de "Primary handler fails"-instelling. Storingen zijn zeldzaam, maar een telefoonnummer dat niets doet is voor een bedrijf onzichtbaar kapot — en jij hoort het pas als de klant klaagt. Fallback eerst, dan pas trots zijn.
+
+## Samenvatting
+
+- Twilio levert het nummer en de lijnen (~€10/maand + centen per minuut); ElevenLabs importeert het nummer met een paar klikken
+- Doorverbinden is een geconfigureerde tool met prompt-regels — test hem hard, inclusief de buiten-kantooruren-variant
+- Uitgaand bellen is voor service (herinneringen, terugbellen), nooit voor koude werving; en zet altijd een Twilio-fallback op webhook-falen
+
+## Opdracht
+
+Koppel een nummer aan je project-agent en bel hem vanaf je eigen telefoon. Doorloop je vijf gesprekscripts uit les 1 als echte beller, inclusief een doorverbind-scenario (laat doorverbinden naar je eigen mobiel). Laat daarna twee anderen bellen zonder briefing — hun verwarring is je les 5-huiswerk.

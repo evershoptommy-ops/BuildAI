@@ -1,0 +1,71 @@
+# Building a personal prompt library
+
+The final lesson is about multiplication: making every good prompt you've ever written reusable. A polished prompt library is to an AI builder what a toolbox is to a carpenter — and it becomes more valuable every week.
+
+## Why a library and not a chat history
+
+Your best prompts are currently scattered across chat sessions, scripts, and your memory. The problem: not findable, not versioned, not shareable, and every time you build them slightly differently. A library fixes that — and it also forces you to distill the *reusable core* from every prompt.
+
+## The structure
+
+One git repository, one folder per domain, one file per prompt:
+
+```
+prompt-library/
+├── writing/
+│   ├── seo-article.md
+│   └── product-description.md
+├── reviewing/
+│   ├── content-reviewer.md
+│   └── quote-review.md
+├── extraction/
+│   └── invoice-to-json.md
+└── system-prompts/
+    └── customer-service-bot.md
+```
+
+## The prompt file format
+
+Every prompt gets the same header, so that a year from now you'll still know what you're working with:
+
+```
+# SEO article writer
+
+**Goal:** complete article from a five-block briefing
+**Parameters:** temperature 0.6, generous max_tokens
+**Variables:** {keyword}, {reader}, {tone example}, {structure}
+**Tested:** v3, score 8.4 on test set (2026-07)
+**Pitfalls:** without a tone example, the style becomes generic
+
+---
+
+[the prompt itself, with {variables} in the fill-in spots]
+```
+
+The Parameters, Tested, and Pitfalls sections make the difference between a text collection and a toolbox: for every prompt you know how to tune it, how good it is, and where it breaks.
+
+## Variables: the art of the right gap
+
+A library prompt is a template. The question for each prompt: what's fixed (the expertise — thinking structure, rules, format) and what's variable (the content — topic, audience, material)? Rule of thumb: **make variable what changes with each use, keep fixed what carries the quality.** Too many variables and every use becomes a redesign; too few and the prompt doesn't fit anywhere.
+
+## The library in your work
+
+- **In scripts and agents:** read in the prompt file and fill in the variables — never hardcode prompts in code. Improving a prompt = editing the file, and all your tools inherit the improvement.
+- **In Claude Code:** point to it ("use the reviewer from my library on this piece").
+- **On client work:** the library is your head start — a new client pipeline is largely existing prompts with new variables and a new tone example.
+
+## Maintenance: the weekly minute
+
+The library grows on its own if you keep two habits: every prompt you needed *twice* goes in (the second time is proof of reusability), and every real-world improvement goes back into the file — not just into the project where you discovered it.
+
+> **Pro tip:** write one line for each prompt: "when NOT to use this." The reviewer prompt is too strict for social posts; the SEO writer too elaborate for news items. That one line prevents the creeping quality loss of prompts deployed outside their design scope — the most invisible mistake in daily AI work.
+
+## Recap
+
+- One git repo, one file per prompt, with a fixed header: goal, parameters, variables, test score, and pitfalls
+- Fixed = the expertise (structure, rules), variable = the content; scripts read prompts from files, never hardcoded
+- Two habits keep it alive: everything you use twice goes in, every real-world improvement goes back into the file
+
+## Assignment (final project)
+
+Build your prompt library: at least **10 system prompts for your field**, each following the file format, each tested at least once (a lesson-9-style baseline measurement is sufficient). Think of: a writer, a reviewer, a summarizer, an extractor, a classifier, a customer-response generator, and four that are specific to your industry. Put the repo in git. This is your toolbox for every future course *and* every client project — maintain it as if your revenue depends on it, because it does.

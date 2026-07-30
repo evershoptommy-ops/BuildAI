@@ -1,0 +1,73 @@
+# Selecting Text and Sending It to Claude
+
+Your tool works, but it still summarizes a fixed test text. In this lesson, it grabs the text the user actually selects on a webpage — the moment your extension becomes genuinely useful.
+
+## How You Get to the Selection
+
+The popup itself can't read the webpage; it runs in its own little world. That's what `chrome.scripting` is for: from the popup, you run a small piece of code **on the active page**, and that code returns the selected text.
+
+## Have Claude Build It
+
+Ask Claude Code:
+
+```
+Update popup.js: when clicking "Summarize", first get the selected
+text from the active tab using chrome.scripting.executeScript and
+window.getSelection(). Send that text to Claude with the instruction
+"Summarize this text in exactly 3 bullets, in English".
+If nothing is selected, show: "Please select some text on the page first."
+```
+
+The core:
+
+```javascript
+async function getSelection() {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
+  const [{ result }] = await chrome.scripting.executeScript({
+    target: { tabId: tab.id },
+    func: () => window.getSelection().toString(),
+  })
+  return result
+}
+```
+
+And in the click handler:
+
+```javascript
+const selection = await getSelection()
+if (!selection || selection.trim().length < 40) {
+  result.textContent = "Please select a piece of text on the page first."
+  return
+}
+```
+
+## The Prompt Is Your Product
+
+The instruction you send along determines the quality of every summary:
+
+```
+Summarize this text in exactly 3 bullets, in English.
+Each bullet must be no more than 15 words. Start each bullet with the
+key point, not with "The text is about". Text: {selection}
+```
+
+Compare this to just "summarize" — the difference is night and day. This is prompt engineering in practice: the tool is only as good as its instruction.
+
+## Testing on a Real Page
+
+1. Reload the extension
+2. Open a news article, select three paragraphs
+3. Click your icon → **Summarize**
+4. Three crisp bullets. On any website. That's your product.
+
+> **Pro tip:** truncate long selections to around 12,000 characters before sending them to the API. Someone accidentally selecting an entire page will otherwise cost you unnecessary tokens — and the summary won't be any better for it.
+
+## Recap
+
+- chrome.scripting.executeScript runs a mini-function on the active page and returns the selection to your popup
+- Validate the input: no selection or too short = a clear message, no API call
+- The instruction you send along determines the quality — be specific about format, language, and length
+
+## Assignment
+
+Build in the selection flow and test it on three completely different sites (news, Wikipedia, a webshop). Then adjust the prompt: make the third bullet always a practical conclusion. Notice how your product gets better without touching a single line of code?

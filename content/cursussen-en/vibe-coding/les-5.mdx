@@ -1,0 +1,62 @@
+# Connecting a Database with Supabase
+
+Up to now, your app has been running on fake data that disappears with every refresh. Today it gets a memory: a real database where your users' work stays safe. And you'll learn the two concepts that make the difference between a secure app and a leaky one.
+
+## Supabase in a nutshell
+
+Supabase is a complete backend as a service, built on PostgreSQL: database, login system (lesson 6), file storage, and APIs — with a free tier that covers your first several hundred users. Lovable has a native integration, and crucially (lesson 2!): the Supabase project lives under **your** account. Your data, your ownership, portable.
+
+## Connecting it and the data model
+
+In Lovable, connect your Supabase account (Integrations → Supabase → connect your project). Then describe your data model — in terms of behavior, not database jargon:
+
+```
+Replace the fake data with real storage in Supabase:
+- A user has projects (name, description, status,
+  created date)
+- Each project has tasks (title, done yes/no, deadline)
+- Users can ONLY see and edit their own projects
+  and tasks
+```
+
+Lovable generates the tables, the relationships, and — pay attention — the security rules. We need to talk about that last part, because everything hinges on it.
+
+## Row Level Security: the concept you MUST know
+
+There's one piece of technical knowledge that you, as a vibe coder, really need to grasp. Your database is reachable over the internet (that's how Supabase works). What stops user A from requesting user B's projects? **Row Level Security (RLS):** rules on the database itself that determine, row by row, who can view or edit it ("a row is only visible to the user whose id appears in the owner column").
+
+Why this deserves your attention: the most notorious failure pattern in vibe-coded apps is a database with no RLS (or RLS that's too permissive) — all user data readable by anyone who can find the API. There are painful public examples of this. Checking costs you just two prompts:
+
+```
+1. "Is Row Level Security enabled on all tables? Show me,
+   table by table, which policies apply, explained in plain
+   language."
+2. "Write a test that, as user A, tries to read and edit
+   user B's data. What happens?"
+```
+
+Any table without RLS, or with an "everyone can do anything" policy: have it fixed immediately. Repeat this ritual after every change to your data model — it's your seatbelt.
+
+## Testing with real data
+
+Now that the fake data is gone, test again — this time watching for new categories of errors:
+
+- **The empty state:** a brand-new user has zero projects — does the app show the friendly explanation (lesson 3), or a bare error message?
+- **Persistence:** create data, refresh, log out and back in — is everything still there?
+- **The forbidden door:** create two test accounts and try to access A's data through account B (the RLS test above, but done by hand)
+
+## Looking inside your own database
+
+Open the Supabase dashboard → Table Editor: there are your tables, with the real rows your app just wrote. Make it a habit to check in here now and then — it demystifies "the database," and you'll immediately spot if things get messy (duplicate rows, empty fields). It's your data; know your own storeroom.
+
+> **Pro tip:** ask Lovable or Claude Code for a "delete my account and all my data" feature, right now, while the app is still small. Two reasons: GDPR gives users that right (and you don't want to handle manual deletion requests), and it forces the data model to stay clean — everything attached to a user must be findable and deletable. Starting this later is archaeology; right now it's one prompt.
+
+## Recap
+
+- Supabase under your own account gives your app a real database; describe the data model in terms of behavior, not technology
+- Row Level Security is the one technical concept you must know: after every model change, verify that every table has locked-down policies
+- Test the new categories: empty state, persistence, and the forbidden door between two accounts
+
+## Assignment
+
+Connect Supabase, replace the fake data, and run the full RLS ritual (both prompts plus the manual two-account test). Then build the account deletion feature. Finally, create five real records and find them again in the Table Editor — your app now has a memory, and you know where it lives.

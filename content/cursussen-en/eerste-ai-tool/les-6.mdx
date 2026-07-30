@@ -1,0 +1,81 @@
+# Connecting Claude to your extension
+
+This is the lesson where everything comes together: your popup is going to actually talk to Claude. After this lesson, you'll have a working AI tool.
+
+## The plan
+
+The popup has three jobs:
+
+1. **Save** the API key in `chrome.storage` (one time, via the settings field)
+2. **Retrieve** the key when the button is clicked and send a request to the Claude API
+3. **Display** the response in the result area
+
+## Have Claude write popup.js
+
+Ask Claude Code:
+
+```
+Write popup.js for my extension:
+- The "Save" button stores the API key in chrome.storage.local
+- The "Summarize" button retrieves the key and sends a test text
+  to the Claude API (model claude-sonnet-5, max 300 tokens)
+- Show the response in #result
+- Show "Loading..." while the request is in progress
+- Show a clear error message if the key is missing or invalid
+```
+
+The core of what you'll get back:
+
+```javascript
+document.getElementById("samenvat-knop").addEventListener("click", async () => {
+  const { apiKey } = await chrome.storage.local.get("apiKey")
+  const resultaat = document.getElementById("resultaat")
+
+  if (!apiKey) {
+    resultaat.textContent = "Stel eerst je API-sleutel in via Instellingen."
+    return
+  }
+
+  resultaat.textContent = "Bezig..."
+
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "x-api-key": apiKey,
+      "anthropic-version": "2023-06-01",
+      "content-type": "application/json",
+      "anthropic-dangerous-direct-browser-access": "true",
+    },
+    body: JSON.stringify({
+      model: "claude-sonnet-5",
+      max_tokens: 300,
+      messages: [{ role: "user", content: "Vat samen in 3 bullets: [testtekst]" }],
+    }),
+  })
+
+  const data = await res.json()
+  resultaat.textContent = data.content?.[0]?.text ?? "Er ging iets mis."
+})
+```
+
+## Important things to recognize
+
+- `chrome.storage.local` — your extension's vault; the key stays on the user's own computer
+- The `anthropic-dangerous-direct-browser-access` header — needed because you're calling the API directly from the browser instead of through your own server
+- The error handling — the difference between a demo and a product
+
+## Testing
+
+Reload the extension, open the popup, paste your API key into Settings, and click **Summarize**. Do you see a summary appear after a few seconds? Then you've just built your first working AI tool.
+
+> **Pro tip:** in this model, the user enters their *own* API key — so they pay for their own usage. This is the simplest setup to start with, and works great for tools you sell to entrepreneurs. If you want to offer a pay-per-month model later, you'll add a small server in between — you'll learn how in the course "Sell Your AI Tool".
+
+## Recap
+
+- chrome.storage.local safely stores the API key on the user's own computer
+- The popup talks directly to the Claude API via fetch — no server needed
+- Error handling ("Loading...", missing key, invalid key) turns it into a product instead of a demo
+
+## Assignment
+
+Connect the API and test three scenarios: a valid key, a missing key, and a deliberately mistyped key. Do you get a clear, understandable message in all three cases? Then lesson 6 is complete.

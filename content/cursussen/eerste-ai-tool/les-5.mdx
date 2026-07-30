@@ -1,0 +1,78 @@
+# De popup bouwen: HTML + CSS
+
+Tijd voor het zichtbare deel: het venstertje dat opent als iemand op jouw icoon klikt. Dit is het gezicht van je tool — en het eerste wat een potentiële klant beoordeelt.
+
+## Wat de popup moet kunnen
+
+Hou het minimaal. Voor versie 1 heb je nodig:
+
+- Een titel en korte uitleg
+- Een knop **"Vat samen"**
+- Een gebied waar de samenvatting verschijnt
+- Een klein instellingenveld voor de API-sleutel
+
+## Laat Claude het bouwen
+
+Vraag Claude Code:
+
+```
+Maak popup.html en popup.css voor mijn extensie. Donker thema (#0a0a0f),
+paars accent (#7c3aed), breedte 340px. Bovenin de titel "Samenvatter",
+daaronder een knop "Vat samen", daaronder een leeg resultaatgebied.
+Onderin een inklapbaar veld om een API-sleutel op te slaan.
+```
+
+De kern die je terugkrijgt:
+
+```html
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <h1>Samenvatter</h1>
+  <p class="uitleg">Selecteer tekst op een pagina en klik op de knop.</p>
+  <button id="samenvat-knop">Vat samen</button>
+  <div id="resultaat"></div>
+  <details>
+    <summary>Instellingen</summary>
+    <input id="api-key" type="password" placeholder="Claude API-sleutel">
+    <button id="bewaar-knop">Bewaren</button>
+  </details>
+  <script src="popup.js"></script>
+</body>
+</html>
+```
+
+## Herlaad en bekijk
+
+1. Ga naar `chrome://extensions`
+2. Klik op het **herlaad-icoon** bij jouw extensie (dit doe je na élke wijziging)
+3. Klik op je extensie-icoon in de werkbalk
+
+Je ziet nu je eigen popup. Nog zonder werking — maar het *voelt* al als een product.
+
+## Itereren op het ontwerp
+
+Niet mooi genoeg? Dit is waar bouwen met Claude glanst. Vraag gewoon:
+
+```
+Maak de knop groter met een subtiele gradient, en geef het
+resultaatgebied een lichte rand die pas verschijnt als er tekst in staat.
+```
+
+Herlaad, bekijk, stuur bij. Drie of vier rondes en je popup ziet er professioneel uit.
+
+> **Pro tip:** het API-sleutelveld is type="password" zodat de sleutel niet leesbaar op het scherm staat. Kleine details als deze bepalen of een klant je tool vertrouwt — en vertrouwen is wat je verkoopt.
+
+## Samenvatting
+
+- De popup is gewoon een HTML-pagina met CSS — niets extensie-specifieks aan
+- Na elke wijziging even herladen via chrome://extensions
+- Itereer in kleine stappen met Claude tot het er professioneel uitziet
+
+## Opdracht
+
+Bouw de popup en pas hem daarna aan jouw smaak aan: ander accentkleur, andere titel, jouw naam onderin. Maak er iets van waar je trots een screenshot van deelt.

@@ -1,0 +1,70 @@
+# The 3-layer architecture: theory and practice
+
+This is the most important lesson of the course. The 3-layer architecture is the difference between an agent that works for three days and then quits, and an agent that runs unattended for months.
+
+## The problem we're solving
+
+If you let Claude do everything, you pay three times over: in money (every step costs tokens), in speed (every step is an API call), and in reliability (every step can turn out slightly differently). If you let Python do everything, your system breaks at the first unexpected situation.
+
+The solution: give each layer what it's good at.
+
+## Layer 1 — Directives (the will)
+
+Plain text files where you describe in everyday language what the agent should do:
+
+```
+# directive-news.md
+
+Goal: a news roundup in my inbox every morning at 07:00.
+
+Rules:
+- Fetch the articles from the past 24 hours (script: fetch_news.py)
+- Select the 5 most relevant articles for AI and e-commerce
+- Summarize each article in 2 sentences
+- Send the roundup via script: send_email.py
+- If fewer than 3 relevant articles: send "quiet news day" and stop
+```
+
+No code. Your client can even adjust this themselves — that becomes a selling point later.
+
+## Layer 2 — The orchestrator (the brain)
+
+Claude reads the directive, looks at the situation, and decides: which script do I run, with what parameters, and what do I do with the result? The crucial point: **the orchestrator doesn't execute anything itself**. It only delegates.
+
+## Layer 3 — Execution scripts (the hands)
+
+Python scripts that do one thing and do it perfectly: `fetch_news.py`, `send_email.py`. Deterministic: the same input gives the same output. Testable without AI. And free to run — running a script doesn't cost any tokens.
+
+## Why this division wins
+
+- **Cost:** Claude is only called in for decisions — the expensive thinking work is a fraction of the total
+- **Reliability:** the actual work (sending email, fetching data) happens in tested scripts that never get "creative"
+- **Maintenance:** adjusting behavior = adjusting the directive. No code changes, no deployment
+- **Sellability:** you deliver a system your client can steer themselves, in plain language
+
+## The file structure skeleton
+
+This is what every agent in this course looks like:
+
+```
+my-agent/
+├── directives/
+│   └── directive-news.md
+├── scripts/
+│   ├── fetch_news.py
+│   └── send_email.py
+├── logs/
+└── agent.py          ← the orchestrator loop (lesson 4)
+```
+
+> **Pro tip:** not sure which layer a task belongs in? Ask yourself: *could this go wrong if it happens slightly differently each time?* Sending email, writing files, payments — always layer 3. Choosing, summarizing, judging — layer 2. Guarding this boundary is 90% of good agent design.
+
+## Recap
+
+- Layer 1 (directives) describes the goal in plain language, layer 2 (Claude) decides, layer 3 (Python) executes
+- Deterministic work never belongs with the language model: scripts are cheaper, faster, and more reliable
+- Adjusting behavior = adjusting a text file — that's what makes your agent maintainable and sellable
+
+## Assignment
+
+Take the agent task from lesson 1 and work it out into the 3 layers: write the directive (± 10 lines), name the scripts you'll need (just the names), and describe in one sentence which decisions the orchestrator needs to make. This document is the blueprint for the rest of the course.

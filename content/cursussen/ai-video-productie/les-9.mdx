@@ -1,0 +1,55 @@
+# Automatisch publiceren naar TikTok en Instagram via API
+
+De video's rollen uit de machine — nu de laatste meter: publiceren zonder handwerk. In deze les koppel je de officiële API's van TikTok en Instagram, mét de eerlijke uitleg van wat die toestaan, en bouw je de publish-module die caption, hashtags en planning meeneemt.
+
+## De realiteit van de publicatie-API's
+
+Beide platformen hebben officiële routes, beide met voorwaarden:
+
+**TikTok — Content Posting API.** Vereist een developer-account (developers.tiktok.com) en een app die je registreert. Nieuwe apps beginnen vaak in een "unaudited" modus met beperkingen (bijvoorbeeld: uploads komen als concept/privé binnen tot je app een review heeft doorlopen). Dat is geen blokkade maar een pad: je kunt direct bouwen en testen, en de audit aanvragen zodra je flow staat.
+
+**Instagram — Graph API.** Publiceren kan naar een **Professional-account** (Business of Creator) dat gekoppeld is aan een Facebook-pagina, via een Meta-developer-app. Reels publiceren is een tweestapsproces: media-container aanmaken met een video-URL (de video moet dus ergens publiek bereikbaar staan — een tijdelijke cloud-opslag volstaat) en daarna de container publiceren.
+
+Beide API's vragen eenmalig geklik in developer-portalen. Reken op een avond installatie-frustratie — dat hoort erbij en het is daarna klaar.
+
+## De publish-module bouwen
+
+```
+Bouw publish.py met Claude Code:
+
+- Config uit .env: TIKTOK_ACCESS_TOKEN, IG_ACCESS_TOKEN, IG_USER_ID,
+  en een upload-locatie voor de publieke video-URL (bijv. een
+  S3/R2-bucket of Supabase storage — die heb ik al uit eerdere cursussen)
+- Functie publiceer(video_pad, caption, platforms):
+  TikTok: Content Posting API-flow (init upload → chunks → publiceren
+  met caption en privacy-instelling)
+  Instagram: upload video naar de publieke opslag → media-container
+  aanmaken (REELS, video_url, caption) → status pollen → publiceren
+- Caption-generatie: roep Claude aan met het script + mijn
+  caption-regels (eerste regel = tweede hook, kleine vraag als
+  afsluiter, hashtag-sets per pijler)
+- Log elke publicatie in het productie-log (platform, post-id, tijdstip)
+- Dry-run modus: alles behalve het daadwerkelijke publiceren
+```
+
+De dry-run-modus is geen luxe: je wilt de hele keten kunnen testen zonder per ongeluk je feed vol te zetten met testvideo's.
+
+## Het alternatief: een planningstool als tussenstation
+
+Wil je de developer-portalen (nog) niet in, dan is een schedulingdienst met API — Buffer, Late e.d. — een prima tussenstation: jouw script pusht video + caption naar hún API, zij regelen de platformkoppelingen. Kost een tientje per maand, scheelt de app-reviews, en je pipeline-code blijft vrijwel identiek (alleen publish.py praat tegen een andere API). Voor wie dit als dienst voor klanten gaat draaien (les 12) is dit vaak zelfs de betere route: klant-accounts koppelen in Buffer is eenvoudiger dan per klant een API-toegang regelen.
+
+## Timing: wanneer publiceren
+
+Laat het tijdstip geen bijzaak zijn: publiceer wanneer jóúw publiek actief is (je analytics tonen het per platform), niet wanneer je pipeline toevallig klaar is. Praktisch: publish.py krijgt een `--schedule` vlag die de video in een wachtrij zet (een simpel JSON-bestand met gewenst tijdstip), en een aparte cron-aanroep publiceert wat er rijp is. Die wachtrij wordt in les 10 het hart van de autonome dagproductie.
+
+> **Pro tip:** bouw in publish.py een "laatste blik"-optie: bij elke publicatie zonder `--force` stuurt het script je eerst een bericht (mail of Telegram) met de video, caption en het geplande tijdstip — en publiceert pas na jouw 👍 (of automatisch na X uur zonder reactie, jouw keuze). Deze ene menselijke klep kost je tien seconden per video en vangt precies de zeldzame missers (verkeerde b-roll, kromme caption) die anders publiek gaan. Volledige autonomie is het doel van les 10 — maar een klep die je kúnt sluiten is beter dan er geen hebben.
+
+## Samenvatting
+
+- TikTok (Content Posting API) en Instagram (Graph API, via publieke video-URL) hebben officiële publicatieroutes — reken op eenmalige developer-portaal-installatie
+- publish.py bundelt uploaden, Claude-captions, logging en een dry-run; een schedulingdienst (Buffer e.d.) is een volwaardig alternatief zonder portalen
+- Publiceer op publieks-tijdstippen via een wachtrij, en houd een "laatste blik"-klep voor je gemoedsrust
+
+## Opdracht
+
+Kies je route (officiële API's of schedulingdienst) en bouw publish.py met dry-run-modus. Publiceer één afgewerkte video uit je pipeline daadwerkelijk naar één platform — mét door Claude gegenereerde caption. Controleer het productie-log: de hele keten van script tot post-id moet er nu in staan.

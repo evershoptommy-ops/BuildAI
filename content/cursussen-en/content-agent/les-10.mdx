@@ -1,0 +1,43 @@
+# Scaling: from 50 to 500 articles a week
+
+The final lesson of this course is about the leap from a single site to a content factory for multiple clients — and about when you should *not* make that leap.
+
+## What changes at 10× volume
+
+Going from 50 to 500 a week isn't "the same, just more." Three things break if you simply crank up the volume knob:
+
+**1. A single site can't handle 500 articles a week.** At that scale, you're working across multiple sites/clients. Your architecture already has the answer: config per client (just like the SEO agent), with its own queue, tone block, WordPress credentials, and quality threshold per client.
+
+```
+clients/
+├── bakery-jansen/
+│   ├── config.json      (site, credentials, tone, categories)
+│   ├── queue.json
+│   └── publications.json
+├── bike-shop-de-vries/
+│   └── ...
+```
+
+**2. Turnaround time becomes an issue.** 500 articles processed serially adds up to days. The solution is measured parallelism: process clients in parallel (each with its own process), but articles per client serially. This keeps logs readable and rate limits manageable, while the total turnaround shrinks to a single night.
+
+**3. Human review becomes the bottleneck.** At 500 articles with a 10% manual-review rate, that's 50 reviews a week. The answers: raise the quality of briefings per client (less rejection), and bundle reviews into one weekly review hour with a tight interface: article, quality report, two buttons (publish/discard). Build that screen — an afternoon's work that saves you half a day every week.
+
+## The cost structure at scale
+
+Do the math per 500 articles: API costs (writing + reviewing + revisions) stay surprisingly modest — tens of euros. Your real costs are the exceptions: rejected articles, client feedback, credential hassles during site migrations. So don't price your service based on API costs but on what it replaces: at €25–€50 per delivered article (market rate for SEO content with images and placement), 500 a week is revenue that can run a small agency — with two people and a server.
+
+## When you should NOT scale
+
+Honest advice from experience: the volume game isn't always the right game. Five clients each getting ten excellent articles a month, at premium rates and with real results (rankings you can actually show through your SEO agent), makes for a healthier business than fifty clients getting bulk mediocrity. Quality at scale is your edge — anyone with an API key can do bulk. Choose the game that fits who you want to be.
+
+> **Pro tip:** connect your content agent to your SEO agent into a single feedback loop: the SEO agent finds the gaps and measures the rankings, the content agent fills them, and the monthly report shows the client that the published articles are climbing. That closed loop — measure, create, prove — is an offer that neither standalone content agencies nor standalone SEO agencies can match. That's where your positioning lives.
+
+## Recap
+
+- Scaling = multi-client architecture (config per client), clients in parallel but articles serially, and a tight review screen against the bottleneck
+- Price on replacement value (€25–€50 per delivered article), not on API costs — the margin lives in the system
+- Deliberately consider the premium game over the volume game; the loop with your SEO agent is your unique positioning
+
+## Assignment (final project)
+
+The final assignment of this course: build the agent that **generates and publishes one SEO article every day** on a WordPress site — fully automatically: queue, writing, images, review, scheduled publication, cron job, heartbeat. Let it run for two weeks, then present the numbers (articles, costs, quality scores, first rankings) as if you were showing them to a client. That overview is your sales document for this entire service.

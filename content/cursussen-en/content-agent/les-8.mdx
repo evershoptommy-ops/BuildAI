@@ -1,0 +1,49 @@
+# Bulk Publishing: 50 Articles in One Run
+
+Ten articles a week is a pipeline; fifty in one run is industry. In this lesson you'll get your system ready for volume — and learn the discipline that comes with it, because at this scale, mistakes are bulk too.
+
+## First: is this even allowed by Google?
+
+The honest question about bulk content. Google's policy has been clear since 2024: it's not about *how* content is made, but whether it's **useful**. Fifty well-crafted answers to fifty real search queries: perfectly fine. Fifty spun variations of the same article to capture search traffic: that's called scaled content abuse, and it will cost your site dearly.
+
+You guard that line yourself, through the quality of your queue: every briefing must answer its *own* search query with its *own* intent (the lesson 3 discipline). Bulk is a volume dial, not a quality dial.
+
+## Filling the queue at scale
+
+Writing fifty briefings by hand takes days. Let the chain do it:
+
+```
+Write fill_queue.py:
+- input: a cluster list (from keyword research) or a CSV
+  with topics + keywords
+- for each topic: generate the five-block briefing with Claude
+  (keyword, reader, goal, structure, rules — including the tone
+  block for this site)
+- deduplicate against publications.json: keywords already
+  covered are skipped
+- output: 50 new entries in queue.json, status "pending"
+```
+
+## The run itself: controlled acceleration
+
+Large runs require three adjustments to pipeline.py:
+
+- **Batching with progress tracking.** Process in blocks of ten, updating the run report after each block. A crash on article 43 should never hold 42 good articles hostage.
+- **Cost monitoring.** Track tokens per article; if a run exceeds a limit (--max-cost 15), pause and ask for confirmation. Fifty articles normally costs a few euros — if it suddenly costs more, something's wrong, and you want to know.
+- **Staggered publishing.** Fifty articles going live within one minute looks unnatural (to both visitors and search engines). Use "future" status with staggered dates: 2-3 per day over the coming weeks. WordPress will then publish them itself on schedule.
+
+## From draft to automatic: the precondition
+
+Up to now, everything was published as a draft. At fifty pieces, manually clicking through each one is no longer an option — but automatic publishing is only allowed once the quality control from lesson 9 is part of the chain. So the order is: build the bulk mechanics with drafts in this lesson, and only switch to scheduled publishing *after* lesson 9. Discipline here prevents fifty mediocre articles from going out under your brand name.
+
+> **Pro tip:** also spread your categories and internal links across bulk runs. Fifty articles that all link to the same three old pages and fall into a single category form a visibly artificial block. Let the post-processing step distribute links across the whole archive — including links *between* the new articles themselves (the queue already knows all of them, after all).
+
+## Recap
+
+- Bulk is legitimate as long as every briefing answers a real, distinct search query — per-piece quality remains the law
+- Three bulk adjustments: batching with progress tracking, a cost brake with confirmation, and staggered publishing via "future" status
+- Automatic publishing is earned, not given: the quality control from lesson 9 comes first in the chain
+
+## Assignment
+
+Use fill_queue.py to generate thirty briefings from your keyword clusters and run the bulk pipeline in draft mode. Read six of the thirty results: number 1, 5, 10, 15, 20, and 30. Does the quality stay consistent, or do you notice degradation in the later pieces? What you learn here about quality drift determines your maximum batch size.

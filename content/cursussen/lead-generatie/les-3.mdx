@@ -1,0 +1,58 @@
+# LinkedIn-data verrijken via Apify
+
+Een bedrijfsnaam en een website zijn nog geen lead — je wilt weten wíé je moet hebben en wat er speelt. Voor B2B is LinkedIn de bron: bedrijfsprofielen, medewerkers, functietitels en vacatures. Vandaag koppel je die bron aan je machine, op de verstandige manier.
+
+## Eerst eerlijk: LinkedIn en scraping
+
+LinkedIn verbiedt scraping in zijn voorwaarden en verdedigt zich actief. Zelf een scraper bouwen op je eigen account = account kwijt. De werkbare routes:
+
+- **Apify-actors:** gespecialiseerde scrapers op het Apify-platform die publieke LinkedIn-data ophalen (bedrijfspagina's, profielen, vacatures). Zij dragen het technische en operationele risico; jij betaalt per resultaat (~$1-5 per duizend, wisselt per actor)
+- **Officiële verrijkingsdiensten** (les 4: Apollo) die LinkedIn-achtige data uit eigen databases leveren — geen scraping, wél licenties
+
+De etiquette-regel blijft leidend: kleine volumes, publieke data, en alles wat je opslaat valt onder je AVG-administratie (les 1). Voor de 50-per-dag-filosofie is dat prima te doen.
+
+## Apify opzetten
+
+1. Account op **apify.com** (gratis start-tegoed)
+2. Zoek in de Store een actor voor **LinkedIn company profiles** (en bekijk meteen de profile- en jobs-varianten)
+3. Elke actor heeft een documentatiepagina met input-formaat en per-resultaat-prijs — lees die van jouw actor even echt
+4. API-token: Settings → Integrations
+
+De Apify-API heeft een vast patroon: start een run met input (lijst LinkedIn-URL's), poll tot hij klaar is, haal de dataset op:
+
+```
+Schrijf verrijk_linkedin.py:
+- input: leads_ruw.jsonl uit les 2
+- stap 1: vind per bedrijf de LinkedIn-bedrijfspagina
+  (zoek via de website-URL of bedrijfsnaam + plaats)
+- stap 2: batch de gevonden URL's naar de Apify-actor
+- verzamel per bedrijf: grootte (medewerkers), branche, beschrijving,
+  recente posts (indien beschikbaar), vacature-signalen
+- merge alles terug in leads_verrijkt.jsonl
+- overslaan wat al verrijkt is (je kent het patroon)
+```
+
+## Welke LinkedIn-data er écht toe doet
+
+Meer data is niet het doel — betere beslissingen zijn het doel. De velden met de hoogste voorspellende waarde:
+
+- **Bedrijfsgrootte:** 2-10 medewerkers koopt anders (eigenaar beslist, snel) dan 200+ (inkoopproces). Filter op jouw sweet spot
+- **Vacatures:** een zaak die een "receptionist/baliemedewerker" zoekt heeft een bereikbaarheidsprobleem — voor een voice-agent-dienst is dat het sterkste koopsignaal dat bestaat. Een vacature "marketingmedewerker" = budget voor marketing = kandidaat voor jouw content-dienst
+- **Recente posts:** actief op LinkedIn = digitaal aanspreekbaar, én de posts geven personalisatie-munitie voor les 6
+- **De beslisser:** bij kleine bedrijven vind je via de bedrijfspagina vaak de eigenaar — naam en functietitel zijn genoeg; het e-mailadres regelt les 4
+
+## De koppel-uitdaging: matching
+
+Het lastigste van verrijking is niet het ophalen maar het **matchen**: is "Restaurant De Smaak" op Maps hetzelfde als "desmaak-eindhoven" op LinkedIn? Match op website-domein waar het kan (betrouwbaarst), val terug op naam+plaats-gelijkenis, en — belangrijk — geef elke match een zekerheids-vlag mee. Onzekere matches wil je in les 5 niet als vaststaand feit aan Claude voeren.
+
+> **Pro tip:** verrijk getrapt en alleen wat het verdient. LinkedIn-verrijking kost geld per bedrijf; je Maps-oogst bevat ook duidelijke nee's. Draai daarom eerst een grove voorfilter (les 2-criteria plus een snelle Claude-check op de websitetekst, centen-werk) en verrijk alleen de bovenste helft. De volgorde goedkoop-naar-duur in je pipeline — filteren vóór verrijken — halveert je kosten zonder één goede lead te missen.
+
+## Samenvatting
+
+- Scrape LinkedIn nooit zelf; gebruik Apify-actors voor publieke data of licentie-diensten, in kleine nette volumes
+- De waardevelden: bedrijfsgrootte, vacatures (koopsignaal nummer één!), recente posts en de naam van de beslisser
+- Match op domein met een zekerheids-vlag, en verrijk getrapt: goedkoop filteren vóór duur verrijken
+
+## Opdracht
+
+Zet Apify op en verrijk de beste vijftig leads uit les 2. Bekijk tien verrijkte leads handmatig: klopt de match (juiste bedrijf)? Welk koopsignaal springt eruit? Markeer de drie leads waar je nú al een openingszin voor zou weten — dat gevoel ga je in les 5 aan Claude leren.

@@ -1,0 +1,73 @@
+# Rapportagesysteem bouwen voor management
+
+De slotles bindt alles samen: één wekelijks rapport dat de hele operatie — verkoop, content, support, retouren, advertenties, prijzen — samenvat in taal waar beslissingen uit volgen. Voor je eigen winkel is dit je stuurhut; als dienstverlener is het letterlijk je facturabele bestaansrecht.
+
+## Waarom rapportage een systeem verdient
+
+Alle machines uit deze cursus produceren data: dashboards, logs, metrics. Het probleem op managementniveau is niet te wéínig informatie maar te veel losse stukken. Wat een eigenaar (of jouw klant) nodig heeft is één document dat drie vragen beantwoordt: **hoe gaat het, waarom, en wat doen we deze week?** Dat is geen dashboard — dat is een verhaal met cijfers. En verhalen met cijfers schrijven is precies het werk waar Claude in uitblinkt, mits de aanvoer klopt.
+
+## De architectuur: verzamelen → duiden → vertellen
+
+```
+Wekelijkse rapport-run (maandag 06:00):
+1. VERZAMELEN (scripts, laag 3):
+   - Shopify: omzet, orders, AOV, conversie, top/flop-producten
+     — deze week, vorige week, zelfde week vorig jaar (seizoen!)
+   - de eigen machines: support-cijfers (volume, escalatie%),
+     retouren (aantal, top-redenen), content (gepubliceerd,
+     eerste rankings), ads (spend, ROAS per hoek), Pinterest
+     (outbound clicks), CRO (lopende tests)
+2. DUIDEN (Claude, met chain-of-thought):
+   - wat wijkt af van normaal, en is dat seizoen, actie of signaal?
+   - verbanden tussen de silo's: retourpiek bij product X +
+     supportvragen over maat X = één probleem, geen twee
+3. VERTELLEN (Claude, strak format — zie hieronder)
+```
+
+Stap 2 is waar dit systeem zijn geld verdient: de verbanden tussen de silo's ziet geen enkel los dashboard.
+
+## Het rapportformat
+
+```
+# Weekrapport [winkel] — week [x]
+
+## De week in 3 zinnen
+[omzet vs. verwachting, de belangrijkste gebeurtenis, de actie]
+
+## Cijfers (tabel: deze week | vorige week | vorig jaar | trend)
+
+## Wat opvalt (max 3 punten, elk: observatie → verklaring →
+   betekenis. Geen opsomming van alles — alleen wat afwijkt)
+
+## De machines (per systeem één regel status + bijzonderheden)
+
+## Deze week (max 3 acties, elk met eigenaar en verwachte impact)
+
+## Onderwater (wat we in de gaten houden maar nog geen actie vraagt)
+```
+
+De discipline zit in de maxima: drie opvallendheden, drie acties. Een rapport dat alles meldt, wordt niet gelezen; een rapport dat kiest, stuurt. Laat Claude expliciet rangschikken op impact en de rest naar "Onderwater" verplaatsen.
+
+## De betrouwbaarheids-eisen
+
+Managementrapportage heeft één doodzonde: een fout cijfer. Eén keer een omzetgetal dat niet klopt en het vertrouwen in álle rapporten is weg. Daarom:
+
+- **Cijfers komen uit scripts, nooit uit Claude.** Claude duidt en formuleert; elke waarde in de tabel is deterministisch berekend en wordt als data aangeleverd
+- **De consistentie-check** (het les-8-patroon uit de SEO-cursus): een tweede call controleert dat elke bewering in de tekst herleidbaar is tot de aangeleverde cijfers
+- **Bij data-gaten: zeggen, niet gladstrijken.** "Pinterest-data ontbreekt deze week (API-storing)" is professioneel; een stilzwijgend gat is een tijdbom
+
+## Voor dienstverleners: dit rapport ís je retainer
+
+Als je e-commerce-automatisering als dienst levert, is dit wekelijkse rapport het product waar de klant maandelijks voor betaalt — de machines eronder ziet hij nooit, het rapport wél. Twee toevoegingen voor die context: een korte "wat wij deze week voor jullie deden"-sectie (zichtbaarheid van je werk) en één vooruitblik-vraag per maand ("willen jullie dat we X uitbouwen?") die het gesprek — en de upsell — opent. Een klant die elke maandag een scherp rapport krijgt, vraagt nooit "wat doen jullie eigenlijk?".
+
+> **Pro tip:** voeg maandelijks een "eerlijkheids-sectie" toe: wat probeerde de automatisering deze maand dat níét werkte (mislukte test, teruggedraaide wijziging, verkeerd voorstel van de prijs-agent). Contra-intuïtief, maar het is de sectie die het meeste vertrouwen bouwt — een systeem dat alleen successen rapporteert, gelooft na drie maanden niemand meer. Vertrouwen is bij automatisering het echte product; eerlijke rapportage is hoe je het onderhoudt.
+
+## Samenvatting
+
+- Drie lagen: scripts verzamelen (alle cijfers deterministisch), Claude duidt (verbanden tussen silo's!) en vertelt in een strak format met harde maxima
+- Betrouwbaarheid boven alles: geen cijfer uit het taalmodel, consistentie-check verplicht, data-gaten benoemen
+- Voor dienstverleners is het rapport het zichtbare product van de retainer — inclusief maandelijkse eerlijkheids-sectie
+
+## Opdracht (eindproject)
+
+De eindopdracht van deze cursus: bouw de **volledig geautomatiseerde productpagina-generator** voor een Shopify-winkel — van kale productdata naar complete pagina: beschrijving (les 2), SEO-velden (les 3), alt-teksten (les 5), en de kwaliteitsketen eromheen. Draai hem over een categorie en lever het bewijs in de vorm die deze les je leerde: een managementrapport over de operatie, met echte cijfers, drie opvallendheden en drie acties. Wie dit rapport kan produceren, kan elke webshop in Nederland als klant aan — en dat is precies waar de laatste twee cursussen van deze track over gaan.

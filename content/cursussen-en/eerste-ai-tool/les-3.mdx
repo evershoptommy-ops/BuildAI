@@ -1,0 +1,67 @@
+# Your First API Call to Claude
+
+Your extension is about to talk to Claude through the API — the direct connection to the model, without a chat window. In this lesson, you'll set up that connection yourself for the first time.
+
+## What Is an API, Really?
+
+An API is nothing more than an agreement: *you send a message in a fixed format, the server sends back a response in a fixed format.* With the Claude API, you send a question plus some settings, and you get Claude's answer back as text.
+
+## Step 1: Create an API Key
+
+1. Go to **console.anthropic.com** and log in
+2. Click **API Keys → Create Key**
+3. Give it a name (`my-first-extension`) and copy the key
+
+The key starts with `sk-ant-`. Store it somewhere safe — you'll only see it once.
+
+## Step 2: Your First Call
+
+Ask Claude Code in your terminal:
+
+```
+Create a file test-api.js that sends a question to the Claude API
+and prints the answer in the terminal. Use the model claude-sonnet-5.
+Read the API key from the environment variable ANTHROPIC_API_KEY.
+```
+
+Claude will then write something like this:
+
+```javascript
+const res = await fetch("https://api.anthropic.com/v1/messages", {
+  method: "POST",
+  headers: {
+    "x-api-key": process.env.ANTHROPIC_API_KEY,
+    "anthropic-version": "2023-06-01",
+    "content-type": "application/json",
+  },
+  body: JSON.stringify({
+    model: "claude-sonnet-5",
+    max_tokens: 300,
+    messages: [{ role: "user", content: "Summarize in 3 bullets: ..." }],
+  }),
+})
+const data = await res.json()
+console.log(data.content[0].text)
+```
+
+You don't need to memorize this. What you *do* need to recognize: a **model**, a **maximum number of tokens**, and a **messages list** go in, and **content** comes back out.
+
+## Step 3: Run It
+
+```
+ANTHROPIC_API_KEY=sk-ant-... node test-api.js
+```
+
+Do you see a response from Claude in your terminal? Congratulations — you've just done the same thing as every AI app you've ever used.
+
+> **Pro tip:** never put your API key directly in your code. Soon your extension code will be publicly visible in the Chrome Web Store — a key left in the code gets abused and drained within a day. Environment variables or a settings field, always.
+
+## Recap
+
+- The Claude API follows a fixed format: model + messages in, text out
+- You create your API key at console.anthropic.com and always keep it out of your code
+- One fetch call is all it takes — this is the core of every AI tool you'll ever build
+
+## Assignment
+
+Change the question in `test-api.js` to something from your own work (for example: "summarize this complaint email") and run the script again. Play around with `max_tokens` and see what happens at 50 versus 500.

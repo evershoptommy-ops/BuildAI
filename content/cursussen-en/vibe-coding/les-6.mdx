@@ -1,0 +1,65 @@
+# Adding authentication
+
+"Users only see their own data" assumes the app actually *knows* who the user is. Today you build the front door: signing up, logging in, and the flows around them that determine whether people make it into your app or bounce at the threshold.
+
+## What Supabase Auth gives you
+
+The heavy lifting — storing passwords securely, managing sessions, verifying emails — is a solved problem. Supabase Auth (already in your project!) delivers it complete; you just configure and style it:
+
+```
+Add authentication with Supabase Auth:
+- Sign up and log in with email + password
+- Registration asks ONLY for email and password (name can come
+  later — every extra field costs you sign-ups)
+- Forgot-password flow
+- Log out via the menu
+- Logged-out visitors only see the landing page;
+  the app itself requires login
+- All screens and emails in English, in the style of the app
+```
+
+## Google login: the conversion button
+
+"Continue with Google" measurably lowers the barrier to entry — no new password to remember, two clicks and you're in. Setting it up requires a detour to the Google Cloud Console (creating OAuth credentials; Supabase's guide walks you through it, and Lovable or Claude Code will help at every step). Advice: offer **both** — email for people who distrust Google, Google for people who want speed.
+
+## The email issue (save yourself the confusion)
+
+Two things every vibe coder learns the hard way eventually — here they are in advance:
+
+1. **Verification emails landing in spam:** Supabase sends from a shared address by default — fine for testing, mediocre for production. Before launch (lesson 8), connect your own sending domain (Supabase → Auth → SMTP, for example via Resend — and you already know the SPF/DKIM lesson if you did Track 2)
+2. **The redirect URL:** after clicking the verification link, the user needs to land back on *your* app's address, not on localhost. Check the Site URL setting in Supabase as soon as you have a real domain — the classic "verification doesn't work" mystery is almost always this setting
+
+## Test the front door like a stranger
+
+The flows you need to walk through (using a second email address or an incognito window):
+
+- Sign up → verification email → click → logged in on the right page?
+- Log out → try accessing a protected page directly (paste the URL) → redirected cleanly to login?
+- Forgot password → reset email → new password → does it work?
+- Wrong password, three times → friendly error message (not a technical one)?
+- And the link to lesson 5: two accounts, each with their own data, run the RLS test again — now through the real front door
+
+## Onboarding: the first sixty seconds
+
+Auth is engineering; the first minute *after* logging in is product. A fresh user lands in an empty app (the empty state from lesson 5) — what happens next? Build minimal onboarding:
+
+```
+When a user logs in for the first time: welcome them with one
+screen that explains the core feature in a single sentence, and
+one button that creates the first [project/task/item] with a
+filled-in example.
+```
+
+Users who create something within the first minute come back; users who see an empty screen rarely do. This one screen does more for your product than ten features.
+
+> **Pro tip:** from now on, log in daily as an ordinary user yourself — not through the Supabase dashboard, but through the front door, on your phone. That's when you feel what your users feel: the delay of the verification email, the button that's just slightly too small on mobile, the form that zooms in on iOS. The best quality control for a small product is a maker who uses their own front door.
+
+## Recap
+
+- Supabase Auth delivers the complete front door; you keep registration minimal (email + password only) and add Google login for conversion
+- The two classic pitfalls tackled in advance: your own sending domain for emails and the correct redirect/Site URL
+- Test as a stranger (incognito, second account, mobile) and build first-minute onboarding — it determines whether users come back
+
+## Assignment
+
+Build full auth (email + Google), walk through all five test flows in incognito mode and on your phone, and build the onboarding screen. Then ask someone else to sign up while you silently watch: every moment of hesitation is your improvement list for this week. The front door is up — lesson 7 puts a checkout counter next to it.

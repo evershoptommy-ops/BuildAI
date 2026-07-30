@@ -1,0 +1,64 @@
+# Prestaties analyseren met Claude: wat werkt en wat niet
+
+Content zonder meting is hopen in plaats van weten. In deze les bouw je een maandelijkse analyse-routine: cijfers exporteren, door Claude laten fileren, en er lessen uithalen waar je kalender volgende maand beter van wordt.
+
+## Welke cijfers ertoe doen
+
+Elk platform gooit tientallen statistieken naar je hoofd. Voor strategie-beslissingen heb je er maar vier nodig:
+
+1. **Bereik** — hoeveel mensen zagen het (werkt de hook + het algoritme?)
+2. **Engagement-ratio** — interacties gedeeld door bereik (raakte de inhoud?)
+3. **Saves/shares** — het sterkste kwaliteitssignaal dat platformen kennen (was het het bewaren waard?)
+4. **Klikken/leads** — deed iemand wat jij wilde (converteert de CTA?)
+
+Likes zonder context zijn het zwakste signaal — leuk voor je ego, nutteloos voor je strategie.
+
+## Data verzamelen zonder gedoe
+
+Alle platformen hebben een exportfunctie of op z'n minst een overzichtsscherm: Instagram Professional Dashboard, TikTok Analytics, LinkedIn-statistieken, Meta Business Suite. De pragmatische aanpak voor nu: maandelijks de cijfers per post in je kalender-spreadsheet zetten (de kolommen bereik / engagement / saves / kliks toevoegen). Handwerk van twintig minuten — in de cursus Social Media Agent (verderop in deze track) automatiseer je dit via de API's.
+
+## De analyse-prompt
+
+Exporteer je spreadsheet als CSV en geef Claude alles:
+
+```
+Hier is mijn contentkalender van afgelopen maand mét prestatiecijfers:
+[plak CSV]
+
+En mijn strategiedocumenten: [pijlers + persona's]
+
+Analyseer:
+1. Top 5 en flop 5 posts — wat hebben de toppers gemeen, wat de floppers?
+   Kijk naar pijler, format, platform, hook-stijl en publicatiedag.
+2. Presteert elke pijler naar verwachting? Welke over-/onderpresteert?
+3. Welke persona wordt goed bediend en welke niet (afgeleid uit welke
+   onderwerpen aanslaan)?
+4. Drie concrete aanpassingen voor volgende maand, geformuleerd als
+   instructies die ik in mijn kalender-prompt kan plakken.
+```
+
+Punt 4 is de kern: de analyse eindigt niet in inzichten maar in **kopieerbare instructies**. "Meer carrousels over belastingfouten, hooks als vraag formuleren, LinkedIn verschuiven naar dinsdag" — dat plak je volgende maand direct in je kalender-prompt uit les 5.
+
+## Patronen zien over meerdere maanden
+
+Bewaar elke maandanalyse in een map `analyses/`. Na drie maanden stel je de meta-vraag:
+
+```
+Hier zijn mijn laatste drie maandanalyses: [plak]
+Welke patronen zijn structureel (elke maand zichtbaar) en welke waren
+eenmalig? Wat betekent dat voor mijn pijler-verhouding?
+```
+
+Structurele patronen verdienen strategie-aanpassingen; eenmalige uitschieters niet. Dit onderscheid voorkomt dat je je hele aanpak omgooit vanwege één virale post.
+
+> **Pro tip:** analyseer flops serieuzer dan toppers. Een topper heeft vaak geluk gehad (timing, algoritme, één share van een groot account); een flop laat bijna altijd een echt probleem zien — zwakke hook, verkeerde pijler voor dat platform, onduidelijke CTA. Vraag Claude expliciet: "herschrijf de drie slechtst presterende posts alsof je ze opnieuw mocht plaatsen." De verschillen tussen origineel en herschrijving zijn je persoonlijke lesboek.
+
+## Samenvatting
+
+- Vier cijfers volstaan: bereik (hook), engagement-ratio (inhoud), saves/shares (kwaliteit), kliks (conversie)
+- De analyse-prompt eindigt in kopieerbare instructies voor je volgende kalender-prompt — inzicht wordt direct actie
+- Bewaar maandanalyses en zoek na drie maanden naar structurele patronen; flops leren je meer dan toppers
+
+## Opdracht
+
+Voeg de vier cijferkolommen toe aan je kalender-spreadsheet en vul ze voor je gepubliceerde posts. Draai de analyse-prompt en noteer de drie instructies voor volgende maand. Laat Claude tot slot je slechtste post herschrijven — en plaats de herschreven versie over twee weken opnieuw.

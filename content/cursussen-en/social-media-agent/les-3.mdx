@@ -1,0 +1,66 @@
+# Connecting the Instagram Graph API for automatic publishing
+
+Publishing to Instagram runs — surprisingly for many builders — through Meta's Graph API and a linked Facebook page. In this lesson you set up that chain, build the Instagram client following the same pattern as lesson 2, and learn the quirks that make Instagram unique: the container flow and the public video URL.
+
+## The requirements chain
+
+Instagram's API only publishes to **Professional accounts** (Business or Creator) linked to a **Facebook page**, accessed through a **Meta developer app**. The setup order:
+
+1. Convert your Instagram account to Professional (in the app: settings → account type)
+2. Link it to a Facebook page (don't have one? create one — it can stay empty, lesson 4 will fill it)
+3. Create an app at developers.facebook.com and add the products "Instagram Graph API" and "Facebook Login"
+4. Permissions: `instagram_basic`, `instagram_content_publish`, `pages_show_list`, `pages_read_engagement`, and for lessons 9-10: `instagram_manage_comments` and `instagram_manage_insights`
+
+Just like with TikTok: development mode works immediately for your own accounts; app review is only needed once you run this for other people's accounts (lesson 12).
+
+## The container flow: Instagram's quirk
+
+Where TikTok accepts video bytes, Instagram wants a **publicly reachable URL**: you give the API a link to your video, and Instagram fetches it itself. The flow:
+
+```
+1. Upload the video to public storage (you already know Supabase Storage —
+   a bucket with public links is sufficient)
+2. POST /{ig-user-id}/media → create a media container
+   (media_type=REELS, video_url, caption)
+3. Poll status until the container is ready (Instagram processes the video)
+4. POST /{ig-user-id}/media_publish → live
+```
+
+## Building the client
+
+```
+Build instagram_client.py with Claude Code, following the same
+pattern as tiktok_client.py:
+
+- OAuth via Facebook Login; exchange the short-lived token for a
+  long-lived token (~60 days) and refresh it periodically —
+  store it in memory/tokens_instagram.json
+- Functions:
+  - publish_reel(video_path, caption): upload to Supabase bucket →
+    create container → poll (10 min timeout) → publish →
+    clean up the temporary upload
+  - publish_image(image_path, caption): same flow, media_type IMAGE
+  - get_media_list(limit) and get_media_insights(media_id):
+    reach, likes, comments, saves, shares
+- Watch the publishing limit (~25 API publications per 24 hours) —
+  keep a counter in memory and gracefully refuse once you're above it
+- Add Instagram to check_connections.py
+```
+
+The cleanup step deserves attention: the public URL is a temporary necessity, not an archive. The video lives on Instagram after publishing; your bucket stays empty and your storage costs stay at zero.
+
+## Caption differences per platform
+
+This is the moment to record platform differences in your content layer: Instagram captions can be longer and carry hashtags (lesson 8 practices from the scripts course), TikTok captions are shorter with 3-5 tags. The orchestrator (lesson 5) will soon generate a platform-specific caption from the same source script — record the rules per platform in `strategy/platform-rules.md`, so no prompt needs to repeat them.
+
+> **Pro tip:** build a "preview check" into publish_reel(): after creating the container but before publishing, fetch the container status — Instagram already reports there whether the video was rejected (wrong codec, too long, policy violation) along with the reason. If you publish directly without that check, you only discover rejections when the post never appears and nobody knows why. The check is one extra API call, and it turns Instagram's most silent failure mode into a readable error message in your log.
+
+## Recap
+
+- The chain is Professional account → Facebook page → developer app with the right permissions; development mode is sufficient for your own accounts
+- Instagram wants a public video URL: upload to your Supabase bucket, create a container, poll, publish, clean up — and respect the ~25/day limit
+- Record caption and format differences per platform in platform-rules.md — the orchestrator will use them automatically later on
+
+## Assignment
+
+Set up the requirements chain, build instagram_client.py, and publish one test Reel through the full container flow (including the cleanup step and preview check). Then write your first version of platform-rules.md with the caption rules for TikTok and Instagram side by side.

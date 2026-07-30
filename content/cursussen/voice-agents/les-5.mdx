@@ -1,0 +1,66 @@
+# Conversatieflow ontwerpen met Claude
+
+De techniek staat; nu het vakwerk. Het verschil tussen een agent die "best aardig werkt" en één die bellers tevreden ophangen zit in de conversatieflow: de system prompt, herschreven voor het gesproken woord.
+
+## Spreektaal is een ander vak dan schrijftaal
+
+Alles wat je over prompts weet blijft geldig — maar voice voegt regels toe die chat niet kent:
+
+- **Kort. Echt kort.** Twee zinnen per beurt is het maximum; bellers kunnen niet "terugscrollen" in wat je zei. Lange antwoorden worden geluidsbehang.
+- **Eén vraag tegelijk.** "Wat is uw naam en wanneer schikt het en gaat het om knippen of kleuren?" — de beller onthoudt alleen de laatste. Elke beurt: één ding vragen.
+- **Bevestig al herhalend.** "Donderdag om drie uur dus" — herhaling is in spraak geen redundantie maar de manier waarop de beller hóórt dat het goed zit.
+- **Getallen en tijden voluit denken.** "15:30" leest een mens; een stem moet "half vier" zeggen. Instrueer het expliciet.
+
+## De flow-structuur voor taakgesprekken
+
+Voor gestructureerde gesprekken (afspraken!) werkt een fasen-aanpak in de system prompt:
+
+```
+Je bent de digitale assistent van kapsalon Knip. Doel: afspraken
+boeken. Voer het gesprek in fasen:
+
+FASE 1 — Behoefte: vraag waarvoor de beller een afspraak wil
+(knippen/kleuren/beide). Eén vraag.
+FASE 2 — Moment: vraag naar de gewenste dag. Bied daarna maximaal
+2 beschikbare tijden aan (tool: check_agenda). Nooit meer dan 2.
+FASE 3 — Gegevens: vraag naam, daarna telefoonnummer. Herhaal het
+nummer ter bevestiging.
+FASE 4 — Afronden: vat de afspraak samen (dag, tijd, behandeling,
+naam) en vraag om bevestiging. Boek daarna (tool: boek_afspraak)
+en sluit vriendelijk af.
+
+Regels:
+- Maximaal 2 zinnen per beurt, spreektaal, geen opsommingen
+- Zeg tijden voluit ("half vier", niet "15:30")
+- Als de beller iets anders wil dan een afspraak: beantwoord kort
+  uit de kennisbank, of bied doorverbinden/terugbellen aan
+- Bij onverstaanbaarheid: vraag één keer vriendelijk om herhaling;
+  daarna bied je terugbellen aan
+```
+
+Merk op: de fasen sturen zonder te knechten. Claude mag mee-bewegen als de beller informatie vooruit geeft ("ik wil donderdag knippen") — een goed model slaat dan fase 1 over. Dat is waarom je een LLM als gesprekskern wilt en geen klik-menu.
+
+## Randgevallen: waar voice-agents sterven of schitteren
+
+Ontwerp expliciet voor de vier klassiekers:
+
+1. **De prater** — beller vertelt zijn levensverhaal. Prompt-regel: vriendelijk samenvatten en terug naar de fase-vraag
+2. **De stille** — lange pauzes. De turn-timeout (les 2) vangt het technisch; de prompt vult aan: "Bent u er nog?" na één stilte, terugbelaanbod na twee
+3. **De veranderaar** — "doe toch maar vrijdag... nee wacht, donderdag." Regel: altijd de láátste keuze bevestigen in de samenvatting van fase 4
+4. **De ruis-beller** — hands-free in de auto. De één-keer-herhalen-regel voorkomt de dodelijke lus van "sorry, dat verstond ik niet" × 5
+
+## Itereren op echte gesprekken
+
+ElevenLabs bewaart transcripten én audio van elk gesprek (Conversation History). Dat is je goudmijn: lees na elke testronde de transcripten en zoek de momenten waar de beller iets herhaalde, stiltes vielen of het gesprek stokte. Elke haperning is één prompt-regel. Je kent deze lus uit de prompt-cursus — bij voice draait hij alleen op oren in plaats van ogen.
+
+> **Pro tip:** schrijf de system prompt hardop. Letterlijk: spreek elke instructie-zin uit en luister of een mens hem zo zou zeggen. "Ik kan u daar helaas niet mee van dienst zijn" overleeft de leestest maar sterft de spreektest; "dat weet ik helaas niet, maar ik kan vragen of José u terugbelt" wint hem. Alles wat jij niet hardop zou zeggen, moet je agent ook niet zeggen.
+
+## Samenvatting
+
+- Spreektaal-regels: max twee zinnen, één vraag per beurt, bevestigen door herhalen, tijden voluit
+- Structureer taakgesprekken in fasen met harde regels en tools, maar laat het model meebewegen met de beller
+- Ontwerp expliciet voor prater/stille/veranderaar/ruis, en verbeter wekelijks op basis van echte transcripten
+
+## Opdracht
+
+Herschrijf de system prompt van je project-agent volgens de fasen-structuur en de spreektaal-regels. Bel hem en speel zelf alle vier de randgevallen na (ja, ook de prater — oefen je improvisatie). Lees daarna de transcripten en verwerk elke hapering in precies één promptregel. Twee van zulke rondes en je agent klinkt als een vakkracht.

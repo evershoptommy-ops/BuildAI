@@ -1,0 +1,55 @@
+# MCP architecture: server, client, and transport
+
+Before you start building, you need to have a clear grasp of the three moving parts of MCP. This lesson is the blueprint; starting from lesson 3, you'll start laying bricks.
+
+## The three parts
+
+**1. The host/client.** The AI application the user works in: Claude Desktop, Claude Code, VS Code. The client manages the connection to your server and determines when Claude gets to see your tools.
+
+**2. The server.** Your program. It reports to the client: "I have these tools, with these parameters." And it executes calls when Claude uses a tool.
+
+**3. The transport.** How the client and server reach each other:
+
+- **stdio** — the client starts your server as a subprocess and communicates via stdin/stdout. Local, simple, no network. You'll use this in 90% of cases.
+- **HTTP (streamable)** — the server runs at some address and the client connects over the network. For shared servers (one server, your entire team).
+
+Always start with stdio; HTTP only becomes relevant when multiple people or machines share the same server.
+
+## The lifecycle of a single tool call
+
+Here's what happens when you ask Claude "what was yesterday's revenue?":
+
+1. **Initialization** (one-time): the client starts your server and asks: what tools do you have? Your server responds with names, descriptions, and parameter schemas.
+2. **Decision:** Claude sees your tool `get_revenue` with the description "retrieves revenue for a given date" and decides to use it.
+3. **Call:** the client sends `tools/call` with `{"date": "2026-07-05"}` to your server.
+4. **Execution:** your code runs — a query against the database — and sends the result back.
+5. **Response:** Claude incorporates the result into its reply to the user.
+
+The crucial insight: **Claude chooses tools based on your descriptions**. The quality of your descriptions determines whether your server works well — we'll hammer this point home in lesson 4.
+
+## Under the hood: JSON-RPC
+
+All messages between client and server are JSON-RPC 2.0:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "method": "tools/call",
+  "params": { "name": "get_revenue", "arguments": { "date": "2026-07-05" } }
+}
+```
+
+Good news: you'll never write this yourself. The official SDKs handle the protocol entirely — you only write your tools. But recognizing this format is gold when debugging: if something goes wrong, this is what you'll see in the logs.
+
+> **Pro tip:** remember the roles with a restaurant metaphor: the client is the waiter, your server is the kitchen, and the transport is the hatch in between. Claude (the guest) orders from the menu — and the menu is your tool descriptions. Bad menu, wrong orders.
+
+## Recap
+
+- Three parts: client (the AI app), server (your program), and transport (stdio for local, HTTP for shared use)
+- During initialization, your server reports its tools; after that, Claude chooses them based on your descriptions
+- Everything is JSON-RPC under the hood, but the SDK handles the protocol — you only write tools
+
+## Assignment
+
+Sketch out (on paper or in text) the five steps of a tool call for the system you chose in lesson 1. What tools would your server offer? What parameters does each tool have? This sketch is your blueprint for lesson 3.

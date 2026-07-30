@@ -1,0 +1,52 @@
+# MCP integreren in Claude Code
+
+Claude Code is voor jou als bouwer de krachtigste MCP-client: het combineert jouw tools met bestandsbeheer, terminal en code. In deze les leer je MCP-servers inzetten in echte Claude Code workflows.
+
+## Waarom MCP + Claude Code zo sterk is
+
+In Claude Desktop beantwoordt je server vragen. In Claude Code wordt hij onderdeel van een **werkproces**. Voorbeeld met een boekhoudserver:
+
+```
+Zoek alle openstaande facturen ouder dan 30 dagen, maak per klant
+een herinneringsmail in de map herinneringen/, en zet een overzicht
+in achterstallig.md
+```
+
+Claude Code combineert dan jouw MCP-tool (facturen zoeken) met zijn eigen tools (bestanden schrijven) tot één vloeiende taak. Jouw server levert de data; Claude Code doet er iets mee. Dat is een categorie nuttiger dan vraag-en-antwoord.
+
+## Scopes: waar hoort welke server?
+
+Claude Code kent drie registratieniveaus:
+
+- **Project** (standaard, opgeslagen in `.mcp.json` in je projectmap) — voor servers die bij één project horen, zoals de database-server van dát project. En: dit bestand kan mee in git, dus je hele team krijgt de server automatisch.
+- **User** (`--scope user`) — voor servers die jij overal wilt: je notities, je takenlijst.
+- **Local** (`--scope local`) — voor jou, alleen in dit project; bijvoorbeeld met jouw persoonlijke API-sleutel.
+
+Die `.mcp.json` in git is een onderschatte kracht: een nieuwe collega doet `git clone`, opent Claude Code, en heeft meteen alle projecttools.
+
+## Je server ontwikkelen mét Claude Code
+
+De mooiste lus: je gebruikt Claude Code om je MCP-server te bouwen, én om hem te testen:
+
+1. Vraag Claude Code een nieuwe tool toe te voegen aan je server
+2. `npm run build`
+3. Start een nieuwe sessie (servers worden bij de start geladen) en test de tool in gesprek
+4. Werkt iets niet? Plak het gedrag terug in Claude Code en laat het repareren
+
+Onthoud stap 3: **na elke build een nieuwe sessie**. Een draaiende sessie ziet je wijzigingen niet — dit is de #1 bron van "hij doet het nog steeds niet"-frustratie.
+
+## MCP in je agent-workflows
+
+Heb je de cursus AI Agents gedaan? Dan zie je de aansluiting: Claude Code kan als orchestrator fungeren met jouw MCP-tools als extra handen. Een directive als "controleer elke week de voorraad en maak bestellingen aan" wordt uitvoerbaar zodra er een MCP-server bestaat die het kassasysteem ontsluit. MCP-servers zijn herbruikbare bouwstenen voor élke agent die je nog gaat bouwen.
+
+> **Pro tip:** geef je MCP-tools namen die niet botsen met wat Claude Code al kan. Een tool "lees_bestand" verwart de boel — Claude Code hééft al bestandstoegang. Prefix je tools desnoods met je domein: boekhouding_zoek_factuur, voorraad_tel_product. Duidelijke afbakening = betere toolkeuzes.
+
+## Samenvatting
+
+- In Claude Code worden je MCP-tools onderdeel van complete werkprocessen, gecombineerd met bestanden en terminal
+- Drie scopes: project (.mcp.json, deelbaar via git), user (overal) en local (alleen jij, dit project)
+- Na elke rebuild een nieuwe sessie starten, en toolnamen kiezen die niet botsen met ingebouwde mogelijkheden
+
+## Opdracht
+
+Registreer jouw server op projectniveau zodat .mcp.json in git staat. Bedenk daarna één workflow-opdracht die jouw MCP-tool combineert met minstens twee ingebouwde Claude Code-acties (bestand schrijven, iets opzoeken, code aanpassen) en voer hem uit. Dát resultaat laat je straks aan klanten zien.

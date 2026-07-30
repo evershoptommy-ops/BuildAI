@@ -1,0 +1,65 @@
+# Automating price optimization
+
+Price is the most powerful lever in your store — a one percent margin improvement goes straight to profit — and at the same time the scariest thing to touch. Today you'll build a pricing agent that does the analysis and delivers proposals, within boundaries that you cast in stone.
+
+## First the boundaries (before a single number moves)
+
+For pricing, the strictest version of the human-in-the-right-place rule applies. The agent **analyzes and proposes; a human approves and publishes.** And underneath that lie hard floors in code:
+
+```
+pricingrules.json (per category):
+- minimum margin: cost price × [factor] — NEVER go below this
+- maximum change per adjustment: ±10%
+- maximum frequency: 1 change per product per 2 weeks
+- excluded: gift cards, bundles, products in active promotions
+```
+
+These rules aren't prompt instructions but **code checks** (layer 3!): a proposal that hits a rule never even reaches the human — it gets rejected with a reason. Pricing is the domain where "the AI did something weird" isn't an anecdote but a loss line.
+
+## The pricing agent's data sources
+
+- **Your own sales data (Shopify):** sales velocity per product, stock levels, margin, conversion per product page — the core
+- **Competitor prices:** via scraping services or price comparison APIs for your top 20-50 products (not everything — chasing competitors across your entire catalog turns you into a follower)
+- **Season and stock pressure:** how many weeks of stock are sitting there, and is the season coming or going?
+
+## The monthly pricing analysis
+
+```
+Per product (group), Claude receives: sales velocity (12 weeks),
+margin, stock weeks, conversion, competitor range, seasonal context.
+
+Analyze and categorize:
+1. UNDERPRICED: sells very fast + conversion well above
+   average + below competitor range → test a price increase
+2. OVERPRICED: slow sales + high page visits but low
+   conversion + above the range → test a decrease OR a better page
+   (lesson 8 connection: sometimes price isn't the problem!)
+3. STOCK PRESSURE: too many weeks of stock + season ending →
+   markdown candidate, with a proposed step-down
+4. LEAVE AS IS: everything else — and this should be the largest group
+
+Per proposal: current price, proposal, expected impact on
+margin AND volume, reasoning in two sentences, risk.
+```
+
+Category 1 is where the money is and nobody dares touch it: products that sell so well they're too cheap. A price increase from €24.95 to €27.95 with volume staying flat is pure margin — and it never happens without a data agent, because "it's selling fine, isn't it?"
+
+## Testing: one step at a time
+
+Run price tests using the before/after method from lesson 8, with extra caution: one category or product group at a time, measure for two weeks, and look at **margin × volume** (not just conversion — an increase that costs 5% volume but brings 12% margin wins). Feed the outcomes back into the agent's context: after a few cycles, your agent knows the price elasticity of your own product range — knowledge no competitor can copy.
+
+## The psychological layer
+
+Have Claude include the price presentation with every proposal: anchoring (a struck-through list price — but only if it's real and demonstrable; consumer protection authorities crack down on fake discounts), charm pricing (€27.95 vs €28), and bundle suggestions ("this product + accessory = higher order value while maintaining margin"). Bundles are often the better answer to category 2: not making it cheaper, but adding more value at the same price.
+
+> **Pro tip:** the most underrated pricing lever in e-commerce is the free-shipping threshold. Have your agent analyze the order value distribution monthly: if 30% of your orders land just below the threshold, it's set wrong. In the practice store, one threshold adjustment (€50 → €59, with a "just €X more for free shipping" banner) increased average order value by 11% — more impact than all the product price changes that quarter combined, without touching a single price.
+
+## Recap
+
+- Hard limits in code (minimum margin, max ±10%, frequency) come before anything else; the agent proposes, the human publishes
+- The monthly analysis looks for four categories — and underpriced bestsellers are the forgotten margin goldmine
+- Test on margin × volume per product group, learn your own elasticity, and don't forget the shipping threshold — the biggest lever sits outside product prices
+
+## Assignment
+
+Set up the pricing rules for your practice store (in code!) and build the monthly analysis. Run it and evaluate the proposals: how many fall into category 1? Run one price-increase test and one bundle proposal, and analyze the order value distribution for the shipping threshold check. Two weeks later, you'll know more about your pricing than most store owners after ten years.

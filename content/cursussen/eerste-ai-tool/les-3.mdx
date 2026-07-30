@@ -1,0 +1,67 @@
+# Je eerste API-call naar Claude
+
+Je extensie gaat straks met Claude praten via de API — de rechtstreekse verbinding met het model, zonder chatvenster. In deze les maak je die verbinding voor het eerst zelf.
+
+## Wat is een API eigenlijk?
+
+Een API is niets meer dan een afspraak: *jij stuurt een bericht in een vast formaat, de server stuurt een antwoord terug in een vast formaat.* Bij de Claude API stuur je een vraag plus wat instellingen, en je krijgt het antwoord van Claude terug als tekst.
+
+## Stap 1: Een API-sleutel aanmaken
+
+1. Ga naar **console.anthropic.com** en log in
+2. Klik op **API Keys → Create Key**
+3. Geef hem een naam (`mijn-eerste-extensie`) en kopieer de sleutel
+
+De sleutel begint met `sk-ant-`. Bewaar hem ergens veilig — je krijgt hem maar één keer te zien.
+
+## Stap 2: Je eerste call
+
+Vraag Claude Code in je terminal:
+
+```
+Maak een bestand test-api.js dat een vraag naar de Claude API stuurt
+en het antwoord in de terminal print. Gebruik het model claude-sonnet-5.
+Lees de API-sleutel uit de environment variable ANTHROPIC_API_KEY.
+```
+
+Claude schrijft dan iets als dit:
+
+```javascript
+const res = await fetch("https://api.anthropic.com/v1/messages", {
+  method: "POST",
+  headers: {
+    "x-api-key": process.env.ANTHROPIC_API_KEY,
+    "anthropic-version": "2023-06-01",
+    "content-type": "application/json",
+  },
+  body: JSON.stringify({
+    model: "claude-sonnet-5",
+    max_tokens: 300,
+    messages: [{ role: "user", content: "Vat samen in 3 bullets: ..." }],
+  }),
+})
+const data = await res.json()
+console.log(data.content[0].text)
+```
+
+Je hoeft dit niet uit je hoofd te leren. Wat je wél moet herkennen: er gaat een **model**, een **maximum aantal tokens** en een **berichtenlijst** naartoe, en er komt **content** terug.
+
+## Stap 3: Uitvoeren
+
+```
+ANTHROPIC_API_KEY=sk-ant-... node test-api.js
+```
+
+Zie je een antwoord van Claude in je terminal? Gefeliciteerd — je hebt zojuist hetzelfde gedaan als elke AI-app die je ooit hebt gebruikt.
+
+> **Pro tip:** zet je API-sleutel nóóit rechtstreeks in je code. Straks staat je extensiecode openbaar in de Chrome Web Store — een sleutel in de code is binnen een dag misbruikt en leeggetrokken. Environment variables of een instellingenveld, altijd.
+
+## Samenvatting
+
+- De Claude API is een vast formaat: model + berichten erin, tekst eruit
+- Je API-sleutel maak je aan op console.anthropic.com en hou je altijd buiten je code
+- Eén fetch-call is genoeg — dit is de kern van elke AI-tool die je ooit gaat bouwen
+
+## Opdracht
+
+Pas de vraag in `test-api.js` aan naar iets uit jouw werk (bijvoorbeeld: "vat deze klachtenmail samen") en draai het script opnieuw. Speel met `max_tokens` en kijk wat er gebeurt bij 50 versus 500.

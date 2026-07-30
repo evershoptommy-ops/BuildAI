@@ -1,0 +1,55 @@
+# Ondertitels toevoegen met Whisper of CapCut
+
+De helft van je kijkers heeft het geluid uit — zonder ondertitels bestaat je video voor hen simpelweg niet. In deze les leer je twee routes: de snelle handmatige (CapCut) en de automatiseerbare (Whisper), zodat captions een vast, onzichtbaar station in je pipeline worden.
+
+## Route 1: CapCut auto-captions (5 minuten, handwerk)
+
+CapCut (gratis) heeft uitstekende automatische ondertiteling: importeer je HeyGen-video, kies "Automatische ondertiteling", selecteer Nederlands, en de captions verschijnen op de tijdlijn. Daarna style je ze één keer goed — en sla je die stijl op als preset:
+
+- **Formaat:** woord-voor-woord of 2-3 woorden per regel (het TikTok-ritme), niet hele zinnen
+- **Positie:** midden-onder, maar bóven de interface-zone (onderste 15% wordt afgedekt door knoppen en caption)
+- **Stijl:** dikke letter, hoge contrast-outline, één accentkleur voor kernwoorden
+
+Controleer altijd even de herkenning van je vaktermen — de fonetische trucs uit les 4 kunnen in de captions juist verkeerd landen (daar wil je "Claude" zien, niet "Klohd"; vervang ze terug).
+
+## Route 2: Whisper (automatiseerbaar, voor de pipeline)
+
+Whisper — OpenAI's open-source spraakherkenning — draait lokaal en gratis, en is voor Nederlands verrassend accuraat. Het grote voordeel: het is een script, dus het past in je batch:
+
+```
+Bouw captions.py met Claude Code:
+- Input: video-bestand (of hele map)
+- Extraheer audio (ffmpeg), draai Whisper (model: medium of large,
+  taal: nl) met word timestamps
+- Corrigeer een vaste vervangingslijst (fonetische spellingen →
+  correcte spelling: "Klohd" → "Claude", plak mijn lijst uit les 4)
+- Output per video: een .srt-bestand (voor upload-platformen) én
+  een .ass-bestand met mijn stijl (dikke letter, outline, 2-3 woorden
+  per regel, positie midden-onder)
+- Optioneel: brand de .ass direct in de video met ffmpeg (--burn vlag)
+- Voeg toe aan de batch: elke video in videos/ zonder .srt krijgt er een
+```
+
+Eén subtiliteit die de kwaliteit maakt: **word timestamps**. Daarmee kunnen je captions woord-voor-woord verschijnen zoals native TikTok-captions, in plaats van als vertraagde zinnen.
+
+## Welke route wanneer
+
+- **CapCut** zolang je toch al monteert (les 8 gebruikt CapCut-templates) en je volume laag is
+- **Whisper ingebrand** zodra je pipeline autonoom draait (les 10): geen handwerk meer, elke video komt af mét captions
+- **Beide:** .srt-bestanden altijd bewaren — sommige publicatieplatformen accepteren aparte ondertitelbestanden, en dat is beter voor toegankelijkheid dan ingebrande tekst
+
+## Captions als tweede hook-laag
+
+Captions zijn niet alleen toegankelijkheid — ze zijn ontwerp. De kijker zonder geluid beslist op frame één op basis van wat hij léést. Zorg dat de hook-woorden van je script (de eerste regel van je SPREEK-laag) groot en vroeg in beeld staan. In je REGIE-laag (les 4) stond al "tekst in beeld" — de captions vullen dat aan, vervangen het niet: beeldtekst draagt de kernboodschap, captions dragen de woorden.
+
+> **Pro tip:** laat Claude per video drie à vijf "kernwoorden" aanwijzen ("markeer in dit script de woorden die de meeste lading dragen") en geef die in je .ass-stijl automatisch de accentkleur. Gekleurde kernwoorden sturen het oog van de geluidloze kijker door het verhaal — en het is precies het soort detail dat professioneel gemaakte content onderscheidt van bulk. In de geautomatiseerde route is dit één extra Claude-call in captions.py.
+
+## Samenvatting
+
+- Zonder captions mis je de helft van je publiek: woord-voor-woord-ritme, boven de interface-zone, hoge contrast
+- CapCut voor handwerk-fase, Whisper (met word timestamps en je correctielijst) voor de geautomatiseerde pipeline
+- Captions zijn een ontwerplaag: hook-woorden vroeg en groot, kernwoorden in accentkleur — de geluidloze kijker beslist op wat hij leest
+
+## Opdracht
+
+Bouw captions.py met Whisper en draai hem over je drie gegenereerde video's uit les 5. Vergelijk één resultaat met CapCut's auto-captions op dezelfde video: welke herkenning is beter, en welke stijl wint? Leg je definitieve caption-stijl vast (preset in CapCut én .ass-stijl in het script).

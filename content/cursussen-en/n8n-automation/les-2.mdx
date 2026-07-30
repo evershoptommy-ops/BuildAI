@@ -1,0 +1,53 @@
+# Self-hosting n8n on Railway: step by step
+
+Today you're launching your own n8n server. We'll use Railway: no Linux knowledge required, a few dollars a month, and online within twenty minutes.
+
+## Why Railway (and the alternatives)
+
+- **Railway** — deploy in a few clicks from a template, automatic updates, ~$5/month. Our choice for this course.
+- **n8n Cloud** — n8n's own paid service (starting at ~€24/month). Zero maintenance, but pricier and less "yours."
+- **Your own VPS with Docker** — the cheapest option once you have multiple clients (a single Hetzner server can easily run five n8n instances), but requires Linux comfort. A solid later step.
+
+## Step by step on Railway
+
+**1. Account.** Go to railway.app and sign up (GitHub login is the smoothest option). Choose the Hobby plan ($5/month in credit).
+
+**2. Template.** Click **New Project → Deploy a template** and search for **n8n**. Choose the "n8n (w/ postgres)" template — the version with a real database. Important: the default SQLite variant can lose your workflows when the container restarts; Postgres won't.
+
+**3. Deploy.** Click Deploy and wait two minutes. Railway builds two services: n8n itself and the Postgres database.
+
+**4. Set up your URL.** Open the n8n service → **Settings → Networking → Generate Domain**. You'll get an address like `n8n-production.up.railway.app`. Add that address to the environment variables as `WEBHOOK_URL` (with https:// in front) — otherwise webhook triggers (lesson 7) won't work later.
+
+**5. First login.** Open your URL and create the owner account. Use a strong password: this dashboard will eventually have access to your email and customer data.
+
+## The variables worth setting correctly right away
+
+In Railway (n8n service → Variables):
+
+```
+GENERIC_TIMEZONE=Europe/Amsterdam
+N8N_DEFAULT_LOCALE=en
+WEBHOOK_URL=https://your-address.up.railway.app
+```
+
+The timezone might seem like a small detail — until your first scheduled workflow runs at 06:00 UTC instead of 08:00 local time.
+
+## Check your foundation
+
+Three checks before you move on:
+
+1. Log out and back in — does the account work?
+2. Create an empty test workflow, save it, refresh the page — is it still there?
+3. Restart the n8n service in Railway (Settings → Restart) — is the workflow still there after the restart? (This tests whether Postgres is actually connected properly)
+
+> **Pro tip:** set a spending limit in Railway right away (Account → Usage → limits) — for example, $10/month. n8n should only cost a few dollars; if a broken workflow with an infinite loop sends your CPU usage through the roof, you want a ceiling instead of a surprise on your credit card. Same principle as with every API in this track: set limits first, then build.
+
+## Recap
+
+- Railway + the n8n-Postgres template = your own n8n server in twenty minutes for ~$5/month
+- Setting WEBHOOK_URL and GENERIC_TIMEZONE correctly from the start prevents the two classic beginner problems
+- Explicitly test that workflows survive a restart after setup, and set a spending limit
+
+## Assignment
+
+Launch your n8n server following the five steps, including the three foundation checks. Bookmark your n8n URL and store your login securely (password manager). From lesson 3 onward, this is your daily workspace.

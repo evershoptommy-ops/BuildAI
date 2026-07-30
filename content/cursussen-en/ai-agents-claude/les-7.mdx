@@ -1,0 +1,64 @@
+# Building Sub-agents: Dividing the Work
+
+A single orchestrator that decides everything becomes a bottleneck as tasks grow. The solution is the same as in any business: delegate to specialists. In this lesson, you'll split your agent into sub-agents.
+
+## When do you need sub-agents?
+
+Recognize the signals:
+
+- Your directive is growing longer than a page and actually covers two different processes
+- The orchestrator makes worse decisions because its context is full of details from sub-steps
+- Different parts of the task have different rules ("selecting news" can be creative, "sending email" absolutely cannot)
+
+Rule of thumb: **one agent per responsibility**, just like with scripts.
+
+## The architecture: main agent + specialists
+
+```
+main agent (conductor)
+├── sub-agent: collector   → fetches and filters news
+├── sub-agent: writer      → summarizes and edits
+└── sub-agent: sender      → checks and sends
+```
+
+The main agent only knows the big picture: "collector, give me today's articles" — and gets back a final result. How the collector handles that internally (which feeds, which filters, which retry attempts) stays within the collector.
+
+## Sub-agents are just... agents
+
+The beauty of it: a sub-agent is technically identical to what you already have. Its own directive, its own scripts, its own call to Claude. The main agent calls it the same way it calls a script:
+
+```
+python subagents/collector/agent.py --task "articles from the last 24 hours"
+```
+
+And the sub-agent responds according to the same JSON contract as every script: `{"status": "ok", "result": ...}`. To the main agent, a sub-agent is just a smart script.
+
+## Context isolation: the real advantage
+
+Each sub-agent starts with a clean, small context: only its own directive and its own task. No noise from the other sub-tasks. That means:
+
+- **Better decisions** — the writer isn't distracted by sending rules
+- **Lower costs** — three small contexts are cheaper than one bloated one
+- **Parallel work** — the collector and the archiver can run at the same time
+
+## Build it with Claude Code
+
+```
+Restructure my agent: create a subagents/ folder with collector/,
+writer/, and sender/, each with its own directive.md and agent.py
+following the same pattern as the main agent. The main agent calls
+sub-agents via subprocess and handles their JSON response exactly
+like script output.
+```
+
+> **Pro tip:** never give sub-agents direct access to each other's work — everything runs through the main agent. The temptation is to let the writer "just quickly" read the collector's output folder. Don't do it: as soon as agents know each other's internal files, you can no longer adjust or replace any one of them independently. Through the main agent = replaceable and testable.
+
+## Recap
+
+- Split things up as soon as a single orchestrator carries multiple responsibilities or conflicting rules
+- A sub-agent is a regular agent that, from the main agent's perspective, behaves like a smart script (same JSON contract)
+- Context isolation leads to better decisions, lower costs, and parallelizability
+
+## Assignment
+
+Split your agent into at least two sub-agents, each with its own directive. Run the main agent and compare the log with the old setup: can you see that each decision is now made with only relevant context?

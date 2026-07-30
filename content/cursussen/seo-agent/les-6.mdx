@@ -1,0 +1,60 @@
+# Concurrentenanalyse automatiseren
+
+De gap-analyse vertelt wáár kansen liggen; de concurrentenanalyse vertelt hoe sterk de tegenstanders zijn. In deze les bouwt je agent een compleet concurrentieprofiel per domein.
+
+## Wat een concurrentieprofiel bevat
+
+Voor elk concurrerend domein wil je vier cijferblokken:
+
+1. **Zichtbaarheid:** op hoeveel zoekwoorden scoren ze, en hoeveel daarvan in de top 3/10/20?
+2. **Momentum:** groeit of krimpt hun zichtbaarheid? (ranked keywords nu vs. wat je vorige maand opsloeg)
+3. **Autoriteit:** backlink-profiel — aantal verwijzende domeinen en de kwaliteit ervan
+4. **Toppagina's:** welke van hun pagina's binnen jouw markt trekken het meeste zoekverkeer?
+
+## Het profiel-script
+
+```
+Schrijf concurrent_profiel.py met dfs_client:
+- input: --domein concurrent.nl
+- blok 1: ranked_keywords → tel totaal, top 3, top 10, top 20
+- blok 3: backlinks/summary → verwijzende domeinen, backlinks totaal
+- blok 4: uit ranked_keywords: groepeer per URL, sorteer op geschat
+  verkeer (volume × CTR-schatting per positie), pak de top 10 pagina's
+- output: profiel_[domein].json
+```
+
+Voor blok 2 (momentum) heb je geschiedenis nodig: sla elk profiel op met datum in een map `historie/`. Vanaf de tweede run kan je agent vergelijken — wéér een reden waarom agents die periodiek draaien (cron, les 9) waardevoller zijn dan eenmalige analyses.
+
+## Claude schrijft het strategische verhaal
+
+Cijfers zijn geen analyse. Stuur de profielen van klant + concurrenten naar Claude:
+
+```
+Hier zijn de SEO-profielen van [klant] en 3 concurrenten.
+
+Schrijf een concurrentieanalyse met:
+1. Rangorde: wie is digitaal marktleider en waarom (onderbouw met cijfers)
+2. Per concurrent: hun sterkste wapen (autoriteit? contentvolume?
+   een specifieke topcategorie?) in 2 zinnen
+3. De achilleshiel: waar is elke concurrent kwetsbaar
+4. De realistische route: gegeven het verschil in autoriteit, waar
+   kan [klant] winnen binnen 6 maanden en wat moet daarvoor gebeuren?
+```
+
+Punt 4 is de kern. Een klant met 40 verwijzende domeinen gaat geen zoekwoord winnen waar drie sites met 4.000 domeinen bovenaan staan — de analyse moet eerlijk zijn over wat haalbaar is, anders koopt de klant een teleurstelling.
+
+## Toppagina's: het spiek-voordeel
+
+Blok 4 is voor contentplanning het meest praktisch: de toppagina's van concurrenten zijn bewezen concepten. Scoort hun "kosten boekhouder zzp"-calculator enorm? Dan weet je dat een (betere) calculator bij jouw klant ook gaat werken. Je kopieert geen content — je kopieert bewezen vráág.
+
+> **Pro tip:** presenteer autoriteitsverschillen altijd op logaritmische schaal in je hoofd: 40 vs 400 verwijzende domeinen is een overbrugbare kloof (een jaar goed werk), 40 vs 4.000 is een andere divisie. In dat tweede geval adviseert je rapport: vermijd de frontale aanval en win op longtail en niches waar de grote jongens niet kijken. Dat advies maakt je rapport eerlijk — en jou geloofwaardig.
+
+## Samenvatting
+
+- Een profiel = zichtbaarheid + momentum + autoriteit + toppagina's, allemaal uit twee endpoints
+- Bewaar profielen met datum: vanaf run twee heb je momentum, het meest overtuigende cijfer in elk rapport
+- Claude vertaalt de cijfers naar strategie, met verplichte eerlijkheid over wat haalbaar is gegeven het autoriteitsverschil
+
+## Opdracht
+
+Bouw concurrent_profiel.py en draai hem voor je klant-case en de drie concurrenten uit les 5. Laat Claude de strategische analyse schrijven en toets punt 4 kritisch: is de voorgestelde route echt realistisch? Zo nee, scherp de prompt aan met hardere instructies over autoriteitsverschillen.

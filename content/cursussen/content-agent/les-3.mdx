@@ -1,0 +1,73 @@
+# Claude instrueren voor SEO-content
+
+Je kunt publiceren; nu moet er iets te publiceren zíjn. Deze les gaat over het verschil tussen "laat Claude een blogje schrijven" en een instructieset die consistent publicatie-waardige SEO-artikelen oplevert.
+
+## Waarom kale prompts mislukken
+
+"Schrijf een artikel over boekhouding voor zzp'ers" levert een generiek stuk op dat op duizend sites kan staan: braaf, oppervlakkig, zonder zoekwoordfocus. Het probleem is niet Claude — het is de opdracht. Een hoofdredacteur zou een auteur ook nooit zo'n briefing geven.
+
+## De briefing-structuur
+
+Behandel elke artikelopdracht als een redactionele briefing met vijf blokken:
+
+```
+## Onderwerp & zoekwoord
+Hoofdzoekwoord: "boekhouding zzp zelf doen" (volume 720)
+Ondersteunend: "boekhoudprogramma zzp", "btw aangifte zelf"
+Zoekintentie: informatie — de lezer overweegt het zelf te doen
+
+## Lezer
+Startende zzp'er, geen financiële achtergrond, bang om fouten
+te maken richting de Belastingdienst.
+
+## Doel van het artikel
+De lezer vertrouwen geven dat zelf boekhouden kan, en aan het
+einde onze checklist laten downloaden.
+
+## Structuur (verplicht)
+- H1 met het hoofdzoekwoord, maar natuurlijk geformuleerd
+- Inleiding: herken het probleem in 3 zinnen, beloof het antwoord
+- 5-7 H2-secties die samen de vraag volledig beantwoorden
+- FAQ-sectie met 4 vragen (bron: "mensen vragen ook")
+- Afsluiting met één duidelijke vervolgstap
+
+## Regels
+- 1.200-1.500 woorden, taalniveau B1
+- Hoofdzoekwoord in H1, eerste alinea en minstens 2 H2's — nooit geforceerd
+- Elke sectie bevat iets concreets: een voorbeeld, bedrag, stap of valkuil
+- Geen wollige zinnen ("in de wereld van vandaag"), geen beloftes
+  die niet waar te maken zijn
+- Schrijf HTML: h2, p, ul — klaar voor WordPress
+```
+
+## Waar de briefing-data vandaan komt
+
+Herken je de blokken? Zoekwoord en volume komen uit zoekwoordenonderzoek, de intentie en FAQ-vragen uit SERP-analyse (heb je de SEO Agent cursus gedaan, dan hééft je agent deze data al). Handmatig invullen kan ook — het punt is: **de briefing is data, de tekst is Claude, en de kwaliteit zit in de combinatie**.
+
+## Het schrijfscript
+
+```
+Schrijf schrijf_artikel.py:
+- input: een briefing-JSON (de vijf blokken hierboven)
+- bouw de prompt uit een vaste template + de briefing-velden
+- roep Claude aan (claude-sonnet-5, max_tokens ruim)
+- output: {titel, html, excerpt, focus_zoekwoord} als JSON
+```
+
+Vraag in dezelfde call ook meteen de excerpt en een meta-beschrijving (max 155 tekens) — dat scheelt een tweede call en de samenhang is beter.
+
+## Toon: het verschil tussen bruikbaar en herkenbaar
+
+Voeg als zesde blok een toonvoorbeeld toe: twee alinea's uit bestaande content van de site ("schrijf in deze stijl"). Claude imiteert toon verrassend goed — en dít is wat een klant bedoelt met "het moet wel ónze site blijven". Zonder toonblok klinkt elke site hetzelfde; met toonblok is je agent per klant anders.
+
+> **Pro tip:** verbied in de regels expliciet de vijf grootste AI-schrijftics: "In dit artikel bespreken we", "Kortom", "Het is belangrijk om", overmatige opsommingen, en elke zin die met "Of je nu... of..." begint. Deze vijf verraden gegenereerde content op afstand — en het kost één regel in je briefing om ze kwijt te zijn.
+
+## Samenvatting
+
+- Geen kale prompts maar redactionele briefings: zoekwoord + lezer + doel + structuur + regels
+- De briefing-data komt uit onderzoek (volumes, intentie, FAQ-vragen); Claude levert de uitvoering
+- Een toonvoorbeeld per site en een verbodlijst voor AI-tics maken de output herkenbaar en publicatie-waardig
+
+## Opdracht
+
+Bouw schrijf_artikel.py met de vijf-bloks-template en schrijf één artikel voor je testsite. Publiceer het als draft via les 2 en lees het kritisch in de WordPress-preview: zou jij dit publiceren onder je eigen naam? Noteer wat er mist en verwerk het in je briefing-template — niet in een handmatige nabewerking.

@@ -1,0 +1,58 @@
+# RAG toevoegen: je agent kennis geven
+
+Je klantenservice-agent uit les 8 kent de FAQ-tab — maar wat als de kennis in vijftig documenten zit? Handleidingen, offertes, beleidsstukken? Dan heb je RAG nodig: het patroon dat de agent laat zoeken in jouw documenten voordat hij antwoordt.
+
+## RAG in één alinea
+
+Retrieval-Augmented Generation: je documenten worden vooraf in stukjes geknipt en als **embeddings** (betekenis-vingerafdrukken) opgeslagen in een vectordatabase. Bij elke vraag zoekt het systeem de stukjes met de meest gelijkende betekenis en geeft die aan Claude als context. Claude antwoordt dus op basis van jóúw documenten — ook bij vragen die letterlijk nergens staan maar er qua betekenis wel in te vinden zijn.
+
+De volledige theorie krijg je in de cursus "RAG Systemen Bouwen"; vandaag bouw je de praktische n8n-versie.
+
+## De twee workflows van elk RAG-systeem
+
+**Workflow 1: innemen (draait bij elke documentwijziging)**
+
+```
+Google Drive Trigger (nieuw/gewijzigd bestand in map "Kennisbank")
+  → tekst extraheren
+  → Text Splitter (chunks van ~800 tekens met overlap)
+  → Embeddings-node (OpenAI of Cohere embeddings)
+  → opslaan in vectorstore
+```
+
+**Workflow 2: raadplegen (bij elke vraag)** — geen aparte workflow nodig: je sluit de vectorstore als **tool** aan op je bestaande AI Agent-node. De agent krijgt er dus gewoon een gereedschap bij: "zoek_kennisbank".
+
+## De vectorstore-keuze in n8n
+
+n8n ondersteunt meerdere opties; voor deze cursus twee aanraders:
+
+- **n8n's ingebouwde Simple Vector Store** — nul setup, prima om vandaag te leren. Let op: hij leeft in het geheugen en is weg na een herstart. Alleen voor experimenten.
+- **Supabase (met pgvector)** — gratis tier, persistent, en je kent Supabase mogelijk al uit andere cursussen. Maak een project aan, n8n heeft er een kant-en-klare vectorstore-node voor. Dit is je productie-keuze.
+
+## De agent bijwerken
+
+Sluit de Supabase-vectorstore als tool aan op je les 8-agent, met een goede beschrijving:
+
+```
+zoek_kennisbank: doorzoekt alle bedrijfsdocumenten (handleidingen,
+beleid, procedures) op betekenis. Gebruik dit bij elke inhoudelijke
+vraag die niet over een specifieke order gaat.
+```
+
+En scherp de system prompt aan: *"Citeer bij antwoorden uit de kennisbank altijd uit welk document het komt."* Bronvermelding maakt antwoorden controleerbaar — voor de klant én voor jou bij het debuggen.
+
+## Het verschil dat je merkt
+
+Test met een vraag die niet letterlijk in een document staat: *"mag ik een geopende verpakking terugsturen?"* terwijl het document spreekt over "producten in originele staat". Zoeken op trefwoord vindt niets; zoeken op betekenis vindt de juiste passage. Dát is waarom RAG het domein van "FAQ-lijstjes" ontstijgt: je automatiseert antwoorden uit kennis die er al was, in de vorm die er al was.
+
+> **Pro tip:** kwaliteit van RAG staat of valt met wat je erin stopt. Eén verouderd document met oude prijzen in de kennisbank-map, en je agent citeert het met volle overtuiging. Spreek één regel af met jezelf (of je klant): de Drive-map "Kennisbank" bevat uitsluitend actuele, goedgekeurde documenten — en de innemings-workflow stuurt bij elke wijziging een Telegram-melding "kennisbank bijgewerkt: [bestand]", zodat er nooit ruis ongemerkt binnensluipt.
+
+## Samenvatting
+
+- RAG = documenten chunken en embedden (innemings-workflow), daarna de vectorstore als tool op je agent
+- Simple Vector Store om te leren, Supabase/pgvector voor productie; bronvermelding verplicht in de system prompt
+- Zoeken op betekenis vindt wat trefwoorden missen — maar de kennisbank-map moet heilig actueel blijven
+
+## Opdracht
+
+Bouw de innemings-workflow op een Drive-map met vijf echte documenten (of degelijke testdocumenten) en koppel de vectorstore aan je agent. Stel vijf vragen waarvan het antwoord wél in de documenten staat maar níét letterlijk. Check per antwoord de bronvermelding — vijf uit vijf correct? Dan heeft je agent officieel kennis.

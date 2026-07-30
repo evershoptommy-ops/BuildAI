@@ -2,8 +2,8 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { usePathname } from 'next/navigation'
-import { modules } from '@/lib/modules'
-import { lessonContent } from '@/lib/lessonContent'
+import { useLocale, useTranslations } from 'next-intl'
+import { getCursus } from '@/data/cursussen'
 
 interface Message {
   id: string
@@ -12,21 +12,17 @@ interface Message {
 }
 
 function getLessonContext(pathname: string): string {
-  const match = pathname.match(/\/modules\/(\d+)\/(.+)/)
+  const match = pathname.match(/\/cursussen\/([a-z0-9-]+)\/les\/(\d+)/)
   if (!match) {
-    if (pathname.startsWith('/modules')) return '\n\n[Student bekijkt het modulesoverzicht]'
+    if (pathname.startsWith('/mijn-cursussen') || pathname.startsWith('/cursussen')) return '\n\n[Student bekijkt het cursusoverzicht]'
     if (pathname.startsWith('/dashboard')) return '\n\n[Student is op het dashboard]'
     return ''
   }
-  const [, moduleId, lessonId] = match
-  const mod = modules.find(m => String(m.id) === moduleId)
-  const lesson = mod?.lessons.find(l => l.id === lessonId)
-  const content = lessonContent[lessonId as keyof typeof lessonContent]
-  const parts = [`\n\n[Student is bezig met: Les ${lessonId} — "${lesson?.title ?? lessonId}" (Module ${moduleId}: ${mod?.title ?? ''})`]
-  if (content?.intro) parts.push(`Intro: ${content.intro}`)
-  if (content?.sections?.[0]) parts.push(`Eerste sectie: ${content.sections[0].title ?? ''} — ${content.sections[0].body?.slice(0, 200)}`)
-  parts.push('Beantwoord vragen specifiek over deze les tenzij anders gevraagd]')
-  return parts.join('\n')
+  const [, slug, nummerStr] = match
+  const cursus = getCursus(slug)
+  const les = cursus?.lessen.find(l => l.nummer === Number(nummerStr))
+  if (!cursus || !les) return ''
+  return `\n\n[Student is bezig met: Les ${les.nummer} — "${les.titel}" uit de cursus "${cursus.titel}". Beantwoord vragen specifiek over deze les tenzij anders gevraagd]`
 }
 
 // Splits bericht in tekst + opties
@@ -94,6 +90,8 @@ function MessageBubble({ message, onOption }: { message: Message; onOption: (opt
 }
 
 export default function ChatBot() {
+  const t = useTranslations('ChatBot')
+  const locale = useLocale()
   const [open, setOpen] = useState(false)
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState('')
@@ -136,6 +134,7 @@ export default function ChatBot() {
         body: JSON.stringify({
           messages: updatedMessages.map(m => ({ role: m.role, content: m.content })),
           context: getLessonContext(pathname),
+          locale,
         }),
       })
 
@@ -158,7 +157,7 @@ export default function ChatBot() {
   }
 
   const chatStyle = isMobile
-    ? { position: 'fixed' as const, bottom: 0, left: 0, right: 0, height: '72vh', borderRadius: '20px 20px 0 0', borderBottom: 'none' }
+    ? { position: 'fixed' as const, bottom: 0, left: 0, right: 0, height: '72dvh', borderRadius: '20px 20px 0 0', borderBottom: 'none' }
     : { position: 'fixed' as const, bottom: 96, right: 24, width: 360, height: 500, borderRadius: 20 }
 
   return (
@@ -167,7 +166,7 @@ export default function ChatBot() {
         onClick={() => setOpen(o => !o)}
         style={{
           position: 'fixed',
-          bottom: isMobile && open ? 'calc(72vh + 10px)' : 24,
+          bottom: isMobile && open ? 'calc(72dvh + 10px)' : 24,
           right: 24,
           width: 52, height: 52,
           borderRadius: '50%',
@@ -179,7 +178,7 @@ export default function ChatBot() {
           zIndex: 1001,
           transition: 'bottom 0.25s ease, box-shadow 0.2s',
         }}
-        title="Stel een vraag"
+        title={t('titelKnop')}
       >
         {open ? '✕' : '✦'}
       </button>
@@ -202,10 +201,10 @@ export default function ChatBot() {
             <div style={{ padding: '14px 18px', borderBottom: '1px solid #1e1e35', display: 'flex', alignItems: 'center', gap: 10, background: '#111120' }}>
               <div style={{ width: 34, height: 34, borderRadius: '50%', background: 'linear-gradient(135deg, #7c3aed, #a855f7)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, flexShrink: 0 }}>✦</div>
               <div className="flex-1">
-                <div style={{ fontWeight: 600, fontSize: 14, color: '#f0e9ff' }}>Clavify Assistent</div>
+                <div style={{ fontWeight: 600, fontSize: 14, color: '#f0e9ff' }}>{t('naam')}</div>
                 <div style={{ fontSize: 11, color: '#6b7280', display: 'flex', alignItems: 'center', gap: 5 }}>
                   <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#22c55e', display: 'inline-block' }} />
-                  Online
+                  {t('online')}
                 </div>
               </div>
               {isMobile && (
@@ -219,10 +218,10 @@ export default function ChatBot() {
                 <div style={{ textAlign: 'center', marginTop: 32 }}>
                   <div style={{ fontSize: 28, marginBottom: 10 }}>✦</div>
                   <div style={{ color: '#9ca3af', fontSize: 13, lineHeight: 1.6 }}>
-                    Hoi! Heb je een vraag over de cursus?<br />Ik help je verder.
+                    {t('groet1')}<br />{t('groet2')}
                   </div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 6, marginTop: 16 }}>
-                    {['Ik loop vast', 'Leg dit uit', 'Wat is de volgende stap?'].map(s => (
+                    {[t('s1'), t('s2'), t('s3')].map(s => (
                       <button key={s} onClick={() => sendMessage(s)} style={{ background: 'transparent', border: '1px solid #2a2a40', borderRadius: 20, padding: '5px 13px', fontSize: 12, color: '#c4b5fd', cursor: 'pointer' }}>
                         {s}
                       </button>
@@ -250,7 +249,7 @@ export default function ChatBot() {
                   ref={inputRef}
                   value={input}
                   onChange={e => setInput(e.target.value)}
-                  placeholder="Typ je vraag..."
+                  placeholder={t('placeholder')}
                   disabled={isLoading}
                   style={{ flex: 1, background: '#1a1a2e', border: '1px solid #2a2a40', borderRadius: 12, padding: '9px 13px', fontSize: 13, color: '#e5e7eb', outline: 'none' }}
                 />

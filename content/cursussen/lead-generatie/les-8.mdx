@@ -1,0 +1,65 @@
+# Resultaten bijhouden in Google Sheets
+
+Een leadmachine zonder meetbord is een black box die geld uitgeeft. Vandaag bouw je het dashboard dat elke ochtend vertelt hoe de machine draait — en dat straks, met een klantlogo erop, je maandrapportage ís.
+
+## Waarom Sheets (je kent het antwoord al)
+
+Dezelfde afweging als in de n8n-cursus: voor deze volumes is Google Sheets de perfecte plek — gratis, geen beheer, en **de klant kan meekijken**. Dat laatste wordt in les 9 een verkoopargument: een gedeelde sheet waarin de klant live zijn leads ziet binnenstromen is transparanter dan welk kwartaalrapport ook.
+
+## De structuur: drie tabbladen
+
+**Tab 1: Leads (de hoofdadministratie).** Elke lead één rij, de hele reis in kolommen:
+
+```
+datum_gevonden | bedrijf | plaats | score | oordeel | beste_invalshoek |
+e-mail_status | mail_verstuurd | follow_up | reactie | reactie_type |
+afspraak | status | notities
+```
+
+De statuskolom volgt de trechter: nieuw → gescoord → gemaild → gereageerd → afspraak → klant / gesloten.
+
+**Tab 2: Dagelijks (de machinekamer).** Elke run één rij: datum, gevonden, verrijkt, gescoord (HEET/WARM/KOUD), gemaild, kosten (API's opgeteld — je logt ze al overal). Hier zie je in één oogopslag of de machine draait en wat hij kost.
+
+**Tab 3: Dashboard (de directiekamer).** Formules over tab 1 en 2 — geen handwerk:
+
+- **De trechter:** gevonden → gemaild → reacties → afspraken, met percentages per stap
+- **Respons-% laatste 30 dagen** (het kerncijfer van de hele operatie)
+- **Kosten per afspraak** (totale kosten ÷ afspraken — het cijfer waar je prijsstelling op rust)
+- **Beste bronnen:** respons per zoekterm/regio (weet je nog, de zoekterm-kolom uit les 2?)
+
+## De koppeling
+
+```
+Breid de pipeline uit met sheets_log.py:
+- na elke fase: schrijf/update de lead-rij (gspread of de
+  Sheets API; match op een lead-id-kolom)
+- na elke run: append de dagelijkse regel
+- reply-detectie: poll de Instantly-API (of webhook) en zet
+  reacties automatisch in de reactie-kolommen
+- de mens vult alleen: reactie_type, afspraak en de notities
+```
+
+Die verdeling is bewust: alles wat een systeem wéét schrijft het systeem; alleen het oordeel over gesprekken blijft mensenwerk (vijf minuten per dag — de replies las je toch al).
+
+## Lezen wat de cijfers zeggen
+
+Na drie weken data begint het dashboard te spreken. De vuistregels voor de diagnose:
+
+- **Open-rate laag (<40%):** afleverprobleem (les 7-infrastructuur) of onderwerpsregels
+- **Open hoog, respons laag (<5%):** de mail zelf — terug naar les 6, één wijziging per week
+- **Respons goed, afspraken laag:** je reply-afhandeling of het aanbod
+- **Alles goed maar te weinig volume:** verruim de vind-fase (meer regio's/termen), nooit het volume per adres
+
+Eén getal per week bewust verbeteren verslaat alles tegelijk aanpakken — de testset-discipline, nu voor je funnel.
+
+> **Pro tip:** voeg een kolom "gevonden_op_signaal" toe die vastlegt wélk koopsignaal de lead zijn hoge score gaf (vacature/reviews/geen-website/...). Na twee maanden kruis je dat tegen de uitkomsten en weet je welk sígnaal de beste klanten voorspelt — bij mij won "vacature receptie" met afstand. Dan draai je de machine om: in plaats van breed zoeken en filteren, gericht jagen op het winnende signaal. Dat is het moment waarop je leadmachine van vangnet naar speer evolueert.
+
+## Samenvatting
+
+- Drie tabs: leads (de reis per lead), dagelijks (de machinekamer met kosten), dashboard (trechter en kerncijfers via formules)
+- Het systeem schrijft alles wat het weet; de mens vult alleen gespreks-oordelen — vijf minuten per dag
+- Diagnose via de trechter: elke zwakke stap heeft zijn eigen les, verbeter één getal per week
+
+## Opdracht
+
+Bouw de drie tabbladen en koppel de pipeline. Laat de machine een week volledig draaien en houd je vijf-minuten-ritueel vol. Presenteer daarna het dashboard aan iemand anders in vijf minuten: kun je elke stap van de trechter uitleggen met een getal erbij? Dan ben je klaar om dit als dienst te verkopen — les 9.

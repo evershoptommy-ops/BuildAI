@@ -1,0 +1,50 @@
+# Je extensie testen en debuggen
+
+Er gaat een moment komen dat je extensie het "ineens" niet meer doet. In deze les leer je de drie plekken waar Chrome je precies vertelt wat er mis is — en de vaste volgorde om elk probleem op te lossen.
+
+## De drie inspectieplekken
+
+**1. De popup-console.** Rechtsklik op je geopende popup → **Inspecteren**. Alle fouten uit `popup.js` verschijnen hier, inclusief mislukte API-calls.
+
+**2. De extensiepagina.** Op `chrome://extensions` verschijnt een rode knop **Fouten** bij je extensie zodra het manifest of de laadprocedure faalt.
+
+**3. Het Network-tabblad.** In dezelfde inspecteer-weergave zie je onder Network elk verzoek naar de Claude API: wat je verstuurde, wat er terugkwam, en met welke statuscode.
+
+## De vaste debug-volgorde
+
+Werkt iets niet, loop dan altijd deze trap af:
+
+1. **Herladen.** 80% van de "bugs" is een niet-herlaadde extensie. Herlaad op chrome://extensions én sluit/open de popup.
+2. **Console lezen.** Staat er een rode regel? Kopieer hem letterlijk.
+3. **Aan Claude geven.** Plak de foutmelding in Claude Code met de vraag: *"Deze fout krijg ik in mijn extensie, hier is popup.js — wat is er mis?"*
+4. **Netwerk checken.** Geen console-fout maar ook geen resultaat? Kijk in Network of de API-call vertrekt en wat de statuscode is.
+
+## De statuscodes die je gaat tegenkomen
+
+- `401` — je API-sleutel is fout of niet meegestuurd
+- `400` — je verzoek klopt niet (vaak een typefout in de JSON of een te grote invoer)
+- `429` — te veel verzoeken achter elkaar; wacht even
+- `529` — Anthropic is overbelast; probeer opnieuw
+
+Bouw voor elk van deze een menselijke melding in. Vraag Claude:
+
+```
+Vang in popup.js de statuscodes 401, 400, 429 en 529 af en toon per
+code een begrijpelijke Nederlandse melding aan de gebruiker.
+```
+
+## Test als een gebruiker, niet als een bouwer
+
+Jij weet hoe je tool bedoeld is — je toekomstige klant niet. Test daarom expres verkeerd: klik op de knop zonder selectie, selecteer één woord, selecteer een hele pagina, vul een spatie in als API-sleutel. Elke crash die jij nu vindt, vindt je klant niet meer.
+
+> **Pro tip:** hou een bestand `bugs.md` bij in je projectmap. Elke fout die je oplost schrijf je er in één regel bij: symptoom → oorzaak. Bij je volgende extensie los je dezelfde fouten in seconden op — en dat lijstje is goud waard zodra je tools voor klanten bouwt.
+
+## Samenvatting
+
+- Popup-console, de Fouten-knop op chrome://extensions en het Network-tabblad vertellen samen altijd wat er mis is
+- Vaste volgorde: herladen → console lezen → fout aan Claude geven → netwerk checken
+- Vang API-statuscodes af met menselijke meldingen en test expres verkeerd gedrag
+
+## Opdracht
+
+Breek je extensie expres op drie manieren (verkeerde sleutel, geen selectie, typefout in popup.js) en herstel alle drie via de debug-volgorde. Noteer ze in bugs.md. Wie zijn eigen tool kan repareren, kan hem ook verkopen.

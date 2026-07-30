@@ -1,0 +1,47 @@
+# Publishing to the Chrome Web Store
+
+Your tool works. Time to send it out into the world — because an extension in the official Web Store lets a customer install it with a single click, without any developer-mode hassle.
+
+## Step 1: Create a developer account
+
+1. Go to the **Chrome Web Store Developer Console** (chrome.google.com/webstore/devconsole)
+2. Log in with a Google account
+3. Pay the one-time registration fee of **$5** — this is forever, covering all your future extensions
+
+## Step 2: Package your extension
+
+Chrome wants a ZIP file of your project folder. Note: the *contents* of the folder, not the folder itself.
+
+First, check your manifest:
+
+- Version number is correct (`1.0`)
+- Description is clear and written in English
+- Only the permissions you actually use
+
+Then create the ZIP from manifest.json, popup.html, popup.css, popup.js, and your icons. Don't have an icon yet? Ask Claude for a simple SVG design and export it as PNG in 16, 48, and 128 pixels.
+
+## Step 3: Fill in the listing
+
+This is your sales page — put some effort into it:
+
+- **Title:** short and descriptive ("Summarizer — 3 bullet points from any text")
+- **Description:** start with the outcome it delivers, not the technical details of what it does
+- **Screenshots:** at least one, 1280×800. Make it from your popup with an actual result showing
+- **Category:** Productivity
+- **Privacy:** disclose what data you process. Your extension sends selected text to the Claude API and only stores an API key locally — state this honestly
+
+## Step 4: Submit and wait
+
+Click **Submit for review**. Review usually takes one to three business days. Rejected? No need to panic — Google will tell you exactly why, and nine times out of ten it's an unused permission or an unclear privacy statement. Fix it, resubmit, done.
+
+> **Pro tip:** set your extension to **Unlisted** for the first release. It will be installable via the direct link, but won't show up in search results. This lets you give it to five test users and your first customer, process their feedback, and only then go public with a better version and better reviews.
+
+## Recap
+
+- A one-time $5 fee gets you a developer account, after which you can publish unlimited extensions
+- The listing is your sales page: a results-focused description and a good screenshot do the heavy lifting
+- Start Unlisted, gather feedback from real users, then go public
+
+## Assignment
+
+Package your extension, create one strong screenshot, and submit it as Unlisted. Share the install link with two people and ask them to think out loud while using it — their confusion is your improvement list.

@@ -1,0 +1,63 @@
+# Kwaliteitscontrole inbouwen: Claude beoordeelt elke video
+
+Een autonome fabriek zonder keurmeester levert vroeg of laat brakke video's af — en op social media is elke publicatie publiek. In deze les bouw je de kwaliteitspoort: Claude beoordeelt elk script en elke afgewerkte video vóórdat hij de publicatie-wachtrij in mag.
+
+## Waar het mis kan gaan (en dus gecontroleerd moet worden)
+
+Elke pijplijnstap heeft eigen faalwijzen: het script kan feitelijk rammelen of off-brand zijn, HeyGen kan haperen (verkeerde klemtoon, vreemde pauze, afgekapte zin), Whisper kan een pijnlijke transcriptiefout maken ("btw" wordt "beetje weet"), de b-roll kan vloeken met de scène, en de montage kan captions over interface-zones leggen. Een menselijke check per video kost vijf minuten; bij tien video's per dag is dat precies het handwerk dat je wilde elimineren. Dus: automatiseren, met een menselijke klep alleen voor twijfelgevallen.
+
+## Poort 1: de script-keurmeester (vóór het renderen)
+
+De goedkoopste fout is de fout die nooit gerenderd wordt — HeyGen-credits bespaard:
+
+```
+Voeg aan pipeline.py een script-keuring toe (tussen stap 1 en 2):
+
+Claude beoordeelt elk gegenereerd script op:
+1. FEITEN: staan er beweringen in die onjuist (kunnen) zijn?
+   Cijfers, wetten, tool-namen — bij twijfel: markeer
+2. MERK: klopt het met mijn tone of voice en verboden-woordenlijst?
+3. TTS-GESCHIKTHEID: zinnen onder 12 woorden, fonetische lijst
+   toegepast, punctuatie als intonatie?
+4. PLATFORMREGELS: geen claims die op TikTok/Meta advertentie- of
+   communityregels schuren (gezondheid, financieel advies, garanties)
+
+Output: GOEDGEKEURD / HERSCHRIJVEN (met concrete punten, max 2 pogingen)
+/ MENSELIJKE BLIK (bij feit-twijfel — in de wachtrij voor mij)
+```
+
+Die derde uitkomst is essentieel: feiten-twijfel mag nooit door een tweede AI-mening "opgelost" worden. Twijfel = mens.
+
+## Poort 2: de video-schouw (na de montage)
+
+De afgewerkte video controleer je via zijn meetbare kenmerken plus een transcript-vergelijking:
+
+```
+Voeg een video-schouw toe (tussen stap 5 en 6):
+- Technisch (ffprobe): duur binnen 25-45s, resolutie 1080x1920,
+  audio aanwezig en op peil (geen stilte-gaten > 1,5s)
+- Transcript-check: draai Whisper over de EINDVIDEO en laat Claude het
+  vergelijken met het bronscript — afwijkingen betekenen TTS-haperingen
+  of montage-fouten (afgekapte zinnen!)
+- Caption-check: .ass-regels binnen de veilige zone (niet in onderste 15%)
+- Output: GOEDGEKEURD → publicatie-wachtrij / AFGEKEURD → vastgelopen-
+  lijst met stap en reden
+```
+
+De transcript-vergelijking is de slimste truc van deze les: hij vangt vrijwel elke hoorbare fout zonder dat iemand hoeft te luisteren.
+
+## De feedbackloop: keuringen worden regels
+
+Bewaar elke afkeuring (script én video) met reden in het productie-log. Maandelijks draai je de meta-analyse: "hier zijn alle afkeuringen van deze maand — welke patronen zie je, en welke regels moet ik toevoegen aan de scriptprompt of montage-instellingen zodat deze categorie fouten niet meer ontstaat?" Zo verschuift kwaliteit van poort (fouten vangen) naar bron (fouten voorkomen) — en daalt je afkeurpercentage elke maand.
+
+> **Pro tip:** kalibreer je keurmeester tegen jezelf. Beoordeel de eerste twintig video's óók handmatig (goed/niet goed, één zin waarom) naast Claude's oordeel, en vergelijk: waar zijn jullie het oneens? Te streng afgestelde keurmeesters verstoppen je pipeline met valse afkeuringen; te losse laten missers door. Na één kalibratieronde weet je precies welke keuringscriteria je moet aanscherpen of juist versoepelen — en daarna kun je hem echt vertrouwen.
+
+## Samenvatting
+
+- Twee poorten: script-keuring vóór het renderen (feiten, merk, TTS, platformregels — bespaart credits) en video-schouw na de montage (techniek + transcript-vergelijking)
+- Feiten-twijfel gaat altijd naar een mens; de transcript-check vangt hoorbare fouten zonder dat iemand luistert
+- Afkeuringen zijn grondstof: maandelijkse meta-analyse maakt van poort-regels bron-regels, en het afkeurpercentage daalt vanzelf
+
+## Opdracht
+
+Bouw beide poorten in pipeline.py en draai een run van vijf video's. Doe de kalibratie: beoordeel dezelfde vijf ook zelf en vergelijk met Claude's oordelen. Stel minimaal één keuringscriterium bij op basis van het verschil.

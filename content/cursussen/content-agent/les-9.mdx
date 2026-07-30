@@ -1,0 +1,65 @@
+# Kwaliteitscontrole inbouwen
+
+De stap die automatische publicatie verantwoord maakt: een tweede paar ogen dat élk artikel keurt vóór het live gaat. Dat tweede paar ogen is óók Claude — maar met een andere pet op.
+
+## Waarom de schrijver niet zijn eigen werk keurt
+
+Binnen één gesprek is Claude net een mens: hij vindt zijn eigen tekst wel prima. De oplossing is dezelfde als op een redactie: **scheid de rollen**. Een verse aanroep, een ander system prompt, en vooral — een keurder die niet weet dat hij de schrijver is.
+
+## De keurmeester-prompt
+
+```
+Je bent eindredacteur. Beoordeel dit artikel streng op zes punten,
+elk met score 1-10 en één zin toelichting:
+
+1. FEITEN: staan er beweringen in die niet uit de briefing komen
+   of twijfelachtig zijn? (specifiek benoemen!)
+2. INTENTIE: beantwoordt het artikel de zoekvraag "{zoekwoord}"
+   volledig?
+3. STRUCTUUR: kloppen H1/H2-opbouw, inleiding en afsluiting met
+   de briefing?
+4. TAAL: spelfouten, kromme zinnen, AI-tics ("Kortom", "In dit
+   artikel")?
+5. TOON: past het bij de voorbeeldstijl van de site?
+6. SEO: zoekwoord natuurlijk verwerkt, meta-beschrijving klopt,
+   interne links relevant?
+
+Eindoordeel: PUBLICEREN / HERSCHRIJVEN / AFKEUREN
+Bij HERSCHRIJVEN: geef concrete instructies per probleempunt.
+Antwoord als JSON.
+```
+
+## De keuringslus in de pipeline
+
+```
+Schrijf keuring.py en hang hem in pipeline.py tussen "geschreven"
+en "gecontroleerd":
+- PUBLICEREN (alle scores >= 7): door naar publicatie
+- HERSCHRIJVEN: stuur de instructies terug naar schrijf_artikel.py
+  voor een revisieronde — maximaal 2 revisies per artikel
+- na 2 revisies nog geen PUBLICEREN, of direct AFKEUREN:
+  status "afgekeurd" + het keuringsrapport, voor menselijke review
+- log alle scores in kwaliteit.json
+```
+
+De limiet van twee revisies is belangrijk: een artikel dat na twee rondes nog niet door de keuring komt, heeft meestal een briefing-probleem — en dat los je niet op met een derde ronde, maar met een mens die kijkt.
+
+## kwaliteit.json: je dashboard
+
+Na een paar runs is dit bestand goud waard. Gemiddelde scores per criterium vertellen je wáár je briefings zwak zijn: scoort TOON structureel 6, dan is je toonvoorbeeld te dun. Stijgt FEITEN nooit boven de 8 bij een bepaalde categorie, dan geven je briefings daar te weinig grondstof. **Je verbetert het systeem, niet de losse artikelen** — dat is het verschil tussen een agent-bouwer en een eindredacteur.
+
+## Nu mag de knop om
+
+Met de keuring in de keten is de belofte uit les 8 inlosbaar: artikelen met PUBLICEREN gaan automatisch naar geplande publicatie, al het andere wacht op een mens. In de praktijk betekent dat: 80-90% volautomatisch, en jouw aandacht alleen nog voor de gevallen die het verdienen.
+
+> **Pro tip:** houd de eerste twee weken een parallel-menselijke steekproef: keur zelf elke dag twee artikelen die Claude PUBLICEREN gaf, blind (zonder zijn scores te zien). Kom je structureel strenger uit dan de keurmeester, verhoog dan de drempel naar score 8. Kalibreren doe je op basis van ervaring, en die twee weken data zijn je ijkpunt — ook richting klanten ("onze keuring is gekalibreerd op menselijke eindredactie").
+
+## Samenvatting
+
+- Scheid schrijver en keurder: verse aanroep, eindredacteurs-prompt, zes criteria met scores en een hard eindoordeel
+- Maximaal twee revisierondes; wat dan nog niet slaagt heeft een briefing-probleem en verdient menselijke ogen
+- kwaliteit.json toont patronen: verbeter briefings (het systeem), niet losse artikelen — en kalibreer de drempel met een menselijke steekproef
+
+## Opdracht
+
+Bouw de keuringslus en herdraai je dertig artikelen uit les 8. Bekijk de verdeling: hoeveel PUBLICEREN, HERSCHRIJVEN, AFKEUREN? Lees drie herschreven artikelen vóór en ná revisie — zie je de instructies terug? Zet daarna de automatische publicatie aan voor alles boven de drempel. Je lopende band is nu compleet.

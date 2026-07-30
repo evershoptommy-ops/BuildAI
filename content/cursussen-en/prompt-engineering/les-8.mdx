@@ -1,0 +1,54 @@
+# Understanding temperature and parameters
+
+Beyond words, you have dials. The API parameters determine how Claude chooses among possible responses — and the wrong setting explains many a "why is it suddenly acting weird". This lesson makes you master of the dials.
+
+## Temperature: the willingness to gamble
+
+For each token, the model chooses among candidates with probabilities. **Temperature** (0 to 1) determines how strictly that probability distribution is followed:
+
+- **Low (0 – 0.3):** almost always the most likely choice. Predictable, consistent, repeatable.
+- **Medium (0.4 – 0.7):** balanced — the default for most tasks.
+- **High (0.8 – 1.0):** more variation and surprise, more risk of drifting off track.
+
+The practical table for everything you'll build in this track:
+
+| Task | Temperature |
+|------|-------------|
+| Extracting data, classifying, producing JSON | 0 – 0.2 |
+| Grading and evaluating (your grader!) | 0 – 0.3 |
+| Summarizing, rewriting, translating | 0.3 – 0.5 |
+| Writing articles and product copy | 0.5 – 0.8 |
+| Brainstorming, generating variations | 0.8 – 1.0 |
+
+Note the first two rows: **anything processed by a pipeline or agent runs low.** Variation there isn't creativity but noise — the same invoice should get the same classification every time.
+
+## max_tokens: the cost brake, not the length dial
+
+`max_tokens` cuts the response off hard at the limit — it's an emergency brake, not a style instruction. Two rules:
+
+1. **You control length through the prompt** ("maximum 200 words", "3 bullets") — then Claude wraps up neatly
+2. **Set max_tokens well above the expected length** — it protects you against runaway generations and unexpected costs, not against long responses
+
+The classic symptom of a max_tokens set too tight: responses that cut off mid-sentence. Check `stop_reason` in the API response — if it says `max_tokens`, that was the brake, and you're missing text.
+
+## The rest of the panel
+
+- **top_p** — an alternative way to limit the same freedom of choice. Rule of thumb: set temperature *or* top_p, never both at once. In practice: use temperature and leave top_p alone.
+- **stop_sequences** — characters at which the response stops immediately. Useful when you only want the first part: generate up to `</decision>` and not a token more.
+- **system** — technically also a parameter; everything from lesson 3 goes here.
+
+## Reproducibility: the honest expectation
+
+Even at temperature 0, output is *nearly* — not absolutely — identical between runs. So never build logic that requires byte-identical answers; build logic that relies on **structure** (JSON fields, tags) and let the wording be free. That's also why lesson 4 mattered so much: structure is your stability, not the exact words.
+
+> **Pro tip:** for each task, fix the parameters in your code in a small config object (temperature, max_tokens, model) instead of scattering loose numbers across your scripts. One place to tune, and your logs can record which settings produced each result. If quality shifts after a month, "which dial was set to what" is the first question — make it answerable.
+
+## Recap
+
+- Temperature = willingness to gamble: low for pipelines, evaluations, and JSON; higher only for creative writing
+- max_tokens is an emergency brake (set it generously, check stop_reason); you control length through the prompt
+- Rely on structure rather than exact wording, and centralize parameters per task in a config
+
+## Assignment
+
+Run the same writing task three times at temperature 0, 0.6, and 1.0 (five runs per setting). Compare: consistency, quality, surprise. Then do the same with your grader prompt and see why grading *must* run low — at 1.0, the same article gets different verdicts, and that's fatal for a pipeline.

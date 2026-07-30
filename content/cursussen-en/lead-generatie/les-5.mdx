@@ -1,0 +1,84 @@
+# Scoring prospects with Claude
+
+A hundred enriched leads, and you can only give ten of them real attention — which ones? This is the lesson where your machine learns to judge: every prospect gets a score with reasoning, so the best ones top your list first thing in the morning.
+
+## From signals to a scoring model
+
+Grab the observable signals from lesson 1 — they're about to become a weighted model. Example for a voice-agent service targeting medical practices:
+
+```
+Score criteria (each 0-10, weighted):
+- PAIN (40%): signals of phone overload — vacancy for
+  front desk/reception, reviews about accessibility, no online booking
+- BUDGET (25%): size 5-50 employees, professional website,
+  visibly investing (recent renovation, marketing, job openings)
+- REACHABILITY (20%): decision-maker known, verified email,
+  active on LinkedIn
+- TIMING (15%): recent changes — new location, growth,
+  just started hiring
+```
+
+The weights are your commercial knowledge; filling them in per lead is Claude's job.
+
+## The scoring prompt
+
+```
+You evaluate prospects for [service, one sentence].
+
+<criteria>
+[the weighted model above, with 2-3 examples per criterion
+of what scores high and what scores low]
+</criteria>
+
+<prospect>
+[all collected data: Maps fields, reviews, LinkedIn data,
+website text summary, contact status]
+</prospect>
+
+First think in <analyse>: go through the four criteria and note
+the concrete evidence from the data for each one.
+
+Then respond in JSON:
+{
+  "scores": {"pain": 0-10, "budget": 0-10, "reachability": 0-10,
+             "timing": 0-10},
+  "total": weighted 0-10,
+  "best_angle": "the strongest signal, in one sentence, with source",
+  "doubts": ["what the data doesn't tell you"],
+  "verdict": "HOT | WARM | COLD | DISQUALIFY"
+}
+
+Rules: only score on what IS in the data. Missing
+information means a lower reachability score, not a reason
+to assume. DISQUALIFY when: [hard exclusions —
+competitor, wrong industry, chain].
+```
+
+All the trusted techniques deployed at once: chain-of-thought before the verdict, only-from-the-data, explicit doubts, and low temperature (score consistently!).
+
+## The field worth everything: best_angle
+
+The scores sort your list; `best_angle` determines your success. *"Three recent reviews complain that the phone isn't being answered (source: review 06-12)"* — that's not just a score justification, it's literally the opening line of your message in lesson 6. Always have Claude phrase it with a source citation, so you can verify it before you build on it.
+
+## Calibrating: teach your machine your taste
+
+The first scores will partly surprise you — and that's expected. The calibration process:
+
+1. Score fifty leads and sort by total
+2. Blindly review the top-10 and bottom-10 yourself: do you agree?
+3. For discrepancies: is it a weight issue (budget matters more to you), an example issue (the criterion needs better examples), or a data issue (the signal isn't in your collected fields)?
+4. Adjust, rescore, compare — the test-set ritual from the prompt engineering course, now applied to your revenue
+
+Two or three calibration rounds and the machine sorts the way you would — except it does it every day at six in the morning.
+
+> **Pro tip:** close the loop with real outcomes. Log what happened with each approached lead (reply/meeting/became a customer) alongside its original scores — after two months you'll see which criteria actually predict outcomes and which are just noise. In my case, "timing" turned out to be twice as predictive as expected and "budget" barely mattered at all; the weights followed the data. A lead machine with a feedback loop gets better every quarter — and that story sells better in lesson 9 than any feature ever could.
+
+## Recap
+
+- Translate your target profile into a weighted scoring model; Claude fills it in per lead using chain-of-thought and only-from-the-data
+- The best_angle field (strongest signal + source) is the bridge to personalization — verifiable and immediately usable
+- Calibrate against your own blind judgment, and then against real outcomes: the weights follow the data
+
+## Assignment
+
+Build the scoring step and run it on your fifty enriched leads. Perform the blind calibration (your top-10 vs. Claude's top-10) and adjust the model for one round. Then read the best_angle of your five highest-scoring leads — if for at least three of them you think "I could call this person right now," your machine is ready for the outreach phase.

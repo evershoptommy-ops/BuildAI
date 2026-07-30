@@ -1,0 +1,66 @@
+# Connecting Stripe for payments
+
+An app with users is a project; an app with paying users is a business. Today you're building the checkout counter: Stripe subscriptions, properly connected, including the part everyone forgets — what happens when someone stops paying.
+
+## The pricing model first (five minutes of thinking)
+
+For a micro-SaaS, the proven starting model is **freemium with one paid plan**:
+
+- **Free:** the core feature, capped on volume (e.g., 2 projects) — enough to fall in love with, too little for serious use
+- **Pro (€9–19/month):** unlimited volume plus 1-2 premium features
+
+One paid plan, not three: every choice you offer costs conversion, and you don't yet know which features are worth going premium for. Practice teaches you that (lesson 10). Price on the high end of your gut feeling — lowering is easy, raising is painful.
+
+## The integration
+
+Create a Stripe account (stripe.com — activation with your Chamber of Commerce registration and bank account can take a while, so start it now). Work entirely in **test mode** first (test API keys, test credit card 4242 4242 4242 4242). Then:
+
+```
+Add Stripe subscriptions:
+- Free plan: maximum 2 projects
+- Pro plan (€12/month): unlimited + [premium feature]
+- Upgrade button → Stripe Checkout (Stripe's own payment page)
+- After payment: user becomes Pro, limits removed, confirmation shown
+- A "Manage subscription" link to the Stripe customer portal
+  (cancellation, billing details, payment method)
+- On a failed renewal or cancellation: user reverts to free
+  WHILE KEEPING their data — anything above the limit becomes read-only
+```
+
+Two deliberate choices here: **Stripe Checkout and the customer portal** are Stripe's own hosted pages — you're not building payment forms or cancellation flows, and your users trust them (rightly so: their card details never touch your app). And the **downgrade rule**: you never throw away data from users who stop paying — read-only above the limit is the clean (and win-back-friendly) approach.
+
+## The webhook: where subscriptions really live
+
+The concept you need to understand (one paragraph of tech): a payment happens at Stripe, not in your app. Stripe reports events — payment succeeded, renewal failed, subscription canceled — to your app via a **webhook**, and those updates determine who is Pro. Lovable/Claude Code builds it; your job is the review:
+
+```
+Show me all the Stripe events we handle and what changes in the
+database for each event. Cover at minimum: checkout completed,
+renewal failed, subscription canceled.
+```
+
+If the status is only set after the payment redirect (and not via the webhook), you'll end up with an app where people who cancel stay Pro forever. This review is what prevents that.
+
+## The test protocol: the full lifecycle
+
+In test mode, walk through every phase of a subscriber's lifecycle:
+
+1. Upgrade with the test card → Pro active, limit removed?
+2. Check the customer portal → does the amount and next billing date match?
+3. Cancel via the portal → Pro until the end of the period, then cleanly reverts to free + read-only?
+4. Simulate a failed renewal (Stripe test clocks or the special test card numbers) → handled correctly?
+5. Check the database after every step: does the status column match what Stripe says?
+
+Only once all five check out do you switch to live keys — and make one real €12 payment with your own card. That moment deserves to be celebrated.
+
+> **Pro tip:** set up Stripe's email notifications right away (Settings → Emails): payment confirmations and — more importantly — the "your payment failed, please update your card" email. Failed renewals due to expired cards are the quietest revenue leak in any SaaS; Stripe's built-in reminder-and-retry logic (Smart Retries) catches most of it for free. Two checkboxes now, recurring revenue saved later.
+
+## Recap
+
+- Start with freemium plus one Pro plan; use Stripe Checkout and the customer portal — never build your own payment or cancellation flows
+- The webhook is the source of truth for who is Pro; explicitly check the three core events
+- Test the full lifecycle (upgrade, portal, cancellation, failed renewal) in test mode before switching to live keys
+
+## Assignment
+
+Build the payment flow, run the full five-step test protocol, and then switch in your live keys. Make one real payment with your own card, then cleanly cancel it through your own customer portal. You now have a working checkout counter with clean edge cases handled — lesson 8 puts the shop out on the public road.

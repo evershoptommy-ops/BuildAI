@@ -1,0 +1,73 @@
+# Agents laten communiceren via bestanden of API
+
+Sub-agents moeten informatie uitwisselen: de verzamelaar levert artikelen die de schrijver nodig heeft. In deze les kies je bewust hóé — want het communicatiekanaal bepaalt hoe robuust je systeem is.
+
+## Optie 1: bestanden (begin hier)
+
+De eenvoudigste vorm: elke agent schrijft zijn resultaat naar een afgesproken plek, de volgende leest het daar.
+
+```
+werkmap/
+├── inbox/
+│   └── run-2026-07-06/
+│       ├── artikelen.json      ← output verzamelaar
+│       └── samenvatting.json   ← output schrijver
+```
+
+Regels die dit betrouwbaar maken:
+
+- **Eén schrijver per bestand.** De verzamelaar schrijft artikelen.json, niemand anders.
+- **Schrijf atomisch.** Eerst naar `artikelen.json.tmp`, dan hernoemen. Zo leest niemand ooit een half bestand.
+- **Datum in de mapnaam.** Elke run zijn eigen map — geen oude data die per ongeluk meedraait.
+
+Voordelen: gratis, debugbaar (open het bestand en je ziet exact wat er overgedragen is), en het werkt zonder netwerk. Voor 90% van de agents die je gaat bouwen is dit genoeg.
+
+## Optie 2: een API (voor realtime en afstand)
+
+Draaien je agents op verschillende machines, of moet reactie binnen seconden? Dan zet je een mini-API op:
+
+```
+Bouw met FastAPI een endpoint POST /taak dat een opdracht aanneemt
+en in een wachtrij zet, en GET /resultaat/{id} om het resultaat op
+te halen. Sub-agents melden zich aan bij dit adres.
+```
+
+Nu kan je verzamelaar op een Raspberry Pi thuis draaien en je schrijver op een VPS — ze vinden elkaar via HTTP.
+
+## De beslisregel
+
+| Situatie | Kies |
+|----------|------|
+| Zelfde machine, runs per uur/dag | Bestanden |
+| Meerdere machines | API |
+| Reactie binnen seconden nodig | API |
+| Twijfel | Bestanden |
+
+Begin altijd met bestanden en stap pas over als je een concrete reden hebt. Een API betekent: een server die moet draaien, poorten, authenticatie — allemaal onderhoud dat bestanden niet hebben.
+
+## Het berichtformaat: één envelop
+
+Wat je ook kiest, gebruik altijd dezelfde envelop:
+
+```json
+{
+  "van": "verzamelaar",
+  "run": "2026-07-06-0700",
+  "status": "ok",
+  "data": { "artikelen": [...] }
+}
+```
+
+Dezelfde vier velden, overal. Stap je later over van bestanden naar API, dan verandert alleen het transport — geen enkele agent hoeft zijn logica aan te passen.
+
+> **Pro tip:** bewaar de werkmappen van de laatste 14 runs voordat je oude verwijdert. Als een klant vraagt "waarom stond artikel X maandag niet in het overzicht?", open je de map van maandag en zie je exact wat elke agent zag en doorgaf. Dit archief is je zwarte doos — en bij betalende klanten je bewijsmateriaal.
+
+## Samenvatting
+
+- Bestanden zijn de standaard: gratis, debugbaar en robuust — met één schrijver per bestand en atomisch schrijven
+- Een API is pas nodig bij meerdere machines of realtime-eisen
+- Eén vaste berichten-envelop (van, run, status, data) maakt het transport later verwisselbaar
+
+## Opdracht
+
+Laat jouw sub-agents communiceren via een werkmap met datum-mappen en de standaard-envelop. Draai twee runs en controleer dat je in de mappen per run exact kunt terugvinden wat er overgedragen is.

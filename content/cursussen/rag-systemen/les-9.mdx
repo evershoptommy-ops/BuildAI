@@ -1,0 +1,61 @@
+# De chatbot als widget op je website plaatsen
+
+Een API is voor developers; een chatknopje rechtsonder is voor iedereen. Vandaag krijgt je RAG-systeem zijn gezicht: een widget die met twee regels code op élke website past — de vorm waarin je dit product aan klanten levert.
+
+## De architectuur van een widget
+
+Drie onderdelen, allemaal dingen die je al kent:
+
+1. **De chat-API** (les 8) — draait op je server, nu met een publiek endpoint
+2. **widget.js** — één JavaScript-bestand dat de chatknop en het venster in de pagina injecteert
+3. **De embed-code** — wat de klant plakt:
+
+```html
+<script src="https://jouw-server.nl/widget.js"
+        data-bot="klant-x" defer></script>
+```
+
+Het `data-bot`-attribuut bepaalt welke kennisbank en huisstijl geladen wordt — één widget-codebase, al je klanten.
+
+## De widget bouwen
+
+```
+Bouw widget.js (vanilla JavaScript, geen frameworks):
+- injecteert een chatknop rechtsonder (positie/kleur uit een
+  config die per data-bot van de server komt)
+- klik → chatvenster: berichtenlijst, invoerveld, typindicator
+- praat met POST /chat, ondersteunt streaming (woorden verschijnen
+  terwijl ze binnenkomen)
+- sessie_id in localStorage: het gesprek overleeft een paginawissel
+- toont bronvermeldingen compact onder elk antwoord
+- alle styling in een Shadow DOM zodat de CSS van de site en de
+  widget elkaar nooit raken
+```
+
+Die laatste regel is de belangrijkste technische keuze: zonder Shadow DOM erft je widget de knoppenstijl van elke klant-site — en breekt hij op de helft ervan. Met Shadow DOM ziet hij er overal exact hetzelfde uit.
+
+## De server-kant: van demo naar dienst
+
+Voor een widget op andermans site moet je API drie dingen extra kunnen:
+
+- **CORS:** alleen aanvragen accepteren van de domeinen die bij die bot horen (een domeinen-kolom bij de bot-config)
+- **Rate limiting:** maximaal X berichten per sessie per minuut — je betaalt per token, en het internet bevat grapjassen
+- **Een systeemgrens per bot:** config-tabel met per bot: naam, welkomstbericht, kleuren, kennisbank-filter (de metadata-filtering uit les 6!), en het maandelijkse berichtenplafond
+
+Dat plafond is je kostenbescherming én je prijsmodel-fundament: het "tot 500 gesprekken per maand"-pakket is letterlijk een getal in deze tabel.
+
+## Testen op een echte pagina
+
+Maak een kale test-HTML met wat lorem ipsum en je embed-regel, en test: chatten, pagina verversen (gesprek nog intact?), mobiel formaat, en een site met agressieve CSS (zet er een `* { border: 3px solid red }` in — je Shadow DOM lacht erom). Vraag daarna één iemand anders om de bot vijf minuten te gebruiken zonder uitleg. Wat diegene niet snapt, snappen klantbezoekers ook niet.
+
+> **Pro tip:** geef de widget een instelbaar welkomstbericht mét drie klikbare voorbeeldvragen ("Wat is jullie retourbeleid?"). Een leeg chatvenster is voor bezoekers een drempel — voorbeeldvragen verdrievoudigen in de praktijk het gebruik, sturen bezoekers naar vragen waar je kennisbank sterk in is, en laten meteen zien wat de bot kan. Het is de goedkoopste conversie-verbetering van dit hele product.
+
+## Samenvatting
+
+- Widget = chat-API + één injecteerbaar JS-bestand + twee regels embed-code; Shadow DOM houdt de styling overal intact
+- Productie-kant: CORS per domein, rate limiting en een bot-configuratietabel met berichtenplafond (= je prijsmodel)
+- Welkomstbericht met klikbare voorbeeldvragen verdrievoudigt het gebruik — bouw het standaard in
+
+## Opdracht
+
+Bouw de widget en zet hem op een testpagina (of je echte site). Doorloop het testprotocol inclusief de vreemde-ogen-test. Maak daarna een tweede bot-config aan met andere kleuren en een gefilterde kennisbank — als dat in vijf minuten lukt zonder code te wijzigen, is je product multi-klant-klaar voor les 10.

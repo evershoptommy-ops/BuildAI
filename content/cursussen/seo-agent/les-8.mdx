@@ -1,0 +1,72 @@
+# Automatische PDF-rapporten genereren
+
+Alle analyses van de vorige lessen zijn JSON-bestanden — waardevol voor jou, onleesbaar voor een klant. In deze les bouw je de laatste schakel: een verzorgd PDF-rapport dat je zo kunt doorsturen.
+
+## De route: data → markdown → HTML → PDF
+
+De betrouwbaarste pijplijn voor mooie rapporten:
+
+1. **Claude schrijft het rapport in markdown** — tekst en structuur zijn zijn kracht
+2. **Een template giet het in HTML** — met jouw huisstijl in CSS
+3. **Een headless browser print het naar PDF** — pixel-perfect en gratis
+
+## Stap 1: Claude als rapportschrijver
+
+```
+Hier zijn de analyses voor [klant]: zoekwoordclusters, SERP-strategie,
+contentgaps, concurrentieprofielen en backlink-analyse (JSON's bijgevoegd).
+
+Schrijf een SEO-rapport in markdown met deze structuur:
+# Managementsamenvatting (max 1 pagina, geen jargon, 3 hoofdconclusies)
+# Huidige positie (cijfers klant vs concurrenten, in tabellen)
+# De 10 grootste kansen (uit de gap-analyse, met onderbouwing)
+# Concurrentie (het strategische verhaal)
+# Autoriteit & links (top linkkansen)
+# Actieplan 90 dagen (concreet: wat, wie, wanneer)
+
+Regels: elke bewering onderbouwd met een cijfer uit de data.
+Schrijf voor een ondernemer, niet voor een SEO-specialist.
+```
+
+De managementsamenvatting is het belangrijkste hoofdstuk: 80% van de klanten leest alleen die pagina. Laat Claude hem als laatste schrijven (na de rest), dan is hij het scherpst.
+
+## Stap 2 & 3: opmaak en PDF
+
+```
+Schrijf maak_pdf.py:
+- leest rapport.md
+- zet het om naar HTML binnen template.html (logo, kleuren,
+  paginanummers, koptekst met klantnaam en datum)
+- print naar PDF via Playwright (chromium, page.pdf, A4)
+- output: SEO-rapport-[klant]-[maand].pdf
+```
+
+Playwright's `page.pdf()` respecteert je CSS volledig — inclusief `page-break-before` voor hoofdstukken op een nieuwe pagina en een nette voorpagina. Eén keer een goede template.html bouwen (laat Claude Code hem stylen in jouw huisstijl) en elk volgend rapport erft de uitstraling.
+
+## Grafieken zonder gedoe
+
+Tabellen kunnen veel, maar twee grafieken tillen het rapport op: de zichtbaarheidsvergelijking (klant vs concurrenten) en de top-10 kansen met volumes. Genereer ze met matplotlib in je script en voeg ze als afbeeldingen in de HTML in. Regel: **maximaal vier grafieken per rapport** — meer wordt behang.
+
+## De consistentie-check
+
+Laat Claude na het schrijven zijn eigen rapport controleren:
+
+```
+Controleer dit rapport op: cijfers die niet in de brondata staan,
+beweringen zonder onderbouwing, en jargon zonder uitleg.
+Geef een lijst met regelnummer + probleem.
+```
+
+Taalmodellen ronden soms af of extrapoleren; deze zelfcontrole vangt vrijwel alles. Bij rapporten die naar betalende klanten gaan is dit geen luxe maar plicht.
+
+> **Pro tip:** zet op de laatste pagina standaard een blok "Hoe dit rapport tot stand kwam": welke databronnen (DataForSEO/Google), de datum van de meting, en het aantal geanalyseerde zoekwoorden en domeinen. Transparantie over de methode onderscheidt je van de "wij hebben even gekeken"-rapporten — en het is nog waar ook: jouw agent heeft meer datapunten verwerkt dan menig bureau.
+
+## Samenvatting
+
+- Pijplijn: Claude schrijft markdown → HTML-template met huisstijl → Playwright print PDF
+- Managementsamenvatting is koning: geen jargon, drie conclusies, elke bewering met cijfer
+- Verplichte zelfcontrole: laat Claude het rapport toetsen aan de brondata voordat het naar de klant gaat
+
+## Opdracht
+
+Bouw de PDF-pijplijn en genereer het volledige rapport voor je klant-case. Print hem uit (echt, op papier) en lees hem als klant: waar haak je af, wat mis je, wat is te technisch? Verwerk drie verbeteringen in je prompts en template. Dit rapport is straks je belangrijkste verkoopdocument.

@@ -1,0 +1,61 @@
+# Afbeeldingen ophalen via Unsplash API
+
+Een artikel zonder beeld oogt kaal en deelt slecht. In deze les leert je pipeline zelf een passende afbeelding vinden, uploaden en instellen als uitgelichte afbeelding.
+
+## Unsplash: gratis en rechtenvrij, met regels
+
+Unsplash biedt tienduizenden professionele foto's, gratis te gebruiken (ook commercieel) via een nette API. De spelregels: registreer een app op **unsplash.com/developers** (gratis, 50 verzoeken/uur in demo-modus), en respecteer de attributie-afspraken — je meldt de download bij Unsplash via hun trigger-endpoint. Netjes zijn kost één extra call.
+
+## Stap 1: het juiste zoekwoord voor het beeld
+
+De valkuil: zoeken op je SEO-zoekwoord. "Boekhouding zzp zelf doen" levert op Unsplash niets bruikbaars op. Laat Claude het beeld-zoekwoord bedenken:
+
+```
+Bij dit artikel zoek ik een sfeerfoto op Unsplash.
+Titel: "{titel}". Kern: "{excerpt}".
+Geef 3 Engelse zoektermen van 1-2 woorden die visueel iets
+opleveren (concrete objecten of scènes, geen abstracte begrippen).
+Bijv. voor een boekhoudartikel: "desk calculator", "home office", "receipts".
+```
+
+## Stap 2: zoeken, kiezen, downloaden
+
+```
+Schrijf afbeelding.py:
+- input: --zoektermen "desk calculator,home office,receipts"
+- zoek per term via https://api.unsplash.com/search/photos
+  (orientation=landscape, per_page=5)
+- kies de eerste foto met breedte >= 1600px
+- meld de download via het download_location-endpoint (verplicht!)
+- download de regular-variant
+- output: pad naar het bestand + fotograaf-naam + foto-URL
+```
+
+## Stap 3: uploaden naar WordPress
+
+Media uploaden gaat via `/wp-json/wp/v2/media` — een POST met het bestand en een bestandsnaam-header:
+
+```
+Breid wp_client.py uit met upload_media(pad, alt_tekst):
+- POST het bestand naar /media met Content-Disposition header
+- zet meteen de alt_text (belangrijk voor SEO en toegankelijkheid!)
+- geef het media-ID terug
+```
+
+En koppel hem in de pipeline: `maak_post(..., featured_media=media_id)`. De alt-tekst laat je Claude schrijven in dezelfde call als het beeld-zoekwoord — één zin die beschrijft wat er te zien is.
+
+## In de pipeline
+
+De beeldstap komt in de nabewerking (tussen schrijven en publiceren): beeld-zoektermen bedenken → foto zoeken en downloaden → uploaden met alt-tekst → koppelen als featured image. Mislukt de beeldstap (geen resultaten, API-limiet)? Dan publiceert de pipeline gewoon zónder beeld en meldt het in het runrapport — een ontbrekende foto is geen reden om een artikel tegen te houden.
+
+> **Pro tip:** cache gedownloade foto's per zoekterm in een lokale map. De Unsplash demo-limiet (50/uur) raak je met een bulkrun anders zo aan, en bij vijftig boekhoud-artikelen is het prima dat er drie dezelfde bureau-foto delen — beter dan drie artikelen zonder beeld. Voor productievolumes vraag je (gratis) production-toegang aan: 5.000 verzoeken/uur.
+
+## Samenvatting
+
+- Laat Claude visuele Engelse zoektermen bedenken — SEO-zoekwoorden leveren op Unsplash niets op
+- Upload via /media met alt-tekst en koppel het media-ID als featured_media aan de post
+- De beeldstap mag falen zonder de publicatie te blokkeren; cache foto's tegen de API-limiet
+
+## Opdracht
+
+Bouw de beeldstap in je pipeline en herdraai je vijf testartikelen. Bekijk het resultaat in het thema van je site: passen de foto's bij de inhoud? Scherp zo nodig de zoekterm-prompt aan (bijvoorbeeld: "geen mensen in beeld" of "lichte, warme sfeer") tot de stijl consistent bij de site past.
