@@ -73,7 +73,7 @@ export default function LeeromgevingShowcase() {
                 border: '1px solid rgba(124,58,237,.3)',
                 boxShadow: '0 25px 50px rgba(0,0,0,0.5), 0 0 80px rgba(139,92,246,0.15)',
               }}>
-                <Image src={tab.src} alt={tab.alt} width={tab.breed} height={tab.hoog} style={{ width: '100%', height: 'auto', display: 'block' }} />
+                <Image src={tab.src} alt={tab.alt} width={tab.breed} height={tab.hoog} sizes="300px" style={{ width: '100%', height: 'auto', display: 'block' }} />
               </div>
             </div>
           ) : (
@@ -94,7 +94,7 @@ export default function LeeromgevingShowcase() {
                 </div>
                 <div style={{ width: 45 }} />
               </div>
-              <Image src={tab.src} alt={tab.alt} width={tab.breed} height={tab.hoog} style={{ width: '100%', height: 'auto', display: 'block' }} priority={actief === 0} />
+              <Image src={tab.src} alt={tab.alt} width={tab.breed} height={tab.hoog} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 90vw, 1024px" style={{ width: '100%', height: 'auto', display: 'block' }} />
             </div>
           )}
 

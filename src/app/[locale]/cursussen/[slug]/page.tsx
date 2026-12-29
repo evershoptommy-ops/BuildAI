@@ -1,3 +1,4 @@
+import { auth } from '@clerk/nextjs/server'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
@@ -53,6 +54,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function CursusPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params
   setRequestLocale(locale)
+  const { userId } = await auth()
   const basis = getCursus(slug)
   if (!basis) notFound()
 
@@ -70,7 +72,7 @@ export default async function CursusPage({ params }: { params: Promise<{ locale:
     name: cursus.titel,
     description: cursus.omschrijving,
     url: `https://clavify.io${locale === 'en' ? '/en' : ''}/cursussen/${cursus.slug}`,
-    inLanguage: 'nl',
+    inLanguage: locale,
     provider: {
       '@type': 'Organization',
       name: 'Clavify',
@@ -79,7 +81,7 @@ export default async function CursusPage({ params }: { params: Promise<{ locale:
     offers: {
       '@type': 'Offer',
       price: cursus.prijs,
-      priceCurrency: 'EUR',
+      priceCurrency: valuta,
       availability: 'https://schema.org/InStock',
       url: `https://clavify.io${locale === 'en' ? '/en' : ''}/cursussen/${cursus.slug}`,
     },
@@ -95,7 +97,7 @@ export default async function CursusPage({ params }: { params: Promise<{ locale:
   return (
     <main className="min-h-screen pb-24 sm:pb-20" style={{ background: '#0a0a0f', color: '#e5e7eb' }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(courseSchema) }} />
-      <LandingNav />
+      <LandingNav isSignedIn={!!userId} />
 
       {/* HERO */}
       <section className="px-5 sm:px-8 md:px-12 pt-16 pb-12 relative" style={{ overflow: 'hidden' }}>

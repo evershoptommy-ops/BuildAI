@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { currentUser } from '@clerk/nextjs/server'
 import { redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
@@ -6,6 +7,12 @@ import { getCursusToegang } from '@/lib/cursusToegang'
 import { getIsAdmin } from '@/lib/isAdmin'
 import { vertaalCursus } from '@/data/cursussen-en'
 import CertificaatClient from './CertificaatClient'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale()
+  return { title: locale === 'en' ? 'Certificate' : 'Certificaat', robots: { index: false, follow: false } }
+}
+
 
 export default async function CertificaatPage() {
   const user = await currentUser()

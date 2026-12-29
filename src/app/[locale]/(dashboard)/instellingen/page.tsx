@@ -1,11 +1,18 @@
+import type { Metadata } from 'next'
 import { currentUser } from '@clerk/nextjs/server'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { createClient } from '@supabase/supabase-js'
 import { getIsAdmin } from '@/lib/isAdmin'
 import { UserButton } from '@clerk/nextjs'
 import CheckoutButton from '@/components/CheckoutButton'
 import { prosePrijs } from '@/lib/valuta'
 import { huidigeValuta } from '@/lib/valutaServer'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale()
+  return { title: locale === 'en' ? 'Settings' : 'Instellingen', robots: { index: false, follow: false } }
+}
+
 
 async function getPremiumStatus(userId: string) {
   const client = createClient(

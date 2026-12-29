@@ -1,3 +1,4 @@
+import { auth } from '@clerk/nextjs/server'
 import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import LandingNav from '@/components/LandingNav'
@@ -39,6 +40,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function CursussenPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
   setRequestLocale(locale)
+  const { userId } = await auth()
   const t = await getTranslations('Catalogus')
   const valuta = await huidigeValuta()
 
@@ -49,7 +51,7 @@ export default async function CursussenPage({ params }: { params: Promise<{ loca
 
   return (
     <main className="min-h-screen" style={{ background: '#0a0a0f', color: '#e5e7eb' }}>
-      <LandingNav />
+      <LandingNav isSignedIn={!!userId} />
 
       {/* Header */}
       <section className="px-5 sm:px-8 md:px-12 pt-16 pb-10 text-center relative" style={{ overflow: 'hidden' }}>

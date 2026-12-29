@@ -136,6 +136,42 @@ article.prose pre:hover .kopieer-knop,
   --tw-prose-td-borders:  var(--border-color);
 }
 
+/* FAQ als <details> — nul JavaScript; de animatie die eerst in React-state zat. */
+.faq-item {
+  background: #16161f;
+  border: 1px solid #1e1e30;
+  border-radius: 14px;
+  overflow: hidden;
+  transition: border-color .2s ease;
+}
+.faq-item[open] { border-color: rgba(168, 85, 247, .3); }
+.faq-vraag {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px;
+  min-height: 48px;
+  cursor: pointer;
+  color: #e5e7eb;
+  list-style: none;
+}
+.faq-vraag::-webkit-details-marker { display: none; }
+.faq-chevron {
+  color: #a855f7;
+  font-size: 18px;
+  flex-shrink: 0;
+  transition: transform .25s ease;
+}
+.faq-item[open] .faq-chevron { transform: rotate(180deg); }
+.faq-antwoord {
+  padding: 0 20px 18px;
+  color: #9ca3af;
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 0;
+}
+
 /* Markdown-tabellen: horizontaal scrollbaar zodat de pagina zelf niet
    meescrollt op 375px. */
 .tabel-scroll {

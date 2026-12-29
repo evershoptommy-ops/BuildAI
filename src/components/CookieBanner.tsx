@@ -73,7 +73,7 @@ export default function CookieBanner({ gaId, metaPixelId }: { gaId?: string; met
         <div
           role="dialog"
           aria-label={t('dialoogLabel')}
-          className="bottom-[92px] sm:bottom-4"
+          className="bottom-[108px] sm:bottom-4"
           style={{
             position: 'fixed', left: 16, right: 16, zIndex: 300,
             maxWidth: 480, margin: '0 auto',

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { useRouter } from '@/i18n/navigation'
+import RegistratieTracker from '@/components/RegistratieTracker'
 
 const emojis = ['👋', '🤖', '🚀']
 
@@ -17,6 +18,7 @@ export default function WelkomPage() {
 
   return (
     <div style={{ minHeight: '100vh', background: '#0a0a0f', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+      <RegistratieTracker />
       <style>{`
         @keyframes fadeInUp {
           from { opacity: 0; transform: translateY(20px); }

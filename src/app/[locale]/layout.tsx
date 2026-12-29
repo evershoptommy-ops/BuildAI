@@ -11,7 +11,6 @@ import { stats } from '@/data/cursussen'
 import '../globals.css'
 import ScrollProgress from '@/components/ScrollProgress'
 import CookieBanner from '@/components/CookieBanner'
-import { Toaster } from 'sonner'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -58,6 +57,19 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       description: isEn
         ? `${stats.aantalCursussen} hands-on AI courses. From Chrome extension to AI agency.`
         : `${stats.aantalCursussen} praktische AI-cursussen in het Nederlands. Van Chrome-extensie tot AI-bureau.`,
+      // Geen expliciete images-config: de bestandsconventie (opengraph-image.tsx)
+      // wint daar hoe dan ook van. Die genereert op de NL-site een /nl-URL die
+      // 307't naar de prefixloze variant — geverifieerd dat Facebook, LinkedIn,
+      // Twitter en WhatsApp die redirect volgen en de PNG correct ophalen.
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: isEn
+        ? 'Clavify — Build AI tools and sell them to clients'
+        : 'Clavify — Bouw AI-tools en verkoop ze aan klanten',
+      description: isEn
+        ? `${stats.aantalCursussen} hands-on AI courses. From Chrome extension to AI agency.`
+        : `${stats.aantalCursussen} praktische AI-cursussen in het Nederlands. Van Chrome-extensie tot AI-bureau.`,
     },
   }
 }
@@ -89,7 +101,6 @@ export default async function RootLayout({
           <NextIntlClientProvider>
             {children}
             <ScrollProgress />
-            <Toaster theme="dark" position="bottom-right" richColors />
             <Analytics />
             {/* GA4 + Meta-pixel worden binnen de banner pas geladen ná toestemming (AVG) */}
             <CookieBanner gaId={gaId} metaPixelId={metaPixelId} />

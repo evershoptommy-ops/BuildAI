@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { currentUser } from '@clerk/nextjs/server'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { Link } from '@/i18n/navigation'
@@ -7,6 +8,12 @@ import { getIsAdmin } from '@/lib/isAdmin'
 import { getCursusToegang } from '@/lib/cursusToegang'
 import { getVoortgang } from '@/lib/cursusVoortgang'
 import { nlWeekdagIndex } from '@/lib/nlTijd'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale()
+  return { title: locale === 'en' ? 'Progress' : 'Voortgang', robots: { index: false, follow: false } }
+}
+
 
 export default async function VoortgangPage() {
   const user = await currentUser()

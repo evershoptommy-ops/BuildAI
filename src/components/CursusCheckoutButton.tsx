@@ -7,9 +7,11 @@ interface Props {
   product: string // cursus-slug, bundel-id of 'premium'
   label: string
   fullWidth?: boolean
+  /** Optioneel data-cta voor de gedelegeerde LP-tracking (LpTracking.tsx). */
+  dataCta?: string
 }
 
-export default function CursusCheckoutButton({ product, label, fullWidth }: Props) {
+export default function CursusCheckoutButton({ product, label, fullWidth, dataCta }: Props) {
   const [loading, setLoading] = useState(false)
   const [fout, setFout] = useState<string | null>(null)
   const t = useTranslations('Checkout')
@@ -49,6 +51,7 @@ export default function CursusCheckoutButton({ product, label, fullWidth }: Prop
       <button
         onClick={afrekenen}
         disabled={loading}
+        data-cta={dataCta}
         style={{
           width: fullWidth ? '100%' : undefined,
           background: loading ? '#4a2d8a' : 'linear-gradient(135deg, #7c3aed, #a855f7)',

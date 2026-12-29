@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { getIsAdmin } from '@/lib/isAdmin'
 import { createClient } from '@supabase/supabase-js'
@@ -6,6 +7,9 @@ import { cursussen } from '@/data/cursussen'
 import { Users, TrendingUp, Euro, BookOpen, Flame, Award } from 'lucide-react'
 import AdminUserLookup from '@/components/AdminUserLookup'
 import { valutaSymbool, isValuta } from '@/lib/valuta'
+
+export const metadata: Metadata = { title: 'Admin', robots: { index: false, follow: false } }
+
 
 // Symbool voor een willekeurige (Stripe/DB) valutacode; onbekende codes tonen we
 // gewoon als code. Bedragen staan in de kleinste eenheid (centen/pence).

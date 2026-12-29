@@ -1,8 +1,15 @@
+import type { Metadata } from 'next'
 import { currentUser } from '@clerk/nextjs/server'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { Link } from '@/i18n/navigation'
 import { stats as cursusStats } from '@/data/cursussen'
 import { getVoortgang } from '@/lib/cursusVoortgang'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale()
+  return { title: locale === 'en' ? 'Achievements' : 'Prestaties', robots: { index: false, follow: false } }
+}
+
 
 export default async function PrestatiesPage() {
   const user = await currentUser()

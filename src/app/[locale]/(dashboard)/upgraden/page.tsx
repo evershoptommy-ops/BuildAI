@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { currentUser } from '@clerk/nextjs/server'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { redirect } from 'next/navigation'
@@ -11,6 +12,12 @@ import { prijs, prosePrijs } from '@/lib/valuta'
 import { huidigeValuta } from '@/lib/valutaServer'
 import CursusCheckoutButton from '@/components/CursusCheckoutButton'
 import AkkoordRegel from '@/components/AkkoordRegel'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale()
+  return { title: locale === 'en' ? 'Upgrade' : 'Upgraden', robots: { index: false, follow: false } }
+}
+
 
 export default async function UpgradenPage() {
   const user = await currentUser()

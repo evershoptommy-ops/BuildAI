@@ -26,21 +26,29 @@ export default function ScrollProgress() {
     return () => window.removeEventListener('resize', check)
   }, [])
 
+  // rAF-throttle: één meting per frame in plaats van per scroll-event, anders
+  // forceert het lezen van scrollHeight een layout bij elk event.
   useEffect(() => {
+    if (!desktop) return
+    let frame = 0
     function onScroll() {
-      const scrolled = window.scrollY
-      const total = document.body.scrollHeight - window.innerHeight
-      setProgress(total > 0 ? Math.min(scrolled / total, 1) : 0)
-      setActive(true)
-      if (timerRef.current) clearTimeout(timerRef.current)
-      timerRef.current = setTimeout(() => setActive(false), 800)
+      if (frame) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        const total = document.body.scrollHeight - window.innerHeight
+        setProgress(total > 0 ? Math.min(window.scrollY / total, 1) : 0)
+        setActive(true)
+        if (timerRef.current) clearTimeout(timerRef.current)
+        timerRef.current = setTimeout(() => setActive(false), 800)
+      })
     }
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
       window.removeEventListener('scroll', onScroll)
+      if (frame) cancelAnimationFrame(frame)
       if (timerRef.current) clearTimeout(timerRef.current)
     }
-  }, [])
+  }, [desktop])
 
   // Maatvoering per breakpoint via JS (responsive zonder Tailwind op SVG-attrs)
   const [size, setSize] = useState(36)

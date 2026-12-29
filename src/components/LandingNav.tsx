@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { UserButton, useUser } from '@clerk/nextjs'
+import { UserButton } from '@clerk/nextjs'
 import { useLocale, useTranslations } from 'next-intl'
 import { Link, usePathname } from '@/i18n/navigation'
 import { ArrowRight, Menu, X, ChevronDown } from 'lucide-react'
@@ -49,7 +49,7 @@ export function Taalwisselaar({ compact }: { compact?: boolean }) {
   )
 }
 
-export default function LandingNav() {
+export default function LandingNav({ isSignedIn = false }: { isSignedIn?: boolean }) {
   const [open, setOpen] = useState(false)
   const [dropdown, setDropdown] = useState(false)
   const sluitTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -77,7 +77,6 @@ export default function LandingNav() {
   const pathname = usePathname()
   const locale = useLocale()
   const t = useTranslations('Nav')
-  const { isSignedIn } = useUser()
   const opCursussen = pathname.startsWith('/cursussen')
 
   const tracks = tracksVoorLocale(locale)

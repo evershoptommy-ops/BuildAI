@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { currentUser } from '@clerk/nextjs/server'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { ArrowRight, BookOpen, Clock, Lock } from 'lucide-react'
@@ -9,6 +10,12 @@ import { getIsAdmin } from '@/lib/isAdmin'
 import { prijs } from '@/lib/valuta'
 import { huidigeValuta } from '@/lib/valutaServer'
 import NiveauBadge from '@/components/NiveauBadge'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale()
+  return { title: locale === 'en' ? 'My courses' : 'Mijn cursussen', robots: { index: false, follow: false } }
+}
+
 
 export default async function MijnCursussenPage() {
   const user = await currentUser()

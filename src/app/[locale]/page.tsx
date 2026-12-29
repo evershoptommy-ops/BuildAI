@@ -1,3 +1,4 @@
+import { auth } from '@clerk/nextjs/server'
 import type { Metadata } from 'next'
 import { Fragment, type ReactNode } from 'react'
 import { ArrowRight, Zap, Bot, TrendingUp, Check } from 'lucide-react'
@@ -5,6 +6,8 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { Link } from '@/i18n/navigation'
 import LandingNav from '@/components/LandingNav'
 import WatJeBouwt from '@/components/WatJeBouwt'
+import FoundingMemberBanner from '@/components/FoundingMemberBanner'
+import { foundingAantal } from '@/lib/foundingMember'
 import FAQ from '@/components/FAQ'
 import Footer from '@/components/Footer'
 import HeroSection from '@/components/HeroSection'
@@ -39,6 +42,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function LandingPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
   setRequestLocale(locale)
+  const { userId } = await auth()
 
   const t = await getTranslations('HoeHetWerkt')
   const ts = await getTranslations('Stats')
@@ -49,6 +53,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
   const tc = await getTranslations('CtaSectie')
   const tn = await getTranslations('Niveau')
   const valuta = await huidigeValuta()
+  const foundingAantalNu = await foundingAantal()
 
   const cursussen = cursussenVoorLocale(locale)
   const tracks = tracksVoorLocale(locale)
@@ -90,6 +95,12 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
     tp('allesFeature6'),
   ]
 
+  // Vul SOCIALE_PROFIELEN alleen met URL's die echt bestaan — een verzonnen of
+  // dood profiel is een fout in het schema. Idem LOGO_URL: pas invullen als
+  // public/logo.png er echt staat (een 404-logo is slechter dan geen logo).
+  const SOCIALE_PROFIELEN: string[] = []
+  const LOGO_URL: string | null = null
+
   const organizationSchema = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
@@ -99,15 +110,36 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
       ? 'Course platform where entrepreneurs and freelancers learn to build and sell AI tools with Claude and VS Code.'
       : 'Nederlands cursusplatform waar ondernemers en zzp\'ers leren AI-tools te bouwen en te verkopen met Claude en VS Code.',
     email: 'support@clavify.io',
-    areaServed: 'NL',
+    ...(LOGO_URL ? { logo: { '@type': 'ImageObject', url: LOGO_URL, width: 512, height: 512 } } : {}),
+    ...(SOCIALE_PROFIELEN.length ? { sameAs: SOCIALE_PROFIELEN } : {}),
+    // 'Worldwide' bestaat niet in schema.org; areaServed verwacht een Place.
+    // Op de Engelse site is er geen geografische beperking, dus weglaten.
+    ...(locale === 'en'
+      ? {}
+      : { areaServed: [{ '@type': 'Country', name: 'NL' }, { '@type': 'Country', name: 'BE' }] }),
+  }
+
+  // FAQPage-markup uit de echte, platte keys (FAQ.v1..v8 / FAQ.a1..a8).
+  // Server-side, want prosePrijs heeft de valuta uit de cookie nodig —
+  // useValuta() zou bij de eerste render altijd EUR opleveren.
+  const tf = await getTranslations('FAQ')
+  const faqSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [1, 2, 3, 4, 5, 6, 7, 8].map(i => ({
+      '@type': 'Question',
+      name: prosePrijs(tf(`v${i}`), valuta),
+      acceptedAnswer: { '@type': 'Answer', text: prosePrijs(tf(`a${i}`), valuta) },
+    })),
   }
 
   return (
     <main className="min-h-screen pb-24 sm:pb-20" style={{ background: '#0a0a0f', color: '#e5e7eb' }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
 
       {/* NAV — client component met hamburger menu */}
-      <LandingNav />
+      <LandingNav isSignedIn={!!userId} />
 
       {/* HERO */}
       <HeroSection />
@@ -145,6 +177,11 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             </div>
           </div>
         </div>
+      </div>
+
+      {/* FOUNDING MEMBER — rendert niets zolang FOUNDING.actief false is */}
+      <div className="px-5 sm:px-8 md:px-12 pt-10">
+        <FoundingMemberBanner aantal={foundingAantalNu} valuta={valuta} locale={locale} ctaHref="/cursussen" />
       </div>
 
       {/* HOE HET WERKT */}
@@ -292,6 +329,9 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             <div style={{ color: '#a855f7', fontSize: 13, fontWeight: 600, marginBottom: 10, textTransform: 'uppercase', letterSpacing: '0.1em' }}>{tp('eyebrow')}</div>
             <h2 className="text-2xl md:text-3xl font-bold mb-3">{tp('titel')}</h2>
             <p style={{ color: '#6b7280', fontSize: 15 }}>{tp('subtekst')}</p>
+            <div className="mt-4">
+              <FoundingMemberBanner aantal={foundingAantalNu} valuta={valuta} variant="compact" locale={locale} />
+            </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5">
             {/* Losse cursus */}

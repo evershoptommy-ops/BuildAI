@@ -1,16 +1,16 @@
-'use client'
-
-import { useState } from 'react'
-import { useTranslations } from 'next-intl'
+import { getTranslations } from 'next-intl/server'
 import { prosePrijs } from '@/lib/valuta'
-import { useValuta } from '@/lib/useValuta'
+import { huidigeValuta } from '@/lib/valutaServer'
 
 const items = [1, 2, 3, 4, 5, 6, 7, 8] as const
 
-export default function FAQ() {
-  const [open, setOpen] = useState<number | null>(null)
-  const t = useTranslations('FAQ')
-  const valuta = useValuta()
+// Server component met <details>: nul client-JS in plaats van verplaatste JS.
+// De open/dicht-animatie zat in React-state en staat nu in globals.css.
+// Ook belangrijk: prosePrijs draait hier server-side, dus de bedragen staan
+// meteen in de juiste valuta in de HTML (useValuta() gaf één render lang EUR).
+export default async function FAQ() {
+  const t = await getTranslations('FAQ')
+  const valuta = await huidigeValuta()
 
   return (
     <section id="faq" style={{ borderTop: '1px solid #1e1e30', background: '#111118' }} className="px-5 sm:px-8 md:px-12 py-14 md:py-20">
@@ -22,30 +22,13 @@ export default function FAQ() {
 
         <div className="flex flex-col gap-3">
           {items.map(i => (
-            <div
-              key={i}
-              style={{ background: '#16161f', border: `1px solid ${open === i ? 'rgba(168,85,247,0.3)' : '#1e1e30'}`, borderRadius: 14, overflow: 'hidden', transition: 'border-color 0.2s ease' }}
-            >
-              <button
-                onClick={() => setOpen(open === i ? null : i)}
-                aria-expanded={open === i}
-                style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '18px 20px', background: 'none', border: 'none', cursor: 'pointer', color: '#e5e7eb', textAlign: 'left', gap: 12 }}
-              >
+            <details key={i} className="faq-item">
+              <summary className="faq-vraag">
                 <span style={{ fontSize: 15, fontWeight: 500 }}>{prosePrijs(t(`v${i}`), valuta)}</span>
-                <span aria-hidden="true" style={{ color: '#a855f7', fontSize: 18, flexShrink: 0, transform: open === i ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.25s ease' }}>
-                  ∨
-                </span>
-              </button>
-              <div style={{
-                maxHeight: open === i ? 260 : 0,
-                overflow: 'hidden',
-                transition: 'max-height 0.3s ease',
-              }}>
-                <p style={{ padding: '0 20px 18px', color: '#9ca3af', fontSize: 14, lineHeight: 1.7, margin: 0 }}>
-                  {prosePrijs(t(`a${i}`), valuta)}
-                </p>
-              </div>
-            </div>
+                <span aria-hidden="true" className="faq-chevron">∨</span>
+              </summary>
+              <p className="faq-antwoord">{prosePrijs(t(`a${i}`), valuta)}</p>
+            </details>
           ))}
         </div>
       </div>

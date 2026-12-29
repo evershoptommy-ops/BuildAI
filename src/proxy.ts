@@ -54,6 +54,7 @@ const isProtectedRoute = createRouteMatcher([
 const isGeoRedirectPad = createRouteMatcher([
   '/',
   '/cursussen(.*)',
+  '/lp(.*)',
   '/privacy',
   '/voorwaarden',
   '/cookiebeleid',
@@ -70,8 +71,15 @@ export default clerkMiddleware(async (auth, request) => {
   // Geo-detectie vóór de login-check, zodat een buitenlandse bezoeker die op
   // een beschermd pad landt eerst naar /en gaat en dan pas de Engelse login ziet.
   // Nooit redirecten als er al een NEXT_LOCALE-cookie staat (handmatige keuze wint).
+  // Crawlers en linkvoorbeeld-scrapers nooit op taal redirecten: zij moeten de
+  // canonieke URL zien die ze opvroegen (Googlebot crawlt vanaf US-IP's, dus
+  // anders is de hele NL-site voor Google onbereikbaar). hreflang-alternates
+  // koppelen de taalversies al aan elkaar.
+  const ua = request.headers.get('user-agent') ?? ''
+  const isCrawler = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|whatsapp|embedly|pinterest|lighthouse|headlesschrome/i.test(ua)
+
   const heeftLocaleCookie = request.cookies.has('NEXT_LOCALE')
-  if (!heeftLocaleCookie && isGeoRedirectPad(request)) {
+  if (!isCrawler && !heeftLocaleCookie && isGeoRedirectPad(request)) {
     const land = request.headers.get('x-vercel-ip-country') ?? ''
     if (land && land !== 'NL' && land !== 'BE') {
       const url = request.nextUrl.clone()
@@ -80,6 +88,22 @@ export default clerkMiddleware(async (auth, request) => {
       response.cookies.set('NEXT_LOCALE', 'en', { maxAge: 60 * 60 * 24 * 365, path: '/' })
       return zetValutaCookie(request, response)
     }
+  }
+
+  // ── /lp: apparaatdetectie voor advertentieverkeer ──────────────────────
+  // Staat bewust NA het geo-blok (de locale is dan al bepaald) en VOOR de
+  // Clerk-protectie (/lp is publiek en mag niet van auth afhangen).
+  if (pad === '/lp' || pad === '/en/lp') {
+    const ua = request.headers.get('user-agent') ?? ''
+    const isMobile = /Mobile|Android|iPhone|iPad/i.test(ua)
+    const override = request.nextUrl.searchParams.get('device')
+    const device = override === 'mobiel' || override === 'desktop'
+      ? override
+      : (isMobile ? 'mobiel' : 'desktop')
+    // clone() behoudt de querystring: utm_*, fbclid en gclid moeten de hop overleven.
+    const url = request.nextUrl.clone()
+    url.pathname = `${pad === '/en/lp' ? '/en' : ''}/lp/${device}`
+    return zetValutaCookie(request, NextResponse.redirect(url))
   }
 
   if (isProtectedRoute(request)) {

@@ -16,9 +16,11 @@ interface Props {
   tekstDesktop?: React.ReactNode
   /** scrollafstand voordat de balk verschijnt; default 400 */
   drempel?: number
+  /** Optioneel data-cta voor de gedelegeerde LP-tracking (LpTracking.tsx). */
+  dataCta?: string
 }
 
-export default function StickyCTA({ product, label, tekstMobiel, tekstDesktop, drempel = 400 }: Props) {
+export default function StickyCTA({ product, label, tekstMobiel, tekstDesktop, drempel = 400, dataCta }: Props) {
   const [show, setShow] = useState(false)
   const t = useTranslations('StickyCta')
 
@@ -66,11 +68,11 @@ export default function StickyCTA({ product, label, tekstMobiel, tekstDesktop, d
         </div>
         {product ? (
           <div className="shrink-0">
-            <CursusCheckoutButton product={product} label={label ?? t('knop')} />
+            <CursusCheckoutButton product={product} label={label ?? t('knop')} dataCta={dataCta} />
           </div>
         ) : (
           <Link href="/cursussen" className="shrink-0">
-            <button style={{
+            <button data-cta={dataCta} style={{
               background: 'linear-gradient(135deg, #7c3aed, #a855f7)',
               border: 'none', color: '#fff', borderRadius: 10,
               padding: '11px 24px', fontSize: 14, fontWeight: 700,

@@ -3,6 +3,7 @@ import { Webhook } from 'svix'
 import { createClient } from '@supabase/supabase-js'
 import { clerkClient } from '@clerk/nextjs/server'
 import { klaviyoActief, upsertProfiel, vindOfMaakLijst, voegToeAanLijst, LIJST } from '@/lib/klaviyo'
+import { stuurMetaEvent } from '@/lib/metaCapi'
 
 // Clerk-webhook voor AVG-naleving: als een gebruiker zijn account verwijdert,
 // ruimen we zijn leergegevens (voortgang, streaks) op. Aankopen bewaren we —
@@ -50,7 +51,7 @@ export async function POST(req: Request) {
       primary_email_address_id?: string | null
       first_name?: string | null
       last_name?: string | null
-      unsafe_metadata?: { locale?: string; marketingOptIn?: boolean } | null
+      unsafe_metadata?: { locale?: string; marketingOptIn?: boolean; pixelConsent?: boolean } | null
     }
   }
   try {
@@ -111,6 +112,34 @@ export async function POST(req: Request) {
         }
       } catch (e) {
         console.error('Klaviyo-registratiekoppeling mislukt:', e instanceof Error ? e.message : e)
+      }
+    }
+
+    // Meta Conversions API: CompleteRegistration (server-side). Staat los van
+    // Klaviyo — dit is de conversie waarop de advertentiecampagne optimaliseert.
+    // Zelfde eventId als het browser-event in RegistratieTracker.tsx, zodat Meta
+    // dedupliceert. Best effort: een Meta-storing mag de webhook niet laten falen.
+    //
+    // Toestemming: de webhook heeft geen toegang tot de cookies van de bezoeker,
+    // dus we lezen de pixeltoestemming die bij het registreren is meegestuurd
+    // (SignUpMetOptIn). Ontbreekt of is die false, dan sturen we niets — geen
+    // advertentietracking zonder toestemming (AVG).
+    if (event.type === 'user.created') {
+      try {
+        const d = event.data
+        if (d.id && d.unsafe_metadata?.pixelConsent === true) {
+          const primair = d.email_addresses?.find(e => e.id === d.primary_email_address_id)
+          const email = primair?.email_address ?? d.email_addresses?.[0]?.email_address
+          const prefix = d.unsafe_metadata?.locale === 'en' ? '/en' : ''
+          await stuurMetaEvent({
+            eventName: 'CompleteRegistration',
+            email,
+            eventId: `signup_${d.id}`,
+            eventSourceUrl: `${process.env.NEXT_PUBLIC_APP_URL}${prefix}/welkom`,
+          })
+        }
+      } catch (e) {
+        console.error('Meta CompleteRegistration mislukt:', e instanceof Error ? e.message : e)
       }
     }
 

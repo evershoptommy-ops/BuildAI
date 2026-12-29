@@ -1,3 +1,4 @@
+import { auth } from '@clerk/nextjs/server'
 import type { Metadata } from 'next'
 import { setRequestLocale } from 'next-intl/server'
 import { Link } from '@/i18n/navigation'
@@ -156,11 +157,12 @@ function CookiebeleidEn() {
 export default async function CookiebeleidPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
   setRequestLocale(locale)
+  const { userId } = await auth()
   const isEn = locale === 'en'
 
   return (
     <main className="min-h-screen" style={{ background: '#0a0a0f', color: '#e5e7eb' }}>
-      <LandingNav />
+      <LandingNav isSignedIn={!!userId} />
 
       <div className="max-w-3xl mx-auto px-5 sm:px-8 py-14">
         <div className="mb-10">

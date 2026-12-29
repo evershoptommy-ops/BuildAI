@@ -8,6 +8,7 @@ import { stuurEvent } from '@/lib/klaviyo'
 import { stuurMetaEvent } from '@/lib/metaCapi'
 import { VALUTA_COOKIE, STANDAARD_VALUTA, isValuta, stripeValuta } from '@/lib/valuta'
 import { CONSENT_COOKIE, normaliseerConsent, magMarketing } from '@/lib/consent'
+import { FOUNDING, foundingAantal } from '@/lib/foundingMember'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
 
@@ -84,6 +85,19 @@ export async function POST(req: NextRequest) {
   const info = resolveProduct(product, locale)
   if (!info) return NextResponse.json({ error: 'Onbekend product', code: 'unknown_product' }, { status: 400 })
 
+  // Founding-cap: zodra de cap bereikt is, rekent de sessie de aangekondigde
+  // prijs. Alleen voor losse cursussen — bundels en legacy premium vallen
+  // erbuiten. Zonder deze koppeling is "vanaf aanmelding 51 is de prijs X" een
+  // lege mededeling. Bekende, aanvaarde marge: door de cache van 60 s kan plek
+  // 51 nog net de founding-prijs krijgen — in het voordeel van de consument.
+  let bedrag = info.amount
+  if (FOUNDING.actief && getCursus(product)) {
+    const foundingKopers = await foundingAantal()
+    if (foundingKopers !== null && foundingKopers >= FOUNDING.cap) {
+      bedrag = FOUNDING.naCapBedrag * 100
+    }
+  }
+
   const user = await currentUser()
   const email = user?.emailAddresses?.[0]?.emailAddress
 
@@ -112,7 +126,7 @@ export async function POST(req: NextRequest) {
       {
         price_data: {
           currency: stripeValuta(valuta),
-          unit_amount: info.amount,
+          unit_amount: bedrag,
           product_data: {
             name: info.name,
             description: info.description,
@@ -166,7 +180,7 @@ export async function POST(req: NextRequest) {
     await stuurEvent({
       email,
       metric: 'Started Checkout',
-      value: info.amount / 100,
+      value: bedrag / 100,
       uniqueId: session.id,
       properties: { product, productnaam: info.name, taal: locale, valuta, checkout_url: session.url },
     })
@@ -180,7 +194,7 @@ export async function POST(req: NextRequest) {
       eventName: 'InitiateCheckout',
       email,
       eventId: `checkout_${session.id}`,
-      value: info.amount / 100,
+      value: bedrag / 100,
       currency: valuta,
       contentIds: [product],
       eventSourceUrl: `${process.env.NEXT_PUBLIC_APP_URL}${prefix || '/'}`,

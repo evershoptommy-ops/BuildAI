@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { Link, usePathname } from '@/i18n/navigation'
 import { Home, GraduationCap, TrendingUp, Trophy, Settings, Gem, Menu, X, Award } from 'lucide-react'
 import { useState, useEffect } from 'react'
+import { Toaster } from 'sonner'
 import ChatBot from '@/components/ChatBot'
 import PlanBadge from '@/components/PlanBadge'
 import { Taalwisselaar } from '@/components/LandingNav'
@@ -176,6 +177,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       </div>
 
       <ChatBot />
+      <Toaster theme="dark" position="bottom-right" richColors />
     </div>
   )
 }
