@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { cursussen } from '@/data/cursussen'
+import { artikelen, overzichtUrl, url } from '@/lib/blog'
 
 // Elke pagina staat er in beide talen in (nl zonder prefix, en met /en),
 // mét hreflang-alternates zodat Google de taalversies aan elkaar koppelt.
@@ -29,5 +30,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...beideTalen('/cookiebeleid', 'yearly', 0.2),
     ...cursussen.flatMap(c => beideTalen(`/cursussen/${c.slug}`, 'monthly', 0.8)),
     // Lespagina's staan achter een login en horen niet in de sitemap
+    // Blog: alleen Nederlands, en pas als er artikelen zijn
+    ...blogInSitemap(basis),
+  ]
+}
+
+function blogInSitemap(basis: string): MetadataRoute.Sitemap {
+  const lijst = artikelen()
+  if (!lijst.length) return []
+  return [
+    { url: `${basis}${overzichtUrl}`, lastModified: lijst[0].bijgewerkt ?? lijst[0].datum, changeFrequency: 'weekly', priority: 0.7 },
+    ...lijst.map((a) => ({ url: `${basis}${url(a)}`, lastModified: a.bijgewerkt ?? a.datum, changeFrequency: 'monthly' as const, priority: 0.6 })),
   ]
 }

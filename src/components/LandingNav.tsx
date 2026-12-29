@@ -77,6 +77,8 @@ export default function LandingNav({ isSignedIn = false }: { isSignedIn?: boolea
   const pathname = usePathname()
   const locale = useLocale()
   const t = useTranslations('Nav')
+  // Blog alleen in het Nederlands, en pas als er een artikel staat (zie next.config.ts).
+  const toonBlog = locale === 'nl' && process.env.NEXT_PUBLIC_HEEFT_BLOG === '1'
   const opCursussen = pathname.startsWith('/cursussen')
 
   const tracks = tracksVoorLocale(locale)
@@ -150,6 +152,7 @@ export default function LandingNav({ isSignedIn = false }: { isSignedIn?: boolea
 
           <Link href="/#hoe-het-werkt" style={{ color: '#6b7280', textDecoration: 'none' }} className="text-sm hover:text-white transition-colors">{t('hoeHetWerkt')}</Link>
           <Link href="/#prijzen" style={{ color: '#6b7280', textDecoration: 'none' }} className="text-sm hover:text-white transition-colors">{t('prijzen')}</Link>
+          {toonBlog && <Link href="/blog" style={{ color: pathname.startsWith('/blog') ? '#e5e7eb' : '#6b7280', textDecoration: 'none' }} className="text-sm hover:text-white transition-colors">{t('blog')}</Link>}
         </div>
 
         {/* Desktop CTA — wisselt mee met inlogstatus */}
@@ -229,7 +232,7 @@ export default function LandingNav({ isSignedIn = false }: { isSignedIn?: boolea
           <Link href="/cursussen" onClick={() => setOpen(false)} style={{ color: '#a78bfa', fontSize: 14, fontWeight: 600, padding: '14px 0', textDecoration: 'none', borderBottom: '1px solid #1e1e30' }}>
             {t('volledigeCatalogus')}
           </Link>
-          {[['/#hoe-het-werkt', t('hoeHetWerkt')], ['/#prijzen', t('prijzen')]] .map(([href, label]) => (
+          {[['/#hoe-het-werkt', t('hoeHetWerkt')], ['/#prijzen', t('prijzen')], ...(toonBlog ? [['/blog', t('blog')]] : [])].map(([href, label]) => (
             <Link key={href} href={href} onClick={() => setOpen(false)} style={{ color: '#9ca3af', fontSize: 15, padding: '12px 0', borderBottom: '1px solid #1e1e30', display: 'block', textDecoration: 'none' }}>
               {label}
             </Link>

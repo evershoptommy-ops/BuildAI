@@ -20,8 +20,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   }
 }
 
-const laatstBijgewerkt = '7 juli 2026'
-const lastUpdated = 'July 7, 2026'
+const laatstBijgewerkt = '29 december 2026'
+const lastUpdated = 'December 29, 2026'
 
 function PrivacyNl() {
   return (
@@ -45,6 +45,7 @@ function PrivacyNl() {
         <li><strong>Contactgegevens:</strong> als je het contactformulier gebruikt, verwerken we je naam, e-mailadres en bericht om je vraag te beantwoorden (verzending via Resend).</li>
         <li><strong>Gebruiksgegevens:</strong> geanonimiseerde statistieken over paginabezoek (Vercel Analytics, cookieloos). Google Analytics gebruiken we alleen als je daar via de cookiebanner toestemming voor geeft.</li>
         <li><strong>Bezoekstatistieken:</strong> als je daar toestemming voor geeft, houden we bij welke pagina je bekijkt en wanneer je voor het laatst actief was, gekoppeld aan een willekeurig sessiekenmerk en — als je bent ingelogd — aan je account. We gebruiken dit voor onze eigen live-bezoekersweergave; deze gegevens worden niet gedeeld.</li>
+        <li><strong>Blogstatistieken:</strong> op de blogpagina&apos;s tellen we zonder cookies hoe vaak een artikel gelezen wordt en naar welke pagina van Clavify lezers daarna klikken. Daarvoor gaat alleen het adres van de pagina naar ons eigen blogportaal (portaal.javakawebsites.nl). We slaan geen account of ander kenmerk van jou op; je IP-adres gebruiken we alleen versleuteld (als hash) en hooguit een uur, om misbruik te beperken.</li>
       </ul>
 
       <h2>3. Waarom we deze gegevens verwerken</h2>
@@ -134,6 +135,7 @@ function PrivacyEn() {
         <li><strong>Contact details:</strong> if you use the contact form, we process your name, email address and message to answer your question (sent via Resend).</li>
         <li><strong>Usage data:</strong> anonymized statistics about page visits (Vercel Analytics, cookieless). We only use Google Analytics if you consent to it via the cookie banner.</li>
         <li><strong>Visit statistics:</strong> if you consent, we record which page you are viewing and when you were last active, linked to a random session identifier and — if you are signed in — to your account. We use this for our own live visitor view; this data is not shared.</li>
+        <li><strong>Blog statistics:</strong> on the blog pages we count, without cookies, how often an article is read and which Clavify page readers click to next. Only the page address is sent to our own blog portal (portaal.javakawebsites.nl). We do not store your account or any other identifier; your IP address is only used in hashed form and for at most one hour, to limit abuse.</li>
       </ul>
 
       <h2>3. Why we process this data</h2>
